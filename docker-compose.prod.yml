@@ -86,7 +86,7 @@ services:
   web:
     image: ${REGISTRY:-amesensible}/web:${TAG:-latest}
     build:
-      context: frontend
+      context: src/AmeSensible.Site
     restart: unless-stopped
     environment:
       KEYCLOAK_PUBLIC_URL: ${PUBLIC_URL}/auth

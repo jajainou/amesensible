@@ -2,7 +2,7 @@
 # ÂmeSensible — .gitignore
 # Règles ciblées : pas de motif générique (publish/, logs/, debug/…)
 # qui pourrait masquer un dossier de code source Angular ou .NET.
-# Le frontend a en plus son propre frontend/.gitignore.
+# Le frontend a en plus son propre src/AmeSensible.Site/.gitignore.
 # ============================================================
 
 # --- Secrets & configuration locale (ne JAMAIS commiter) ----
@@ -51,7 +51,7 @@ coverage*.info
 *.sqlite
 *.sqlite3
 
-# --- Node / Angular (complété par frontend/.gitignore) ------
+# --- Node / Angular (complété par src/AmeSensible.Site/.gitignore) ------
 node_modules/
 npm-debug.log*
 yarn-error.log*

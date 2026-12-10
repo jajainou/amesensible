@@ -29,15 +29,15 @@ Cas d'usage déclencheurs : signaler une AB à un réseau, donner un surplus (no
 ### Organisation du dépôt
 
 ```
-src/                         # Backend .NET (solution AmeSensible.slnx)
+src/                         # Backend .NET (solution AmeSensible.slnx) + frontend Angular
 ├── AmeSensible.Domain/
 ├── AmeSensible.Application/
 ├── AmeSensible.Infrastructure/
 ├── AmeSensible.Api/
 ├── AmeSensible.Specs/       # BDD Reqnroll (Features/*.feature + StepDefinitions/)
+├── AmeSensible.Site/        # Frontend Angular 21 (e2e Cucumber + Playwright dans e2e/)
 ├── Directory.Build.props    # net10.0, nullable, implicit usings
 └── Directory.Packages.props # Versions NuGet centralisées — ne pas mettre de Version dans les .csproj
-frontend/                    # Angular 21 (e2e Cucumber + Playwright dans frontend/e2e/)
 infra/keycloak/              # Realms Keycloak : dev (users de test) et prod (placeholders ${PUBLIC_URL}…)
 docker-compose.yml           # PostgreSQL + Keycloak pour le dev local
 docker-compose.prod.yml      # Stack complète (postgres, keycloak, migrations, api, web nginx)
@@ -57,7 +57,7 @@ dotnet run --project src/AmeSensible.Api                # https://localhost:5001
 dotnet ef migrations add <Nom> -p src/AmeSensible.Infrastructure -s src/AmeSensible.Api -o Persistence/Migrations
 dotnet ef database update -p src/AmeSensible.Infrastructure -s src/AmeSensible.Api
 
-cd frontend
+cd src/AmeSensible.Site
 npm install                                             # npm >= 11 (npm 10.8 plante sur ce projet)
 npm start                                               # http://localhost:4200, proxy /api -> :5001
 npm test                                                # unit tests Vitest
@@ -77,7 +77,7 @@ npm run e2e:install && npm run e2e                      # Cucumber + Playwright 
 | Auth | Keycloak 26.5 (Docker) | Toute auth passe par l'IDP |
 | Infra | Docker | Images Docker + `docker-compose.yml` (dev) / `docker-compose.prod.yml` (prod), CI GitHub Actions → GHCR |
 
-**Langues UI** : FR (défaut), EN, NL, DE — fichiers `frontend/public/i18n/*.json` (ngx-translate). Pas de Tarifit ni d'arabe pour l'instant.
+**Langues UI** : FR (défaut), EN, NL, DE — fichiers `src/AmeSensible.Site/public/i18n/*.json` (ngx-translate). Pas de Tarifit ni d'arabe pour l'instant.
 
 ---
 
@@ -122,7 +122,7 @@ Project.Api/              # Entry point
 ### Frontend Angular
 
 ```
-frontend/src/app/
+src/AmeSensible.Site/src/app/
 ├── core/           # Singletons (services, guards, interceptors)
 ├── shared/         # Composants/pipes/directives réutilisables
 └── features/       # Modules fonctionnels lazy-loaded

@@ -54,12 +54,12 @@ docker compose up -d                       # PostgreSQL + Keycloak (http://local
 dotnet tool restore
 dotnet ef database update -p src/AmeSensible.Infrastructure -s src/AmeSensible.Api
 dotnet run --project src/AmeSensible.Api   # https://localhost:5001/swagger
-cd frontend && npm install && npm start    # http://localhost:4200
+cd src/AmeSensible.Site && npm install && npm start    # http://localhost:4200
 ```
 
 Comptes de test (realm `amesensible`) : `dev`/`dev` (AS), `intermediaire`/`intermediaire` (INT), `admin`/`admin` (administrateur).
 
-Tests : `dotnet test src/AmeSensible.slnx` (scénarios Reqnroll), `npm test` et `npm run e2e` dans `frontend/` (Vitest, Cucumber + Playwright).
+Tests : `dotnet test src/AmeSensible.slnx` (scénarios Reqnroll), `npm test` et `npm run e2e` dans `src/AmeSensible.Site/` (Vitest, Cucumber + Playwright).
 
 ## Déploiement
 

@@ -28,14 +28,14 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: frontend
+        working-directory: src/AmeSensible.Site
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: frontend/package-lock.json
+          cache-dependency-path: src/AmeSensible.Site/package-lock.json
       - run: npm install -g npm@11
       - run: npm ci
       - run: npm test -- --watch=false
@@ -85,6 +85,6 @@ jobs:
       - name: Web image
         uses: docker/build-push-action@v6
         with:
-          context: frontend
+          context: src/AmeSensible.Site
           push: ${{ env.PUSH == 'true' }}
           tags: ${{ steps.names.outputs.registry }}/web:latest,${{ steps.names.outputs.registry }}/web:${{ github.sha }}

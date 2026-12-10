@@ -24,3 +24,6 @@
 **/*.p12
 **/*.pem
 **/*.key
+
+# Le site Angular a son propre contexte de build (src/AmeSensible.Site)
+src/AmeSensible.Site/

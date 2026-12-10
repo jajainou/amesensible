@@ -1,4 +1,4 @@
-# Build context: frontend/
+# Build context: src/AmeSensible.Site/
 FROM node:24-alpine AS build
 WORKDIR /app
 RUN npm install -g npm@11

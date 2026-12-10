@@ -1,4 +1,4 @@
-# Contexte de build Docker du frontend (context: frontend).
+# Contexte de build Docker du frontend (context: src/AmeSensible.Site).
 # Le .dockerignore racine ne s'applique PAS ici.
 node_modules/
 dist/
