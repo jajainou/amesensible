@@ -1,0 +1,48 @@
+<a class="skip-link" href="#main">{{ 'nav.skip' | translate }}</a>
+
+<header class="app-header">
+  <a routerLink="/" class="app-title" [attr.aria-label]="'nav.home' | translate">
+    <span class="app-mark" aria-hidden="true">♥</span>ÂmeSensible
+  </a>
+
+  <nav class="app-nav" [attr.aria-label]="'nav.main' | translate">
+    <a routerLink="/souls-in-need" routerLinkActive="active">{{ 'nav.help' | translate }}</a>
+    <a routerLink="/offers" routerLinkActive="active">{{ 'nav.give' | translate }}</a>
+    <a routerLink="/distribution-points" routerLinkActive="active">{{ 'nav.points' | translate }}</a>
+    @if (auth.authenticated()) {
+      <a routerLink="/my-activity" routerLinkActive="active">{{ 'nav.activity' | translate }}</a>
+    }
+    @if (auth.isAdmin()) {
+      <a routerLink="/admin/applications" routerLinkActive="active">{{ 'nav.admin' | translate }}</a>
+    }
+  </nav>
+
+  <div class="app-tools">
+    <label class="visually-hidden" for="language">{{ 'nav.language' | translate }}</label>
+    <select id="language" class="language" (change)="changeLanguage($any($event.target).value)">
+      @for (l of languages; track l.code) {
+        <option [value]="l.code" [selected]="l.code === language.current()">{{ l.label }}</option>
+      }
+    </select>
+    @if (auth.authenticated()) {
+      <span class="user-name">{{ auth.displayName() }}</span>
+      <button type="button" class="btn btn-quiet btn-small" (click)="auth.logout()">{{ 'nav.logout' | translate }}</button>
+    } @else if (auth.available()) {
+      <button type="button" class="btn btn-quiet btn-small" (click)="register()">{{ 'nav.register' | translate }}</button>
+      <button type="button" class="btn btn-primary btn-small" (click)="login()">{{ 'nav.login' | translate }}</button>
+    }
+  </div>
+</header>
+
+<main id="main" class="app-content" tabindex="-1">
+  <router-outlet />
+</main>
+
+<nav class="tabbar" [attr.aria-label]="'nav.main' | translate">
+  <a routerLink="/souls-in-need" routerLinkActive="active"><span aria-hidden="true" class="tab-icon heart-red">♥</span>{{ 'nav.help' | translate }}</a>
+  <a routerLink="/offers" routerLinkActive="active"><span aria-hidden="true" class="tab-icon heart-gold">♥</span>{{ 'nav.give' | translate }}</a>
+  <a routerLink="/distribution-points" routerLinkActive="active"><span aria-hidden="true" class="tab-icon">⌂</span>{{ 'nav.points' | translate }}</a>
+  <a routerLink="/my-activity" routerLinkActive="active"><span aria-hidden="true" class="tab-icon">●</span>{{ 'nav.activity' | translate }}</a>
+</nav>
+
+<ams-toasts />

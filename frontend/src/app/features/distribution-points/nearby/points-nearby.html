@@ -1,0 +1,45 @@
+<div class="stack">
+  <header class="page-head">
+    <h1>{{ 'points.nearby.title' | translate }}</h1>
+    <p class="muted">{{ 'points.nearby.intro' | translate }}</p>
+    @if (auth.isIntermediary()) {
+      <div class="row">
+        <a class="btn btn-moss" routerLink="new">{{ 'points.declare' | translate }}</a>
+      </div>
+    }
+  </header>
+
+  <div class="split">
+    <div class="stack-sm">
+      <ams-search-filters [(category)]="category" [(radius)]="radius" />
+      <ams-map [center]="geolocation.position()" [markers]="markers()" [radius]="radius()" [zoom]="13"
+               [label]="'points.nearby.map' | translate" (markerSelected)="open($event)" />
+    </div>
+
+    <section aria-live="polite">
+      @if (points.isLoading()) {
+        <p class="muted">{{ 'common.loading' | translate }}</p>
+      } @else if (points.value()?.length) {
+        <ul class="items">
+          @for (point of points.value(); track point.id) {
+            <li class="item item-point">
+              <a class="item-title" [routerLink]="[point.id]">{{ point.name }}</a>
+              <span class="muted small">{{ 'points.type.' + point.type | translate }} · {{ point.distanceInMeters | distance: lang() }}</span>
+              <span>{{ point.address }}</span>
+              @if (point.openingHours) {
+                <span class="small">{{ point.openingHours }}</span>
+              }
+              <div class="chips">
+                @for (c of point.categories; track c) {
+                  <span class="tag">{{ 'category.' + c | translate }}</span>
+                }
+              </div>
+            </li>
+          }
+        </ul>
+      } @else {
+        <div class="empty"><p>{{ 'points.nearby.empty' | translate }}</p></div>
+      }
+    </section>
+  </div>
+</div>

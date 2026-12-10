@@ -1,0 +1,348 @@
+{
+  "nav": {
+    "skip": "Skip to content",
+    "home": "ÂmeSensible, home",
+    "main": "Main navigation",
+    "help": "Help",
+    "give": "Give",
+    "points": "Help points",
+    "activity": "My activity",
+    "admin": "Reviews",
+    "language": "Language",
+    "login": "Log in",
+    "register": "Sign up",
+    "logout": "Log out"
+  },
+  "common": {
+    "loading": "Loading…",
+    "back": "‹ Back",
+    "cancel": "Cancel",
+    "close": "Close",
+    "save": "Save",
+    "edit": "Edit",
+    "add": "Add",
+    "choose": "Choose…"
+  },
+  "category": {
+    "Food": "Food",
+    "Clothing": "Clothing",
+    "Hygiene": "Hygiene",
+    "Book": "Books",
+    "Medicine": "Medicine",
+    "Blanket": "Blanket",
+    "Shelter": "Shelter",
+    "Skill": "Skill",
+    "Other": "Other"
+  },
+  "search": {
+    "radius": "Distance",
+    "category": "Kind of help"
+  },
+  "position": {
+    "use-mine": "Use my position",
+    "locating": "Locating…",
+    "selected": "Position selected ✓",
+    "pick-hint": "Or tap the map at the exact spot.",
+    "map": "Map to choose a position"
+  },
+  "home": {
+    "title": "Welcome to ÂmeSensible",
+    "lead": "Help a soul in need, even just once. Here anyone can report, give, redistribute or find help nearby.",
+    "chain-label": "A sensitive soul gives, an intermediary redistributes, a soul in need receives.",
+    "chain": {
+      "as": "You",
+      "int": "a charity",
+      "ab": "a soul in need"
+    },
+    "situations": {
+      "title": "What's your situation?",
+      "see": "I see a person in need",
+      "see-action": "Report them to the network",
+      "surplus": "I have surplus at home",
+      "surplus-action": "Give food, clothes…",
+      "skills": "I have useful skills",
+      "skills-action": "Offer my help",
+      "help": "I simply want to help",
+      "help-action": "See the needs around me",
+      "need": "I need help",
+      "need-action": "Find a help point nearby, no account needed"
+    },
+    "impact": {
+      "title": "What the network has done",
+      "text": "{{souls}} souls helped, {{offers}} donations handed out, {{points}} help points open."
+    },
+    "intermediary": "Do you represent a charity, a company or redistribute regularly?",
+    "intermediary-link": "Become an intermediary"
+  },
+  "souls": {
+    "nearby": {
+      "title": "Souls in need around you",
+      "intro": "Take charge of a need: you will then see the exact position of the person.",
+      "map": "Map of souls in need",
+      "empty": "Nobody has been reported in this area. If you meet someone in need, report them."
+    },
+    "no-description": "Soul in need",
+    "open-needs": "{{count}} pending need(s)",
+    "privacy": {
+      "blurred": "To protect these people, positions are approximate (≈ 100 m).",
+      "blurred-detail": "Approximate position (≈ 100 m). Take charge of a need to see the exact position.",
+      "exact": "Exact position: do not share it outside the app."
+    },
+    "status": {
+      "Active": "Active",
+      "Expired": "Expired",
+      "Closed": "Closed"
+    },
+    "report": {
+      "action": "Report a soul in need",
+      "title": "Report a soul in need",
+      "intro": "Say where the person is and what they need. The network takes it from there.",
+      "where": "Where is the person?",
+      "where-hint": "Only you and the people helping will see the exact position.",
+      "needs": "What do they need?",
+      "need-detail": "Detail for “{{category}}” (optional)",
+      "description": "How to recognise them? (optional)",
+      "description-hint": "Never a name or a photo: for example “man, red backpack, in front of the station”.",
+      "submit": "Report",
+      "done": "Report sent to the network.",
+      "existing-title": "Someone was already reported here",
+      "existing-text": "Is it the same person? You can add to their needs instead of creating a duplicate.",
+      "same-person": "It's this person",
+      "another-person": "It's someone else: report"
+    },
+    "detail": {
+      "reported": "Reported on {{date}}",
+      "needs": "Needs",
+      "where": "Where",
+      "expires": "Without new activity, this report expires on {{date}}.",
+      "confirm": "The person is still there",
+      "confirm-done": "Thanks, the report has been extended.",
+      "close": "Close the report",
+      "close-done": "Report closed.",
+      "add-need": "Add a need",
+      "add-need-done": "Need added.",
+      "not-found": "This report does not exist or is no longer active."
+    },
+    "need": {
+      "status": {
+        "Open": "Waiting",
+        "TakenCharge": "Taken charge of",
+        "Fulfilled": "Fulfilled",
+        "Cancelled": "Cancelled"
+      },
+      "taken-by": "Taken charge of by {{name}}",
+      "taken-by-me": "You are taking care of it",
+      "take-charge": "I'll take care of it",
+      "take-charge-done": "Thank you! The exact position is now visible to you.",
+      "fulfil": "Done",
+      "fulfil-done": "Well done, this need is fulfilled.",
+      "release": "I can't anymore",
+      "release-done": "The need is waiting again.",
+      "cancel": "Cancel this need",
+      "cancel-done": "Need cancelled.",
+      "matching-offers": "Matching donations",
+      "no-matching-offer": "No matching donation yet."
+    }
+  },
+  "offers": {
+    "nearby": {
+      "title": "Donations around you",
+      "intro": "Donations are collected by intermediaries who redistribute them. You can also give yours directly to a person.",
+      "intro-intermediary": "Reserve the donations to collect, then hand them to the people who need them.",
+      "map": "Map of donations",
+      "empty": "No donation available in this area."
+    },
+    "held-by": "Held by {{name}}",
+    "held-by-me": "Held by you",
+    "status": {
+      "Available": "Available",
+      "Reserved": "Reserved",
+      "InStock": "In stock",
+      "Distributed": "Handed out",
+      "Withdrawn": "Withdrawn"
+    },
+    "publish": {
+      "action": "Give something",
+      "title": "Give something",
+      "intro": "Food, clothes, books, skills… An intermediary will collect it, or you give it yourself.",
+      "category": "Kind of donation",
+      "offer-title": "What?",
+      "offer-title-hint": "For example: “5 kg of pasta”, “coat size L”, “haircut”.",
+      "description": "Details (optional)",
+      "where": "Where to collect it?",
+      "where-hint": "The exact position is only shown to the intermediary who reserves.",
+      "submit": "Publish the donation",
+      "done": "Donation published. Thank you!"
+    },
+    "journey": "Journey of the donation",
+    "journey-donor": "gave",
+    "journey-intermediary": "redistributed",
+    "journey-soul": "Given to a soul in need",
+    "reserved-by": "Reserved by {{name}}",
+    "reserved-by-me": "You reserved it: go and collect it.",
+    "reserve": "Reserve to collect it",
+    "reserve-done": "Donation reserved. The exact position is visible.",
+    "hand-over": "I handed it over",
+    "hand-over-done": "Handover confirmed.",
+    "cancel-reservation": "Cancel the reservation",
+    "cancel-reservation-done": "Reservation cancelled.",
+    "withdraw": "Withdraw the donation",
+    "withdraw-done": "Donation withdrawn.",
+    "republish": "Offer to another intermediary",
+    "republish-confirm": "Publish again",
+    "republish-done": "Donation published again.",
+    "find-needs": "Find who to give it to",
+    "matching-needs": "People who need it near you",
+    "no-matching-need": "Nobody reported this need near you.",
+    "give-to-this-soul": "I gave it to them",
+    "distribute-done": "Thank you! The donation was handed out and the need is fulfilled.",
+    "only-intermediaries": "Donations are collected by approved intermediaries.",
+    "pickup": "Where to collect it",
+    "privacy": {
+      "exact": "Exact position, only visible to the holder and the intermediary who reserved.",
+      "blurred": "Approximate position (≈ 100 m): the exact address is given on reservation."
+    },
+    "not-found": "This donation does not exist or is no longer visible."
+  },
+  "points": {
+    "nearby": {
+      "title": "Find help nearby",
+      "intro": "Food banks, soup kitchens, community fridges, shelters… No account needed.",
+      "map": "Map of help points",
+      "empty": "No known help point in this area. Try a larger distance."
+    },
+    "declare": "Add a help point",
+    "edit-title": "Edit the help point",
+    "name": "Name",
+    "type-label": "Kind of place",
+    "type": {
+      "FoodBank": "Food bank",
+      "SoupKitchen": "Soup kitchen",
+      "SolidarityFridge": "Community fridge",
+      "VendingMachine": "Solidarity vending machine",
+      "Shelter": "Shelter",
+      "ClothingBank": "Clothing bank",
+      "HealthCenter": "Health centre",
+      "Other": "Other"
+    },
+    "address": "Address",
+    "position": "Position on the map",
+    "opening-hours": "Opening hours",
+    "contact": "Contact",
+    "description": "Useful information",
+    "categories": "Help available",
+    "directions": "Directions",
+    "open": "Open",
+    "closed": "Closed",
+    "activate": "Reopen",
+    "deactivate": "Close",
+    "activate-done": "Help point reopened.",
+    "deactivate-done": "Help point closed.",
+    "saved": "Help point saved.",
+    "not-found": "This help point does not exist or is closed."
+  },
+  "activity": {
+    "title": "My activity",
+    "intro": "Thank you {{name}}.",
+    "souls": "People I reported or help",
+    "reported": "Reported by me",
+    "helping": "I'm helping",
+    "no-souls": "You haven't reported or helped anyone yet.",
+    "offers": "My donations",
+    "no-offers": "You haven't given anything yet.",
+    "points": "My help points",
+    "no-points": "You don't manage any help point."
+  },
+  "intermediary": {
+    "title": "Become an intermediary",
+    "intro": "Intermediaries (individuals, companies, charities) collect donations, redistribute them and manage help points. Every application is checked by the team.",
+    "you-are": "You are an intermediary. Thank you for your commitment.",
+    "collect": "Collect donations",
+    "my-applications": "My applications",
+    "status": {
+      "Pending": "Under review",
+      "Approved": "Approved",
+      "Rejected": "Rejected"
+    },
+    "refresh-access": "Activate my intermediary access",
+    "apply": "Apply",
+    "kind-label": "You are",
+    "kind": {
+      "Individual": "An individual",
+      "Company": "A company",
+      "Association": "A charity"
+    },
+    "organization": "Name of the organisation (or your name)",
+    "motivation": "What you do",
+    "motivation-hint": "What you redistribute, where, how often.",
+    "submit": "Send the application",
+    "submitted": "Application sent. You will be informed after review."
+  },
+  "admin": {
+    "title": "Intermediary applications",
+    "filter": "Filter by status",
+    "note": "Note (required to reject)",
+    "approve": "Approve",
+    "reject": "Reject",
+    "approved": "Application approved, the role has been granted.",
+    "rejected": "Application rejected.",
+    "rejection-note-required": "Explain the rejection in the note.",
+    "empty": "No application."
+  },
+  "validation": {
+    "required": "This field is required.",
+    "position-required": "Choose a position on the map.",
+    "need-required": "Choose at least one need.",
+    "category-required": "Choose at least one kind of help."
+  },
+  "errors": {
+    "network": "The server does not answer. Check your connection and try again.",
+    "validation": "Some information is invalid.",
+    "forbidden": "You are not allowed to do this.",
+    "not-found": "Not found: the item may have been removed.",
+    "too-many-requests": "Too many requests. Wait a minute.",
+    "unexpected": "An unexpected error occurred. Try again.",
+    "concurrency": "Someone just changed this item. Reload the page.",
+    "auth": {
+      "required": "Log in to continue.",
+      "intermediary-required": "Reserved for approved intermediaries.",
+      "admin-required": "Reserved for administrators."
+    },
+    "need": {
+      "not-open": "This need is already taken charge of.",
+      "not-taken-charge": "This need is not taken charge of.",
+      "not-taker": "Only the person taking care of it can do this.",
+      "not-pending": "This need is already fulfilled or cancelled.",
+      "taken-by-someone-else": "Someone else is already taking care of this need.",
+      "duplicate": "This need is already reported.",
+      "not-found": "This need does not exist."
+    },
+    "soul-in-need": {
+      "not-active": "This report is no longer active.",
+      "not-reporter": "Only the reporter can do this."
+    },
+    "offer": {
+      "not-available": "This donation is no longer available.",
+      "reserve-own": "You cannot reserve your own donation.",
+      "not-reserved": "This donation is not reserved.",
+      "not-involved": "You are not involved in this donation.",
+      "not-in-stock": "This donation is not in stock.",
+      "not-distributable": "This donation can no longer be handed out.",
+      "not-withdrawable": "This donation can no longer be withdrawn.",
+      "not-holder": "Only the holder of the donation can do this."
+    },
+    "distribution": {
+      "category-mismatch": "This donation does not match this need."
+    },
+    "distribution-point": {
+      "not-manager": "Only the manager of this point can change it."
+    },
+    "intermediary-application": {
+      "already-reviewed": "This application has already been reviewed.",
+      "self-review": "You cannot review your own application.",
+      "rejection-note-required": "Explain the rejection in the note.",
+      "already-intermediary": "You already are an intermediary.",
+      "already-pending": "An application is already under review."
+    }
+  }
+}

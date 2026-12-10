@@ -30,3 +30,46 @@ L'utilisateur est une âme charitable, sensible, aidant une âme dans le besoin.
 |3|![](img/cas_3.png)|INT se charge de distribuer à AB l'aide reçu d'un ou plusieurs INT|
 |4|![](img/cas_4.png)|AB visite un PDD pour recevoir de l'aide|
 
+
+## Fonctionnalités
+
+| Scénario | Dans l'application |
+|-|-|
+| AS → AB | Une AS **signale** une AB (position + besoins, sans nom ni photo), ou consulte les AB autour d'elle, **prend en charge** un besoin puis le marque **comblé**. Elle peut aussi remettre directement un de ses dons. |
+| AS → INT → AB | Une AS **publie un don** (surplus, objet, compétence). Un INT le **réserve**, l'AS confirme la **remise**, l'INT le **remet** à une AB dont le besoin correspond. |
+| INT → INT → AB | Un INT **republie** un don qu'il détient ; un autre INT le réserve et le récupère. Le **parcours du don** (AS ♥ → INT ♥ → INT → AB) est conservé. |
+| AB → PDD | Page **publique, sans compte** : les points de distribution autour de soi (carte, horaires, itinéraire). Les INT déclarent et gèrent leurs PDD. |
+
+- **Rapprochement offres / besoins** : dons correspondant à un besoin, besoins correspondant à un don.
+- **Vie privée** : position des AB floutée (≈ 100 m) sauf pour qui l'aide ; expiration des signalements après 30 jours sans activité (position exacte effacée).
+- **Devenir INT** : demande en ligne, validée par un administrateur (le rôle est attribué dans Keycloak).
+- **Langues** : français, anglais, néerlandais, allemand.
+
+## Démarrer en local
+
+Prérequis : .NET 10 SDK, Node 24 + npm ≥ 11, Docker.
+
+```bash
+docker compose up -d                       # PostgreSQL + Keycloak (http://localhost:8080)
+dotnet tool restore
+dotnet ef database update -p src/AmeSensible.Infrastructure -s src/AmeSensible.Api
+dotnet run --project src/AmeSensible.Api   # https://localhost:5001/swagger
+cd frontend && npm install && npm start    # http://localhost:4200
+```
+
+Comptes de test (realm `amesensible`) : `dev`/`dev` (AS), `intermediaire`/`intermediaire` (INT), `admin`/`admin` (administrateur).
+
+Tests : `dotnet test src/AmeSensible.slnx` (scénarios Reqnroll), `npm test` et `npm run e2e` dans `frontend/` (Vitest, Cucumber + Playwright).
+
+## Déploiement
+
+Trois images : `api`, `migrations` (bundle EF Core exécuté avant l'API) et `web` (Angular servi par nginx, qui relaie `/api` vers l'API et `/auth` vers Keycloak : une seule origine publique).
+
+```bash
+cp .env.example .env        # renseigner PUBLIC_URL et tous les secrets
+docker compose -f docker-compose.prod.yml up -d --build
+```
+
+- Placez un reverse proxy TLS (Caddy, Traefik, load balancer…) devant le port `WEB_PORT` et utilisez l'URL HTTPS dans `PUBLIC_URL`.
+- La console d'administration Keycloak n'est pas exposée publiquement (`/auth/admin` → 404) ; y accéder via le réseau interne.
+- La CI GitHub Actions construit et teste à chaque PR, et publie les images sur `ghcr.io/<owner>/<repo>/{api,migrations,web}` à chaque push sur `master` (variable `REGISTRY` du `.env`).

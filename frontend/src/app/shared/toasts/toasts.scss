@@ -1,0 +1,42 @@
+.toasts {
+  position: fixed;
+  inset-inline: 1rem;
+  bottom: calc(var(--tabbar-height) + 1rem);
+  display: grid;
+  gap: 0.5rem;
+  justify-items: center;
+  z-index: 1000;
+  pointer-events: none;
+}
+
+.toast {
+  pointer-events: auto;
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  max-width: 32rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-md);
+  background: var(--ink);
+  color: var(--paper);
+  border-inline-start: 6px solid var(--moss-light);
+}
+
+.toast-error {
+  border-inline-start-color: var(--heart-red);
+}
+
+.toast-close {
+  background: none;
+  border: 0;
+  color: inherit;
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+@media (min-width: 900px) {
+  .toasts {
+    bottom: 1.5rem;
+  }
+}

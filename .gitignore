@@ -357,3 +357,9 @@ bin/
 /aran/identity.db-wal
 /aran/aran.db-shm
 /aran/aran.db-wal
+
+# Reqnroll generated code-behind
+*.feature.cs
+
+# Docker compose secrets
+.env

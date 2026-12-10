@@ -1,0 +1,90 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet build src/AmeSensible.slnx -c Release
+      - name: Reqnroll scenarios
+        run: dotnet test src/AmeSensible.slnx -c Release --no-build
+      - name: Migrations are up to date with the model
+        run: |
+          dotnet tool restore
+          dotnet ef migrations has-pending-model-changes -p src/AmeSensible.Infrastructure -s src/AmeSensible.Api
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm install -g npm@11
+      - run: npm ci
+      - run: npm test -- --watch=false
+      - run: npx ng build
+      - name: Cucumber + Playwright scenarios
+        run: |
+          npx playwright install --with-deps chromium
+          npx ng serve --port 4200 > /tmp/ng-serve.log 2>&1 &
+          npx -y wait-on -t 120000 http://localhost:4200
+          npm run e2e
+
+  images:
+    needs: [backend, frontend]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      PUSH: ${{ github.event_name == 'push' && github.ref == 'refs/heads/master' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - if: env.PUSH == 'true'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: names
+        run: echo "registry=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+      - name: API image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: src/AmeSensible.Api/Dockerfile
+          target: runtime
+          push: ${{ env.PUSH == 'true' }}
+          tags: ${{ steps.names.outputs.registry }}/api:latest,${{ steps.names.outputs.registry }}/api:${{ github.sha }}
+      - name: Migrations image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: src/AmeSensible.Api/Dockerfile
+          target: migrations
+          push: ${{ env.PUSH == 'true' }}
+          tags: ${{ steps.names.outputs.registry }}/migrations:latest,${{ steps.names.outputs.registry }}/migrations:${{ github.sha }}
+      - name: Web image
+        uses: docker/build-push-action@v6
+        with:
+          context: frontend
+          push: ${{ env.PUSH == 'true' }}
+          tags: ${{ steps.names.outputs.registry }}/web:latest,${{ steps.names.outputs.registry }}/web:${{ github.sha }}

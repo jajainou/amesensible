@@ -1,0 +1,116 @@
+:host {
+  display: grid;
+  gap: 2.5rem;
+}
+
+.hero {
+  display: grid;
+  gap: 1rem;
+  padding-block: 1rem 0.5rem;
+}
+
+.lead {
+  font-size: 1.15rem;
+  color: var(--slate);
+}
+
+/* The README chain, AS ♥ → INT ♥ → AB, set as the page's signature */
+.chain {
+  margin: 0.5rem 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  font-size: clamp(1.6rem, 7vw, 3.4rem);
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.chain-link {
+  font-size: 0.8em;
+  animation: beat 2.4s ease-in-out 0.6s 2;
+}
+
+.chain-link + .chain-node + .chain-link {
+  animation-delay: 1.4s;
+}
+
+.chain-end {
+  text-decoration: underline;
+  text-decoration-color: var(--heart-gold);
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.12em;
+}
+
+@keyframes beat {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  15% {
+    transform: scale(1.25);
+  }
+  30% {
+    transform: scale(1);
+  }
+}
+
+.situations {
+  display: grid;
+  gap: 1rem;
+}
+
+.situation-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+
+  a {
+    display: grid;
+    gap: 0.15rem;
+    padding: 0.9rem 1rem;
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    text-decoration: none;
+
+    &:hover {
+      border-color: var(--ink);
+    }
+  }
+}
+
+.situation-text {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.situation-action {
+  color: var(--heart-red-dark);
+}
+
+.situation-need a {
+  background: var(--ink);
+  color: var(--paper);
+
+  .situation-action {
+    color: var(--heart-gold);
+  }
+}
+
+.impact {
+  display: grid;
+  gap: 0.5rem;
+}
+
+@media (min-width: 900px) {
+  .situation-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .situation-need {
+    grid-column: 1 / -1;
+  }
+}

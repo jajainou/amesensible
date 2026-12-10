@@ -1,0 +1,120 @@
+<div class="stack">
+  <a routerLink="/offers" class="small">{{ 'common.back' | translate }}</a>
+
+  @if (offer.value(); as o) {
+    <header class="page-head">
+      <h1>{{ o.title }}</h1>
+      <div class="row">
+        <span class="tag">{{ 'category.' + o.category | translate }}</span>
+        <span [class]="'status status-' + o.status.toLowerCase()">{{ 'offers.status.' + o.status | translate }}</span>
+      </div>
+      @if (o.description) {
+        <p>{{ o.description }}</p>
+      }
+    </header>
+
+    <div class="split">
+      <section class="stack-sm" aria-labelledby="journey-title">
+        <h2 id="journey-title">{{ 'offers.journey' | translate }}</h2>
+        <ol class="journey">
+          @for (name of journey(); track $index; let first = $first) {
+            <li>
+              <span aria-hidden="true" [class]="first ? 'heart-red' : 'heart-gold'">♥</span>
+              {{ name }}
+              <span class="muted small">{{ (first ? 'offers.journey-donor' : 'offers.journey-intermediary') | translate }}</span>
+            </li>
+          }
+          @if (o.status === 'Distributed') {
+            <li>
+              <span aria-hidden="true">●</span> {{ 'offers.journey-soul' | translate }}
+              @if (o.distributedAt) {
+                <span class="muted small">{{ o.distributedAt | date: 'mediumDate' : undefined : lang() }}</span>
+              }
+            </li>
+          }
+        </ol>
+
+        @if (o.status === 'Reserved') {
+          <p>{{ (o.reservedByMe ? 'offers.reserved-by-me' : 'offers.reserved-by') | translate: { name: o.reservedByName } }}</p>
+        }
+
+        <div class="row">
+          @if (canReserve()) {
+            <button type="button" class="btn btn-gold" [disabled]="busy()" (click)="act('reserve')">{{ 'offers.reserve' | translate }}</button>
+          }
+          @if (o.status === 'Reserved' && o.heldByMe) {
+            <button type="button" class="btn btn-moss" [disabled]="busy()" (click)="act('hand-over')">{{ 'offers.hand-over' | translate }}</button>
+          }
+          @if (o.status === 'Reserved' && (o.heldByMe || o.reservedByMe)) {
+            <button type="button" class="btn btn-quiet" [disabled]="busy()" (click)="act('cancel-reservation')">{{ 'offers.cancel-reservation' | translate }}</button>
+          }
+          @if (o.status === 'InStock' && o.heldByMe && !republishing()) {
+            <button type="button" class="btn btn-quiet" (click)="republishing.set(true)">{{ 'offers.republish' | translate }}</button>
+          }
+          @if (canDistribute()) {
+            <button type="button" class="btn btn-primary" [disabled]="busy()" (click)="findMatchingNeeds()">{{ 'offers.find-needs' | translate }}</button>
+            <button type="button" class="btn btn-quiet" [disabled]="busy()" (click)="act('withdraw')">{{ 'offers.withdraw' | translate }}</button>
+          }
+        </div>
+
+        @if (o.status === 'Available' && !o.heldByMe && !auth.isIntermediary()) {
+          <p class="muted small">
+            {{ 'offers.only-intermediaries' | translate }} <a routerLink="/intermediary">{{ 'home.intermediary-link' | translate }}</a>
+          </p>
+        }
+
+        @if (republishing()) {
+          <div class="panel">
+            <h3>{{ 'offers.republish' | translate }}</h3>
+            <ams-position-picker [(position)]="republishPosition" hint="offers.publish.where-hint" />
+            <div class="row">
+              <button type="button" class="btn btn-gold" [disabled]="!republishPosition() || busy()" (click)="republish()">{{ 'offers.republish-confirm' | translate }}</button>
+              <button type="button" class="btn btn-quiet" (click)="republishing.set(false)">{{ 'common.cancel' | translate }}</button>
+            </div>
+          </div>
+        }
+
+        @if (matchingAround()) {
+          <section class="stack-sm" aria-live="polite">
+            <h3>{{ 'offers.matching-needs' | translate }}</h3>
+            @if (matchingNeeds.isLoading()) {
+              <p class="muted">{{ 'common.loading' | translate }}</p>
+            } @else if (matchingNeeds.value()?.length) {
+              <ul class="items">
+                @for (soul of matchingNeeds.value(); track soul.id) {
+                  <li class="item item-soul">
+                    <a class="item-title" [routerLink]="['/souls-in-need', soul.id]">{{ soul.description || ('souls.no-description' | translate) }}</a>
+                    <span class="muted small">{{ soul.distanceInMeters | distance: lang() }}</span>
+                    @for (need of soul.needs; track need.id) {
+                      <div class="row">
+                        <span>{{ need.description || ('category.' + need.category | translate) }}</span>
+                        <button type="button" class="btn btn-primary btn-small" [disabled]="busy()" (click)="give(soul, need)">
+                          {{ 'offers.give-to-this-soul' | translate }}
+                        </button>
+                      </div>
+                    }
+                  </li>
+                }
+              </ul>
+            } @else {
+              <p class="muted">{{ 'offers.no-matching-need' | translate }}</p>
+            }
+          </section>
+        }
+      </section>
+
+      @if (o.latitude !== null && o.longitude !== null) {
+        <section class="stack-sm" aria-labelledby="pickup-title">
+          <h2 id="pickup-title">{{ 'offers.pickup' | translate }}</h2>
+          <ams-map [center]="{ latitude: o.latitude, longitude: o.longitude }" [markers]="markers()" [zoom]="16"
+                   [radius]="o.isExactPosition ? null : 100" [label]="'offers.pickup' | translate" />
+          <p class="privacy-note">{{ (o.isExactPosition ? 'offers.privacy.exact' : 'offers.privacy.blurred') | translate }}</p>
+        </section>
+      }
+    </div>
+  } @else if (offer.isLoading()) {
+    <p class="muted">{{ 'common.loading' | translate }}</p>
+  } @else if (offer.error()) {
+    <div class="empty"><p>{{ 'offers.not-found' | translate }}</p></div>
+  }
+</div>

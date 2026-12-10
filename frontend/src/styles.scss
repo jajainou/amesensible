@@ -1,0 +1,430 @@
+
+/*
+ * ÂmeSensible — tokens.
+ * The two hearts come from the README diagrams: red = the Sensitive Soul gives,
+ * gold = the intermediary redistributes. Atkinson Hyperlegible was designed for low vision readers.
+ */
+:root {
+  --ink: #1d2240;
+  --paper: #f5f6fa;
+  --surface: #ffffff;
+  --slate: #5b6378;
+  --line: #dde0ea;
+  --heart-red: #d93a4a;
+  --heart-red-dark: #b52a3a;
+  --heart-gold: #f2b705;
+  --moss: #2f7d5b;
+  --moss-light: #6cc79a;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --tabbar-height: 4rem;
+
+  --font: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-family: var(--font);
+  font-size: 106.25%; /* 17px: generous for outdoor reading */
+  line-height: 1.55;
+  color: var(--ink);
+  background: var(--paper);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.15;
+  margin: 0;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+h1 {
+  font-size: clamp(1.75rem, 5vw, 2.4rem);
+}
+
+h2 {
+  font-size: 1.35rem;
+}
+
+h3 {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+p {
+  margin: 0;
+  max-width: 65ch;
+}
+
+a {
+  color: var(--ink);
+  text-underline-offset: 0.18em;
+}
+
+:focus-visible {
+  outline: 3px solid var(--heart-gold);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Layout helpers */
+.stack {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.stack-sm {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.split {
+  display: grid;
+  gap: 1.5rem;
+}
+
+@media (min-width: 900px) {
+  .split {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+.page-head {
+  display: grid;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.muted {
+  color: var(--slate);
+}
+
+.small {
+  font-size: 0.875rem;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -3rem;
+  background: var(--heart-gold);
+  color: var(--ink);
+  padding: 0.5rem 1rem;
+  z-index: 2000;
+
+  &:focus {
+    top: 0.5rem;
+  }
+}
+
+.heart-red {
+  color: var(--heart-red);
+}
+
+.heart-gold {
+  color: var(--heart-gold);
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 2.75rem; /* touch target */
+  padding: 0.5rem 1.1rem;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+}
+
+.btn-small {
+  min-height: 2.25rem;
+  padding: 0.25rem 0.85rem;
+  font-size: 0.9rem;
+}
+
+.btn-primary {
+  background: var(--heart-red);
+  color: #fff;
+
+  &:hover:not(:disabled) {
+    background: var(--heart-red-dark);
+  }
+}
+
+.btn-gold {
+  background: var(--heart-gold);
+  color: var(--ink);
+}
+
+.btn-moss {
+  background: var(--moss);
+  color: #fff;
+}
+
+.btn-quiet {
+  background: transparent;
+  color: var(--ink);
+  border-color: var(--line);
+
+  &:hover:not(:disabled) {
+    border-color: var(--ink);
+  }
+}
+
+/* Forms */
+.field {
+  display: grid;
+  gap: 0.3rem;
+
+  label,
+  legend {
+    font-weight: 700;
+  }
+
+  input,
+  select,
+  textarea {
+    font: inherit;
+    color: inherit;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid #b9bed0;
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    width: 100%;
+  }
+
+  textarea {
+    min-height: 6rem;
+    resize: vertical;
+  }
+
+  .hint {
+    font-size: 0.875rem;
+    color: var(--slate);
+  }
+
+  .error {
+    font-size: 0.875rem;
+    color: var(--heart-red-dark);
+  }
+}
+
+fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+
+/* Category chips (toggle buttons) */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.chip {
+  font: inherit;
+  font-size: 0.9rem;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+
+  &[aria-pressed='true'] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--paper);
+  }
+}
+
+/* Lists of items: one block per item, with a left rule colored by the kind of item */
+.items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.item {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.9rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-inline-start: 5px solid var(--line);
+  border-radius: var(--radius-md);
+}
+
+.item-soul {
+  border-inline-start-color: var(--heart-red);
+}
+
+.item-offer {
+  border-inline-start-color: var(--heart-gold);
+}
+
+.item-point {
+  border-inline-start-color: var(--moss);
+}
+
+.item-title {
+  font-weight: 700;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.panel {
+  padding: 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  display: grid;
+  gap: 1rem;
+}
+
+.empty {
+  padding: 1.25rem;
+  border: 1px dashed #b9bed0;
+  border-radius: var(--radius-md);
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+}
+
+/* Status badges: the status word is always written, the color only reinforces it */
+.status {
+  display: inline-block;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  background: #eceef4;
+  color: var(--ink);
+}
+
+.status-open,
+.status-available,
+.status-active,
+.status-pending {
+  background: #fde7ea;
+  color: var(--heart-red-dark);
+}
+
+.status-takencharge,
+.status-reserved,
+.status-instock {
+  background: #fdf2cc;
+  color: #6b5100;
+}
+
+.status-fulfilled,
+.status-distributed,
+.status-approved {
+  background: #dcf1e6;
+  color: #1f5a40;
+}
+
+.tag {
+  display: inline-block;
+  font-size: 0.8rem;
+  padding: 0.05rem 0.5rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+}
+
+.privacy-note {
+  font-size: 0.875rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: var(--radius-sm);
+  background: #eef0f7;
+}
+
+/* Journey of an offer: AS ♥ → INT ♥ → AB */
+.journey {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.4rem;
+  border-inline-start: 2px dashed var(--line);
+  padding-inline-start: 0.9rem;
+
+  li {
+    font-weight: 700;
+  }
+}
+
+.details {
+  display: grid;
+  gap: 0.25rem 1rem;
+  margin: 0;
+
+  dt {
+    font-weight: 700;
+  }
+
+  dd {
+    margin: 0 0 0.5rem;
+  }
+}
+
+.pre {
+  white-space: pre-line;
+}

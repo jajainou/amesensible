@@ -1,0 +1,81 @@
+using AmeSensible.Application.Commands.SoulsInNeed;
+using AmeSensible.Application.Common;
+using AmeSensible.Application.DTOs;
+using AmeSensible.Application.Queries.SoulsInNeed;
+using AmeSensible.Domain.ValueObjects;
+using MediatR;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace AmeSensible.Api.Controllers;
+
+/// <summary>AB — Souls In Need reported by Sensitive Souls, and their needs.</summary>
+[ApiController]
+[Authorize]
+[Route("api/souls-in-need")]
+public sealed class SoulsInNeedController(ISender sender) : ControllerBase
+{
+    /// <summary>Lists the active Souls In Need around a position (blurred positions).</summary>
+    [HttpGet("nearby")]
+    public Task<IReadOnlyList<SoulInNeedDto>> Nearby(
+        [FromQuery] double latitude,
+        [FromQuery] double longitude,
+        [FromQuery] int distanceInMeters = SearchLimits.DefaultDistanceInMeters,
+        [FromQuery] HelpCategory? category = null,
+        CancellationToken cancellationToken = default) =>
+        sender.Send(new SearchSoulsInNeedNearbyQuery(latitude, longitude, distanceInMeters, category), cancellationToken);
+
+    /// <summary>The Souls In Need I reported or I am helping.</summary>
+    [HttpGet("mine")]
+    public Task<IReadOnlyList<SoulInNeedDto>> Mine(CancellationToken cancellationToken) =>
+        sender.Send(new GetMySoulsInNeedQuery(), cancellationToken);
+
+    [HttpGet("{id:long}")]
+    public Task<SoulInNeedDto> Get(long id, CancellationToken cancellationToken) =>
+        sender.Send(new GetSoulInNeedQuery(id), cancellationToken);
+
+    /// <summary>
+    /// Reports a Soul In Need. When one is already known at this position and <c>confirmNew</c> is false,
+    /// nothing is created and the existing ones are returned (<c>created = false</c>).
+    /// </summary>
+    [HttpPost]
+    public Task<ReportSoulInNeedResult> Report([FromBody] ReportSoulInNeedCommand command, CancellationToken cancellationToken) =>
+        sender.Send(command, cancellationToken);
+
+    [HttpPost("{id:long}/confirm-presence")]
+    public Task<SoulInNeedDto> ConfirmPresence(long id, CancellationToken cancellationToken) =>
+        sender.Send(new ConfirmPresenceCommand(id), cancellationToken);
+
+    [HttpPost("{id:long}/close")]
+    public Task<SoulInNeedDto> Close(long id, CancellationToken cancellationToken) =>
+        sender.Send(new CloseSoulInNeedCommand(id), cancellationToken);
+
+    [HttpPost("{id:long}/needs")]
+    public Task<SoulInNeedDto> AddNeed(long id, [FromBody] NeedInput need, CancellationToken cancellationToken) =>
+        sender.Send(new AddNeedCommand(id, need.Category, need.Description), cancellationToken);
+
+    [HttpPost("{id:long}/needs/{needId:long}/take-charge")]
+    public Task<SoulInNeedDto> TakeCharge(long id, long needId, CancellationToken cancellationToken) =>
+        sender.Send(new TakeChargeOfNeedCommand(id, needId), cancellationToken);
+
+    [HttpPost("{id:long}/needs/{needId:long}/release")]
+    public Task<SoulInNeedDto> Release(long id, long needId, CancellationToken cancellationToken) =>
+        sender.Send(new ReleaseNeedCommand(id, needId), cancellationToken);
+
+    [HttpPost("{id:long}/needs/{needId:long}/fulfil")]
+    public Task<SoulInNeedDto> Fulfil(long id, long needId, CancellationToken cancellationToken) =>
+        sender.Send(new FulfilNeedCommand(id, needId), cancellationToken);
+
+    [HttpPost("{id:long}/needs/{needId:long}/cancel")]
+    public Task<SoulInNeedDto> Cancel(long id, long needId, CancellationToken cancellationToken) =>
+        sender.Send(new CancelNeedCommand(id, needId), cancellationToken);
+
+    /// <summary>Offers that could fulfil this need (nearby available offers + my stock).</summary>
+    [HttpGet("{id:long}/needs/{needId:long}/matching-offers")]
+    public Task<IReadOnlyList<OfferDto>> MatchingOffers(
+        long id,
+        long needId,
+        [FromQuery] int distanceInMeters = SearchLimits.DefaultDistanceInMeters,
+        CancellationToken cancellationToken = default) =>
+        sender.Send(new GetMatchingOffersForNeedQuery(id, needId, distanceInMeters), cancellationToken);
+}

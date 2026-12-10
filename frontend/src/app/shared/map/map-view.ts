@@ -1,0 +1,99 @@
+import { AfterViewInit, Component, effect, ElementRef, input, OnDestroy, output, viewChild } from '@angular/core';
+import * as L from 'leaflet';
+import { Position } from '../../core/geo/geolocation.service';
+
+export type MarkerKind = 'soul' | 'offer' | 'point' | 'me' | 'pick';
+
+export interface MapMarker {
+  id: string | number;
+  latitude: number;
+  longitude: number;
+  kind: MarkerKind;
+  label: string;
+}
+
+const MARKER_COLORS: Record<MarkerKind, string> = {
+  soul: '#d93a4a',
+  offer: '#f2b705',
+  point: '#2f7d5b',
+  me: '#1d2240',
+  pick: '#d93a4a',
+};
+
+/**
+ * OpenStreetMap map (Leaflet). The map is a complement: every page also lists its content as text.
+ */
+@Component({
+  selector: 'ams-map',
+  templateUrl: './map-view.html',
+  styleUrl: './map-view.scss',
+})
+export class MapView implements AfterViewInit, OnDestroy {
+  readonly center = input.required<Position>();
+  readonly markers = input<MapMarker[]>([]);
+  /** Search radius drawn around the center, in meters. */
+  readonly radius = input<number | null>(null);
+  readonly zoom = input(14);
+  readonly label = input('');
+
+  readonly picked = output<Position>();
+  readonly markerSelected = output<MapMarker>();
+
+  private readonly container = viewChild.required<ElementRef<HTMLDivElement>>('map');
+  private map?: L.Map;
+  private readonly layer = L.layerGroup();
+
+  constructor() {
+    effect(() => this.render(this.center(), this.markers(), this.radius()));
+  }
+
+  ngAfterViewInit(): void {
+    const center = this.center();
+    this.map = L.map(this.container().nativeElement, { zoomControl: true, attributionControl: true }).setView(
+      [center.latitude, center.longitude],
+      this.zoom(),
+    );
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    }).addTo(this.map);
+    this.layer.addTo(this.map);
+    this.map.on('click', (event: L.LeafletMouseEvent) =>
+      this.picked.emit({ latitude: event.latlng.lat, longitude: event.latlng.lng }),
+    );
+    this.render(center, this.markers(), this.radius());
+  }
+
+  ngOnDestroy(): void {
+    this.map?.remove();
+  }
+
+  private render(center: Position, markers: MapMarker[], radius: number | null): void {
+    if (!this.map) {
+      return;
+    }
+    this.layer.clearLayers();
+    if (radius) {
+      L.circle([center.latitude, center.longitude], {
+        radius,
+        color: '#1d2240',
+        weight: 1,
+        fillOpacity: 0.04,
+        interactive: false,
+      }).addTo(this.layer);
+    }
+    for (const marker of markers) {
+      const circle = L.circleMarker([marker.latitude, marker.longitude], {
+        radius: marker.kind === 'me' ? 7 : 10,
+        color: '#ffffff',
+        weight: 2,
+        fillColor: MARKER_COLORS[marker.kind],
+        fillOpacity: 1,
+      })
+        .bindTooltip(marker.label)
+        .addTo(this.layer);
+      circle.on('click', () => this.markerSelected.emit(marker));
+    }
+    this.map.panTo([center.latitude, center.longitude]);
+  }
+}

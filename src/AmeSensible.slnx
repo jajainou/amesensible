@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="AmeSensible.Api/AmeSensible.Api.csproj" />
+  <Project Path="AmeSensible.Application/AmeSensible.Application.csproj" />
+  <Project Path="AmeSensible.Domain/AmeSensible.Domain.csproj" />
+  <Project Path="AmeSensible.Infrastructure/AmeSensible.Infrastructure.csproj" />
+  <Project Path="AmeSensible.Specs/AmeSensible.Specs.csproj" />
+</Solution>

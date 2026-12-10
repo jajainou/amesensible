@@ -1,0 +1,8 @@
+{
+  "keycloak": {
+    "url": "http://localhost:8080",
+    "realm": "amesensible",
+    "clientId": "amesensible-spa"
+  },
+  "defaultPosition": { "latitude": 50.8466, "longitude": 4.3528 }
+}

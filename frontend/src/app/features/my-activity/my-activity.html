@@ -1,0 +1,76 @@
+<div class="stack">
+  <header class="page-head">
+    <h1>{{ 'activity.title' | translate }}</h1>
+    <p class="muted">{{ 'activity.intro' | translate: { name: auth.displayName() } }}</p>
+  </header>
+
+  <section class="stack-sm" aria-labelledby="souls-title">
+    <h2 id="souls-title">{{ 'activity.souls' | translate }}</h2>
+    @if (souls.value()?.length) {
+      <ul class="items">
+        @for (s of souls.value(); track s.id) {
+          <li class="item item-soul">
+            <a class="item-title" [routerLink]="['/souls-in-need', s.id]">{{ s.description || ('souls.no-description' | translate) }}</a>
+            <div class="row">
+              <span [class]="'status status-' + s.status.toLowerCase()">{{ 'souls.status.' + s.status | translate }}</span>
+              <span class="muted small">{{ (s.reportedByMe ? 'activity.reported' : 'activity.helping') | translate }} ·
+                {{ s.lastActivityAt | date: 'mediumDate' : undefined : lang() }}</span>
+            </div>
+          </li>
+        }
+      </ul>
+    } @else if (!souls.isLoading()) {
+      <div class="empty">
+        <p>{{ 'activity.no-souls' | translate }}</p>
+        <a class="btn btn-quiet" routerLink="/souls-in-need">{{ 'nav.help' | translate }}</a>
+      </div>
+    }
+  </section>
+
+  <section class="stack-sm" aria-labelledby="offers-title">
+    <h2 id="offers-title">{{ 'activity.offers' | translate }}</h2>
+    @if (offers.value()?.length) {
+      <ul class="items">
+        @for (o of offers.value(); track o.id) {
+          <li class="item item-offer">
+            <a class="item-title" [routerLink]="['/offers', o.id]">{{ o.title }}</a>
+            <div class="row">
+              <span [class]="'status status-' + o.status.toLowerCase()">{{ 'offers.status.' + o.status | translate }}</span>
+              <span class="muted small">{{ 'category.' + o.category | translate }}</span>
+            </div>
+          </li>
+        }
+      </ul>
+    } @else if (!offers.isLoading()) {
+      <div class="empty">
+        <p>{{ 'activity.no-offers' | translate }}</p>
+        <a class="btn btn-quiet" routerLink="/offers/new">{{ 'offers.publish.action' | translate }}</a>
+      </div>
+    }
+  </section>
+
+  @if (auth.isIntermediary()) {
+    <section class="stack-sm" aria-labelledby="points-title">
+      <h2 id="points-title">{{ 'activity.points' | translate }}</h2>
+      @if (points.value()?.length) {
+        <ul class="items">
+          @for (p of points.value(); track p.id) {
+            <li class="item item-point">
+              <a class="item-title" [routerLink]="['/distribution-points', p.id]">{{ p.name }}</a>
+              <span class="muted small">{{ (p.isActive ? 'points.open' : 'points.closed') | translate }}</span>
+            </li>
+          }
+        </ul>
+      } @else if (!points.isLoading()) {
+        <div class="empty">
+          <p>{{ 'activity.no-points' | translate }}</p>
+          <a class="btn btn-quiet" routerLink="/distribution-points/new">{{ 'points.declare' | translate }}</a>
+        </div>
+      }
+    </section>
+  } @else {
+    <p class="muted">
+      {{ 'home.intermediary' | translate }} <a routerLink="/intermediary">{{ 'home.intermediary-link' | translate }}</a>
+    </p>
+  }
+</div>

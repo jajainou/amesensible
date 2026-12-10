@@ -1,0 +1,348 @@
+{
+  "nav": {
+    "skip": "Naar de inhoud",
+    "home": "ÂmeSensible, start",
+    "main": "Hoofdnavigatie",
+    "help": "Helpen",
+    "give": "Geven",
+    "points": "Hulppunten",
+    "activity": "Mijn activiteit",
+    "admin": "Goedkeuringen",
+    "language": "Taal",
+    "login": "Inloggen",
+    "register": "Account aanmaken",
+    "logout": "Uitloggen"
+  },
+  "common": {
+    "loading": "Laden…",
+    "back": "‹ Terug",
+    "cancel": "Annuleren",
+    "close": "Sluiten",
+    "save": "Opslaan",
+    "edit": "Wijzigen",
+    "add": "Toevoegen",
+    "choose": "Kiezen…"
+  },
+  "category": {
+    "Food": "Voedsel",
+    "Clothing": "Kleding",
+    "Hygiene": "Hygiëne",
+    "Book": "Boeken",
+    "Medicine": "Geneesmiddelen",
+    "Blanket": "Deken",
+    "Shelter": "Onderdak",
+    "Skill": "Vaardigheid",
+    "Other": "Andere"
+  },
+  "search": {
+    "radius": "Afstand",
+    "category": "Soort hulp"
+  },
+  "position": {
+    "use-mine": "Mijn locatie gebruiken",
+    "locating": "Locatie zoeken…",
+    "selected": "Locatie gekozen ✓",
+    "pick-hint": "Of tik op de kaart op de juiste plek.",
+    "map": "Kaart om een locatie te kiezen"
+  },
+  "home": {
+    "title": "Welkom bij ÂmeSensible",
+    "lead": "Help een mens in nood, al is het maar één keer. Hier kan iedereen in de buurt melden, geven, herverdelen of hulp vinden.",
+    "chain-label": "Een gevoelige ziel geeft, een tussenpersoon verdeelt, een mens in nood ontvangt.",
+    "chain": {
+      "as": "U",
+      "int": "een vereniging",
+      "ab": "een mens in nood"
+    },
+    "situations": {
+      "title": "Wat is uw situatie?",
+      "see": "Ik zie iemand in nood",
+      "see-action": "Meld het aan het netwerk",
+      "surplus": "Ik heb thuis overschot",
+      "surplus-action": "Voedsel, kleding… geven",
+      "skills": "Ik heb nuttige vaardigheden",
+      "skills-action": "Mijn hulp aanbieden",
+      "help": "Ik wil gewoon helpen",
+      "help-action": "Noden in mijn buurt bekijken",
+      "need": "Ik heb hulp nodig",
+      "need-action": "Vind een hulppunt in de buurt, zonder account"
+    },
+    "impact": {
+      "title": "Wat het netwerk al deed",
+      "text": "{{souls}} mensen geholpen, {{offers}} giften overhandigd, {{points}} hulppunten open."
+    },
+    "intermediary": "Vertegenwoordigt u een vereniging of bedrijf, of verdeelt u regelmatig?",
+    "intermediary-link": "Tussenpersoon worden"
+  },
+  "souls": {
+    "nearby": {
+      "title": "Mensen in nood in uw buurt",
+      "intro": "Neem een nood op u: dan ziet u de exacte locatie van de persoon.",
+      "map": "Kaart van mensen in nood",
+      "empty": "Niemand gemeld in deze zone. Ziet u iemand in nood, meld het dan."
+    },
+    "no-description": "Mens in nood",
+    "open-needs": "{{count}} openstaande nood/noden",
+    "privacy": {
+      "blurred": "Om deze mensen te beschermen zijn locaties bij benadering (≈ 100 m).",
+      "blurred-detail": "Locatie bij benadering (≈ 100 m). Neem een nood op u om de exacte locatie te zien.",
+      "exact": "Exacte locatie: deel ze niet buiten de app."
+    },
+    "status": {
+      "Active": "Actief",
+      "Expired": "Verlopen",
+      "Closed": "Afgesloten"
+    },
+    "report": {
+      "action": "Een mens in nood melden",
+      "title": "Een mens in nood melden",
+      "intro": "Geef aan waar de persoon is en wat ze nodig heeft. Het netwerk neemt het over.",
+      "where": "Waar is de persoon?",
+      "where-hint": "Alleen u en de helpers zien de exacte locatie.",
+      "needs": "Wat heeft ze nodig?",
+      "need-detail": "Detail voor “{{category}}” (optioneel)",
+      "description": "Hoe herkent u haar? (optioneel)",
+      "description-hint": "Nooit een naam of foto: bijvoorbeeld “man, rode rugzak, voor het station”.",
+      "submit": "Melden",
+      "done": "Melding naar het netwerk verstuurd.",
+      "existing-title": "Hier is al iemand gemeld",
+      "existing-text": "Is het dezelfde persoon? U kunt haar noden aanvullen in plaats van een dubbele melding.",
+      "same-person": "Het is deze persoon",
+      "another-person": "Het is iemand anders: melden"
+    },
+    "detail": {
+      "reported": "Gemeld op {{date}}",
+      "needs": "Noden",
+      "where": "Waar",
+      "expires": "Zonder nieuwe activiteit verloopt deze melding op {{date}}.",
+      "confirm": "De persoon is er nog",
+      "confirm-done": "Bedankt, de melding is verlengd.",
+      "close": "Melding afsluiten",
+      "close-done": "Melding afgesloten.",
+      "add-need": "Een nood toevoegen",
+      "add-need-done": "Nood toegevoegd.",
+      "not-found": "Deze melding bestaat niet of is niet meer actief."
+    },
+    "need": {
+      "status": {
+        "Open": "Wachtend",
+        "TakenCharge": "Opgenomen",
+        "Fulfilled": "Vervuld",
+        "Cancelled": "Geannuleerd"
+      },
+      "taken-by": "Opgenomen door {{name}}",
+      "taken-by-me": "U neemt het op zich",
+      "take-charge": "Ik neem het op mij",
+      "take-charge-done": "Bedankt! De exacte locatie is nu zichtbaar.",
+      "fulfil": "Gedaan",
+      "fulfil-done": "Goed gedaan, deze nood is vervuld.",
+      "release": "Ik kan niet meer",
+      "release-done": "De nood wacht opnieuw.",
+      "cancel": "Deze nood annuleren",
+      "cancel-done": "Nood geannuleerd.",
+      "matching-offers": "Passende giften",
+      "no-matching-offer": "Nog geen passende gift."
+    }
+  },
+  "offers": {
+    "nearby": {
+      "title": "Giften in uw buurt",
+      "intro": "Giften worden opgehaald door tussenpersonen die ze herverdelen. U kunt de uwe ook rechtstreeks aan iemand geven.",
+      "intro-intermediary": "Reserveer de giften om op te halen en geef ze aan wie ze nodig heeft.",
+      "map": "Kaart van giften",
+      "empty": "Geen giften beschikbaar in deze zone."
+    },
+    "held-by": "Bij {{name}}",
+    "held-by-me": "Bij u",
+    "status": {
+      "Available": "Beschikbaar",
+      "Reserved": "Gereserveerd",
+      "InStock": "In voorraad",
+      "Distributed": "Overhandigd",
+      "Withdrawn": "Ingetrokken"
+    },
+    "publish": {
+      "action": "Iets geven",
+      "title": "Iets geven",
+      "intro": "Voedsel, kleding, boeken, vaardigheden… Een tussenpersoon haalt het op, of u geeft het zelf.",
+      "category": "Soort gift",
+      "offer-title": "Wat?",
+      "offer-title-hint": "Bijvoorbeeld: “5 kg pasta”, “jas maat L”, “knipbeurt”.",
+      "description": "Details (optioneel)",
+      "where": "Waar ophalen?",
+      "where-hint": "De exacte locatie is alleen zichtbaar voor de tussenpersoon die reserveert.",
+      "submit": "Gift publiceren",
+      "done": "Gift gepubliceerd. Bedankt!"
+    },
+    "journey": "Traject van de gift",
+    "journey-donor": "gaf",
+    "journey-intermediary": "verdeelde",
+    "journey-soul": "Gegeven aan een mens in nood",
+    "reserved-by": "Gereserveerd door {{name}}",
+    "reserved-by-me": "U hebt het gereserveerd: haal het op.",
+    "reserve": "Reserveren om op te halen",
+    "reserve-done": "Gift gereserveerd. De exacte locatie is zichtbaar.",
+    "hand-over": "Ik heb het overhandigd",
+    "hand-over-done": "Overhandiging bevestigd.",
+    "cancel-reservation": "Reservering annuleren",
+    "cancel-reservation-done": "Reservering geannuleerd.",
+    "withdraw": "Gift intrekken",
+    "withdraw-done": "Gift ingetrokken.",
+    "republish": "Aanbieden aan een andere tussenpersoon",
+    "republish-confirm": "Opnieuw publiceren",
+    "republish-done": "Gift opnieuw gepubliceerd.",
+    "find-needs": "Vind aan wie het te geven",
+    "matching-needs": "Mensen in uw buurt die het nodig hebben",
+    "no-matching-need": "Niemand meldde deze nood in uw buurt.",
+    "give-to-this-soul": "Ik heb het gegeven",
+    "distribute-done": "Bedankt! De gift is overhandigd en de nood vervuld.",
+    "only-intermediaries": "Giften worden opgehaald door goedgekeurde tussenpersonen.",
+    "pickup": "Waar ophalen",
+    "privacy": {
+      "exact": "Exacte locatie, enkel zichtbaar voor de houder en de reserverende tussenpersoon.",
+      "blurred": "Locatie bij benadering (≈ 100 m): het exacte adres volgt bij reservering."
+    },
+    "not-found": "Deze gift bestaat niet of is niet meer zichtbaar."
+  },
+  "points": {
+    "nearby": {
+      "title": "Hulp in de buurt vinden",
+      "intro": "Voedselbanken, sociale restaurants, buurtkoelkasten, opvang… Geen account nodig.",
+      "map": "Kaart van hulppunten",
+      "empty": "Geen bekend hulppunt in deze zone. Probeer een grotere afstand."
+    },
+    "declare": "Een hulppunt toevoegen",
+    "edit-title": "Hulppunt wijzigen",
+    "name": "Naam",
+    "type-label": "Soort plaats",
+    "type": {
+      "FoodBank": "Voedselbank",
+      "SoupKitchen": "Sociaal restaurant",
+      "SolidarityFridge": "Buurtkoelkast",
+      "VendingMachine": "Solidaire automaat",
+      "Shelter": "Opvang",
+      "ClothingBank": "Kledingbank",
+      "HealthCenter": "Zorgcentrum",
+      "Other": "Andere"
+    },
+    "address": "Adres",
+    "position": "Locatie op de kaart",
+    "opening-hours": "Openingsuren",
+    "contact": "Contact",
+    "description": "Nuttige informatie",
+    "categories": "Beschikbare hulp",
+    "directions": "Routebeschrijving",
+    "open": "Open",
+    "closed": "Gesloten",
+    "activate": "Heropenen",
+    "deactivate": "Sluiten",
+    "activate-done": "Hulppunt heropend.",
+    "deactivate-done": "Hulppunt gesloten.",
+    "saved": "Hulppunt opgeslagen.",
+    "not-found": "Dit hulppunt bestaat niet of is gesloten."
+  },
+  "activity": {
+    "title": "Mijn activiteit",
+    "intro": "Bedankt {{name}}.",
+    "souls": "Mensen die ik meldde of help",
+    "reported": "Door mij gemeld",
+    "helping": "Ik help",
+    "no-souls": "U hebt nog niemand gemeld of geholpen.",
+    "offers": "Mijn giften",
+    "no-offers": "U hebt nog niets gegeven.",
+    "points": "Mijn hulppunten",
+    "no-points": "U beheert geen hulppunt."
+  },
+  "intermediary": {
+    "title": "Tussenpersoon worden",
+    "intro": "Tussenpersonen (particulieren, bedrijven, verenigingen) halen giften op, verdelen ze en beheren hulppunten. Elke aanvraag wordt door het team gecontroleerd.",
+    "you-are": "U bent tussenpersoon. Bedankt voor uw inzet.",
+    "collect": "Giften ophalen",
+    "my-applications": "Mijn aanvragen",
+    "status": {
+      "Pending": "In behandeling",
+      "Approved": "Goedgekeurd",
+      "Rejected": "Geweigerd"
+    },
+    "refresh-access": "Mijn rechten als tussenpersoon activeren",
+    "apply": "Aanvraag indienen",
+    "kind-label": "U bent",
+    "kind": {
+      "Individual": "Een particulier",
+      "Company": "Een bedrijf",
+      "Association": "Een vereniging"
+    },
+    "organization": "Naam van de organisatie (of uw naam)",
+    "motivation": "Uw werking",
+    "motivation-hint": "Wat u verdeelt, waar en hoe vaak.",
+    "submit": "Aanvraag versturen",
+    "submitted": "Aanvraag verstuurd. U hoort het na controle."
+  },
+  "admin": {
+    "title": "Aanvragen tussenpersoon",
+    "filter": "Filteren op status",
+    "note": "Notitie (verplicht bij weigering)",
+    "approve": "Goedkeuren",
+    "reject": "Weigeren",
+    "approved": "Aanvraag goedgekeurd, de rol is toegekend.",
+    "rejected": "Aanvraag geweigerd.",
+    "rejection-note-required": "Leg de weigering uit in de notitie.",
+    "empty": "Geen aanvragen."
+  },
+  "validation": {
+    "required": "Dit veld is verplicht.",
+    "position-required": "Kies een locatie op de kaart.",
+    "need-required": "Kies minstens één nood.",
+    "category-required": "Kies minstens één soort hulp."
+  },
+  "errors": {
+    "network": "De server antwoordt niet. Controleer uw verbinding en probeer opnieuw.",
+    "validation": "Sommige gegevens zijn ongeldig.",
+    "forbidden": "U mag dit niet doen.",
+    "not-found": "Niet gevonden: het item is mogelijk verwijderd.",
+    "too-many-requests": "Te veel verzoeken. Wacht een minuut.",
+    "unexpected": "Er is een onverwachte fout opgetreden. Probeer opnieuw.",
+    "concurrency": "Iemand heeft dit item net gewijzigd. Herlaad de pagina.",
+    "auth": {
+      "required": "Log in om verder te gaan.",
+      "intermediary-required": "Enkel voor goedgekeurde tussenpersonen.",
+      "admin-required": "Enkel voor beheerders."
+    },
+    "need": {
+      "not-open": "Deze nood is al opgenomen.",
+      "not-taken-charge": "Deze nood is niet opgenomen.",
+      "not-taker": "Enkel wie het opnam kan dit doen.",
+      "not-pending": "Deze nood is al vervuld of geannuleerd.",
+      "taken-by-someone-else": "Iemand anders neemt deze nood al op.",
+      "duplicate": "Deze nood is al gemeld.",
+      "not-found": "Deze nood bestaat niet."
+    },
+    "soul-in-need": {
+      "not-active": "Deze melding is niet meer actief.",
+      "not-reporter": "Enkel de melder kan dit doen."
+    },
+    "offer": {
+      "not-available": "Deze gift is niet meer beschikbaar.",
+      "reserve-own": "U kunt uw eigen gift niet reserveren.",
+      "not-reserved": "Deze gift is niet gereserveerd.",
+      "not-involved": "U bent niet betrokken bij deze gift.",
+      "not-in-stock": "Deze gift is niet in voorraad.",
+      "not-distributable": "Deze gift kan niet meer overhandigd worden.",
+      "not-withdrawable": "Deze gift kan niet meer ingetrokken worden.",
+      "not-holder": "Enkel de houder van de gift kan dit doen."
+    },
+    "distribution": {
+      "category-mismatch": "Deze gift past niet bij deze nood."
+    },
+    "distribution-point": {
+      "not-manager": "Enkel de beheerder kan dit punt wijzigen."
+    },
+    "intermediary-application": {
+      "already-reviewed": "Deze aanvraag is al behandeld.",
+      "self-review": "U kunt uw eigen aanvraag niet behandelen.",
+      "rejection-note-required": "Leg de weigering uit in de notitie.",
+      "already-intermediary": "U bent al tussenpersoon.",
+      "already-pending": "Er is al een aanvraag in behandeling."
+    }
+  }
+}

@@ -1,0 +1,62 @@
+<section class="hero">
+  <h1>{{ 'home.title' | translate }}</h1>
+  <p class="lead">{{ 'home.lead' | translate }}</p>
+
+  <figure class="chain" [attr.aria-label]="'home.chain-label' | translate">
+    <span class="chain-node">{{ 'home.chain.as' | translate }}</span>
+    <span class="chain-link heart-red" aria-hidden="true">♥</span>
+    <span class="chain-node">{{ 'home.chain.int' | translate }}</span>
+    <span class="chain-link heart-gold" aria-hidden="true">♥</span>
+    <span class="chain-node chain-end">{{ 'home.chain.ab' | translate }}</span>
+  </figure>
+</section>
+
+<section class="situations" aria-labelledby="situations-title">
+  <h2 id="situations-title">{{ 'home.situations.title' | translate }}</h2>
+  <ul class="situation-list">
+    <li>
+      <a routerLink="/souls-in-need/report">
+        <span class="situation-text">{{ 'home.situations.see' | translate }}</span>
+        <span class="situation-action">{{ 'home.situations.see-action' | translate }}</span>
+      </a>
+    </li>
+    <li>
+      <a routerLink="/offers/new">
+        <span class="situation-text">{{ 'home.situations.surplus' | translate }}</span>
+        <span class="situation-action">{{ 'home.situations.surplus-action' | translate }}</span>
+      </a>
+    </li>
+    <li>
+      <a routerLink="/offers/new" [queryParams]="{ category: 'Skill' }">
+        <span class="situation-text">{{ 'home.situations.skills' | translate }}</span>
+        <span class="situation-action">{{ 'home.situations.skills-action' | translate }}</span>
+      </a>
+    </li>
+    <li>
+      <a routerLink="/souls-in-need">
+        <span class="situation-text">{{ 'home.situations.help' | translate }}</span>
+        <span class="situation-action">{{ 'home.situations.help-action' | translate }}</span>
+      </a>
+    </li>
+    <li class="situation-need">
+      <a routerLink="/distribution-points">
+        <span class="situation-text">{{ 'home.situations.need' | translate }}</span>
+        <span class="situation-action">{{ 'home.situations.need-action' | translate }}</span>
+      </a>
+    </li>
+  </ul>
+</section>
+
+@if (stats.value(); as s) {
+  <section class="impact" aria-labelledby="impact-title">
+    <h2 id="impact-title">{{ 'home.impact.title' | translate }}</h2>
+    <p>
+      {{ 'home.impact.text' | translate: { souls: s.soulsHelped, offers: s.offersDistributed, points: s.activeDistributionPoints } }}
+    </p>
+  </section>
+}
+
+<p class="intermediary-cta muted">
+  {{ 'home.intermediary' | translate }}
+  <a routerLink="/intermediary">{{ 'home.intermediary-link' | translate }}</a>
+</p>

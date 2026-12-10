@@ -1,0 +1,12 @@
+<div class="stack-sm">
+  <div class="row">
+    <button type="button" class="btn btn-quiet" (click)="useMyPosition()" [disabled]="geolocation.locating()">
+      {{ (geolocation.locating() ? 'position.locating' : 'position.use-mine') | translate }}
+    </button>
+    @if (position(); as p) {
+      <span class="muted">{{ 'position.selected' | translate }}</span>
+    }
+  </div>
+  <p class="muted small">{{ hint() | translate }}</p>
+  <ams-map [center]="center()" [markers]="markers()" [zoom]="16" [label]="'position.map' | translate" (picked)="position.set($event)" />
+</div>

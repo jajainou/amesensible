@@ -1,0 +1,74 @@
+<div class="stack">
+  <header class="page-head">
+    <h1>{{ (id() ? 'points.edit-title' : 'points.declare') | translate }}</h1>
+  </header>
+
+  <form class="stack" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="field">
+      <label for="name">{{ 'points.name' | translate }}</label>
+      <input id="name" formControlName="name" maxlength="150" />
+      @if (submitted() && form.controls.name.invalid) {
+        <span class="error">{{ 'validation.required' | translate }}</span>
+      }
+    </div>
+
+    <div class="field">
+      <label for="type">{{ 'points.type-label' | translate }}</label>
+      <select id="type" formControlName="type">
+        @for (t of types; track t) {
+          <option [value]="t">{{ 'points.type.' + t | translate }}</option>
+        }
+      </select>
+    </div>
+
+    <fieldset class="field">
+      <legend>{{ 'points.categories' | translate }}</legend>
+      <div class="chips" role="group">
+        @for (c of allCategories; track c) {
+          <button type="button" class="chip" [attr.aria-pressed]="categories().includes(c)" (click)="toggle(c)">
+            {{ 'category.' + c | translate }}
+          </button>
+        }
+      </div>
+      @if (submitted() && categories().length === 0) {
+        <span class="error">{{ 'validation.category-required' | translate }}</span>
+      }
+    </fieldset>
+
+    <div class="field">
+      <label for="address">{{ 'points.address' | translate }}</label>
+      <input id="address" formControlName="address" maxlength="300" autocomplete="street-address" />
+      @if (submitted() && form.controls.address.invalid) {
+        <span class="error">{{ 'validation.required' | translate }}</span>
+      }
+    </div>
+
+    <fieldset class="field">
+      <legend>{{ 'points.position' | translate }}</legend>
+      <ams-position-picker [(position)]="position" />
+      @if (submitted() && !position()) {
+        <span class="error">{{ 'validation.position-required' | translate }}</span>
+      }
+    </fieldset>
+
+    <div class="field">
+      <label for="openingHours">{{ 'points.opening-hours' | translate }}</label>
+      <textarea id="openingHours" formControlName="openingHours" maxlength="1000"></textarea>
+    </div>
+
+    <div class="field">
+      <label for="contact">{{ 'points.contact' | translate }}</label>
+      <input id="contact" formControlName="contact" maxlength="200" />
+    </div>
+
+    <div class="field">
+      <label for="description">{{ 'points.description' | translate }}</label>
+      <textarea id="description" formControlName="description" maxlength="1000"></textarea>
+    </div>
+
+    <div class="row">
+      <button type="submit" class="btn btn-moss" [disabled]="submitting()">{{ 'common.save' | translate }}</button>
+      <a class="btn btn-quiet" routerLink="/distribution-points">{{ 'common.cancel' | translate }}</a>
+    </div>
+  </form>
+</div>

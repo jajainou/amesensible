@@ -1,0 +1,133 @@
+{
+  "realm": "amesensible",
+  "enabled": true,
+  "registrationAllowed": true,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": true,
+  "bruteForceProtected": true,
+  "internationalizationEnabled": true,
+  "supportedLocales": ["fr", "en", "nl", "de"],
+  "defaultLocale": "fr",
+  "roles": {
+    "realm": [
+      { "name": "sensitive-soul", "description": "AS - Âme Sensible (every member)" },
+      { "name": "intermediary", "description": "INT - Intermédiaire validé par un administrateur" },
+      { "name": "admin", "description": "Administrateur / modérateur ÂmeSensible" },
+      {
+        "name": "default-roles-amesensible",
+        "description": "${role_default-roles}",
+        "composite": true,
+        "composites": {
+          "realm": ["offline_access", "uma_authorization", "sensitive-soul"],
+          "client": { "account": ["view-profile", "manage-account"] }
+        }
+      }
+    ]
+  },
+  "defaultRole": { "name": "default-roles-amesensible" },
+  "clients": [
+    {
+      "clientId": "amesensible-api",
+      "name": "ÂmeSensible API",
+      "enabled": true,
+      "publicClient": false,
+      "bearerOnly": true,
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false
+    },
+    {
+      "clientId": "amesensible-backend",
+      "name": "ÂmeSensible backend (service account)",
+      "description": "Used by the API to grant the intermediary role.",
+      "enabled": true,
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "dev-backend-secret",
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true
+    },
+    {
+      "clientId": "amesensible-spa",
+      "name": "ÂmeSensible SPA",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "redirectUris": ["http://localhost:4200/*", "http://localhost:8081/*"],
+      "webOrigins": ["http://localhost:4200", "http://localhost:8081"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:4200/*##http://localhost:8081/*"
+      },
+      "protocolMappers": [
+        {
+          "name": "audience-amesensible-api",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "amesensible-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        },
+        {
+          "name": "realm-roles-flat",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "config": {
+            "claim.name": "roles",
+            "multivalued": "true",
+            "jsonType.label": "String",
+            "access.token.claim": "true",
+            "id.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "service-account-amesensible-backend",
+      "enabled": true,
+      "serviceAccountClientId": "amesensible-backend",
+      "clientRoles": { "realm-management": ["view-realm", "view-users", "manage-users"] }
+    },
+    {
+      "username": "dev",
+      "email": "dev@amesensible.local",
+      "emailVerified": true,
+      "firstName": "Dev",
+      "lastName": "AmeSensible",
+      "enabled": true,
+      "credentials": [{ "type": "password", "value": "dev", "temporary": false }],
+      "realmRoles": ["default-roles-amesensible"]
+    },
+    {
+      "username": "intermediaire",
+      "email": "intermediaire@amesensible.local",
+      "emailVerified": true,
+      "firstName": "Resto",
+      "lastName": "Solidaire",
+      "enabled": true,
+      "credentials": [{ "type": "password", "value": "intermediaire", "temporary": false }],
+      "realmRoles": ["default-roles-amesensible", "intermediary"]
+    },
+    {
+      "username": "admin",
+      "email": "admin@amesensible.local",
+      "emailVerified": true,
+      "firstName": "Admin",
+      "lastName": "AmeSensible",
+      "enabled": true,
+      "credentials": [{ "type": "password", "value": "admin", "temporary": false }],
+      "realmRoles": ["default-roles-amesensible", "admin"]
+    }
+  ]
+}

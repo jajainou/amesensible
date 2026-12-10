@@ -1,0 +1,348 @@
+{
+  "nav": {
+    "skip": "Zum Inhalt",
+    "home": "ÂmeSensible, Startseite",
+    "main": "Hauptnavigation",
+    "help": "Helfen",
+    "give": "Geben",
+    "points": "Hilfestellen",
+    "activity": "Meine Aktivität",
+    "admin": "Prüfungen",
+    "language": "Sprache",
+    "login": "Anmelden",
+    "register": "Konto erstellen",
+    "logout": "Abmelden"
+  },
+  "common": {
+    "loading": "Wird geladen…",
+    "back": "‹ Zurück",
+    "cancel": "Abbrechen",
+    "close": "Schließen",
+    "save": "Speichern",
+    "edit": "Bearbeiten",
+    "add": "Hinzufügen",
+    "choose": "Auswählen…"
+  },
+  "category": {
+    "Food": "Essen",
+    "Clothing": "Kleidung",
+    "Hygiene": "Hygiene",
+    "Book": "Bücher",
+    "Medicine": "Medikamente",
+    "Blanket": "Decke",
+    "Shelter": "Unterkunft",
+    "Skill": "Fähigkeit",
+    "Other": "Sonstiges"
+  },
+  "search": {
+    "radius": "Entfernung",
+    "category": "Art der Hilfe"
+  },
+  "position": {
+    "use-mine": "Meinen Standort verwenden",
+    "locating": "Standort wird ermittelt…",
+    "selected": "Standort gewählt ✓",
+    "pick-hint": "Oder tippen Sie auf die genaue Stelle der Karte.",
+    "map": "Karte zur Standortwahl"
+  },
+  "home": {
+    "title": "Willkommen bei ÂmeSensible",
+    "lead": "Einem Menschen in Not helfen, und sei es nur einmal. Hier kann jeder in seiner Nähe melden, spenden, weiterverteilen oder Hilfe finden.",
+    "chain-label": "Eine mitfühlende Seele gibt, ein Vermittler verteilt, ein Mensch in Not empfängt.",
+    "chain": {
+      "as": "Sie",
+      "int": "ein Verein",
+      "ab": "ein Mensch in Not"
+    },
+    "situations": {
+      "title": "Was ist Ihre Situation?",
+      "see": "Ich sehe einen Menschen in Not",
+      "see-action": "Dem Netzwerk melden",
+      "surplus": "Ich habe zu Hause etwas übrig",
+      "surplus-action": "Essen, Kleidung… spenden",
+      "skills": "Ich habe nützliche Fähigkeiten",
+      "skills-action": "Meine Hilfe anbieten",
+      "help": "Ich möchte einfach helfen",
+      "help-action": "Bedarf in meiner Nähe ansehen",
+      "need": "Ich brauche Hilfe",
+      "need-action": "Eine Hilfestelle in der Nähe finden, ohne Konto"
+    },
+    "impact": {
+      "title": "Was das Netzwerk schon bewirkt hat",
+      "text": "{{souls}} Menschen geholfen, {{offers}} Spenden übergeben, {{points}} Hilfestellen geöffnet."
+    },
+    "intermediary": "Vertreten Sie einen Verein, ein Unternehmen oder verteilen Sie regelmäßig?",
+    "intermediary-link": "Vermittler werden"
+  },
+  "souls": {
+    "nearby": {
+      "title": "Menschen in Not in Ihrer Nähe",
+      "intro": "Übernehmen Sie einen Bedarf: dann sehen Sie den genauen Standort der Person.",
+      "map": "Karte der Menschen in Not",
+      "empty": "In diesem Gebiet wurde niemand gemeldet. Wenn Sie jemandem in Not begegnen, melden Sie ihn."
+    },
+    "no-description": "Mensch in Not",
+    "open-needs": "{{count}} offene(r) Bedarf",
+    "privacy": {
+      "blurred": "Zum Schutz dieser Menschen sind die Standorte ungefähr (≈ 100 m).",
+      "blurred-detail": "Ungefährer Standort (≈ 100 m). Übernehmen Sie einen Bedarf, um den genauen Standort zu sehen.",
+      "exact": "Genauer Standort: nicht außerhalb der App teilen."
+    },
+    "status": {
+      "Active": "Aktiv",
+      "Expired": "Abgelaufen",
+      "Closed": "Abgeschlossen"
+    },
+    "report": {
+      "action": "Einen Menschen in Not melden",
+      "title": "Einen Menschen in Not melden",
+      "intro": "Geben Sie an, wo die Person ist und was sie braucht. Das Netzwerk übernimmt.",
+      "where": "Wo ist die Person?",
+      "where-hint": "Nur Sie und die Helfenden sehen den genauen Standort.",
+      "needs": "Was braucht sie?",
+      "need-detail": "Detail zu „{{category}}“ (optional)",
+      "description": "Wie erkennt man sie? (optional)",
+      "description-hint": "Nie Name oder Foto: zum Beispiel „Mann, roter Rucksack, vor dem Bahnhof“.",
+      "submit": "Melden",
+      "done": "Meldung an das Netzwerk gesendet.",
+      "existing-title": "Hier wurde bereits jemand gemeldet",
+      "existing-text": "Ist es dieselbe Person? Sie können ihren Bedarf ergänzen, statt eine Doppelmeldung zu erstellen.",
+      "same-person": "Es ist diese Person",
+      "another-person": "Es ist jemand anderes: melden"
+    },
+    "detail": {
+      "reported": "Gemeldet am {{date}}",
+      "needs": "Bedarf",
+      "where": "Wo",
+      "expires": "Ohne neue Aktivität läuft diese Meldung am {{date}} ab.",
+      "confirm": "Die Person ist noch da",
+      "confirm-done": "Danke, die Meldung wurde verlängert.",
+      "close": "Meldung abschließen",
+      "close-done": "Meldung abgeschlossen.",
+      "add-need": "Bedarf hinzufügen",
+      "add-need-done": "Bedarf hinzugefügt.",
+      "not-found": "Diese Meldung existiert nicht oder ist nicht mehr aktiv."
+    },
+    "need": {
+      "status": {
+        "Open": "Offen",
+        "TakenCharge": "Übernommen",
+        "Fulfilled": "Erfüllt",
+        "Cancelled": "Storniert"
+      },
+      "taken-by": "Übernommen von {{name}}",
+      "taken-by-me": "Sie kümmern sich darum",
+      "take-charge": "Ich kümmere mich darum",
+      "take-charge-done": "Danke! Der genaue Standort ist jetzt sichtbar.",
+      "fulfil": "Erledigt",
+      "fulfil-done": "Super, dieser Bedarf ist erfüllt.",
+      "release": "Ich kann nicht mehr",
+      "release-done": "Der Bedarf ist wieder offen.",
+      "cancel": "Diesen Bedarf stornieren",
+      "cancel-done": "Bedarf storniert.",
+      "matching-offers": "Passende Spenden",
+      "no-matching-offer": "Noch keine passende Spende."
+    }
+  },
+  "offers": {
+    "nearby": {
+      "title": "Spenden in Ihrer Nähe",
+      "intro": "Spenden werden von Vermittlern abgeholt und weiterverteilt. Sie können Ihre auch direkt einer Person geben.",
+      "intro-intermediary": "Reservieren Sie Spenden zum Abholen und geben Sie sie an Bedürftige weiter.",
+      "map": "Karte der Spenden",
+      "empty": "Keine Spenden in diesem Gebiet."
+    },
+    "held-by": "Bei {{name}}",
+    "held-by-me": "Bei Ihnen",
+    "status": {
+      "Available": "Verfügbar",
+      "Reserved": "Reserviert",
+      "InStock": "Auf Lager",
+      "Distributed": "Übergeben",
+      "Withdrawn": "Zurückgezogen"
+    },
+    "publish": {
+      "action": "Etwas spenden",
+      "title": "Etwas spenden",
+      "intro": "Essen, Kleidung, Bücher, Fähigkeiten… Ein Vermittler holt es ab, oder Sie geben es selbst.",
+      "category": "Art der Spende",
+      "offer-title": "Was?",
+      "offer-title-hint": "Zum Beispiel: „5 kg Nudeln“, „Mantel Größe L“, „Haarschnitt“.",
+      "description": "Details (optional)",
+      "where": "Wo abholen?",
+      "where-hint": "Der genaue Standort wird nur dem reservierenden Vermittler angezeigt.",
+      "submit": "Spende veröffentlichen",
+      "done": "Spende veröffentlicht. Danke!"
+    },
+    "journey": "Weg der Spende",
+    "journey-donor": "hat gespendet",
+    "journey-intermediary": "hat weitergegeben",
+    "journey-soul": "An einen Menschen in Not übergeben",
+    "reserved-by": "Reserviert von {{name}}",
+    "reserved-by-me": "Sie haben es reserviert: holen Sie es ab.",
+    "reserve": "Zum Abholen reservieren",
+    "reserve-done": "Spende reserviert. Der genaue Standort ist sichtbar.",
+    "hand-over": "Ich habe es übergeben",
+    "hand-over-done": "Übergabe bestätigt.",
+    "cancel-reservation": "Reservierung stornieren",
+    "cancel-reservation-done": "Reservierung storniert.",
+    "withdraw": "Spende zurückziehen",
+    "withdraw-done": "Spende zurückgezogen.",
+    "republish": "Einem anderen Vermittler anbieten",
+    "republish-confirm": "Erneut veröffentlichen",
+    "republish-done": "Spende erneut veröffentlicht.",
+    "find-needs": "Empfänger finden",
+    "matching-needs": "Menschen in Ihrer Nähe, die es brauchen",
+    "no-matching-need": "Niemand hat diesen Bedarf in Ihrer Nähe gemeldet.",
+    "give-to-this-soul": "Ich habe es übergeben",
+    "distribute-done": "Danke! Die Spende wurde übergeben und der Bedarf erfüllt.",
+    "only-intermediaries": "Spenden werden von geprüften Vermittlern abgeholt.",
+    "pickup": "Abholort",
+    "privacy": {
+      "exact": "Genauer Standort, nur für den Besitzer und den reservierenden Vermittler sichtbar.",
+      "blurred": "Ungefährer Standort (≈ 100 m): die genaue Adresse folgt bei Reservierung."
+    },
+    "not-found": "Diese Spende existiert nicht oder ist nicht mehr sichtbar."
+  },
+  "points": {
+    "nearby": {
+      "title": "Hilfe in der Nähe finden",
+      "intro": "Tafeln, Suppenküchen, Gemeinschaftskühlschränke, Unterkünfte… Kein Konto nötig.",
+      "map": "Karte der Hilfestellen",
+      "empty": "Keine bekannte Hilfestelle in diesem Gebiet. Versuchen Sie eine größere Entfernung."
+    },
+    "declare": "Hilfestelle eintragen",
+    "edit-title": "Hilfestelle bearbeiten",
+    "name": "Name",
+    "type-label": "Art des Ortes",
+    "type": {
+      "FoodBank": "Tafel",
+      "SoupKitchen": "Suppenküche",
+      "SolidarityFridge": "Gemeinschaftskühlschrank",
+      "VendingMachine": "Solidarischer Automat",
+      "Shelter": "Unterkunft",
+      "ClothingBank": "Kleiderkammer",
+      "HealthCenter": "Gesundheitszentrum",
+      "Other": "Sonstiges"
+    },
+    "address": "Adresse",
+    "position": "Standort auf der Karte",
+    "opening-hours": "Öffnungszeiten",
+    "contact": "Kontakt",
+    "description": "Nützliche Informationen",
+    "categories": "Angebotene Hilfe",
+    "directions": "Route",
+    "open": "Geöffnet",
+    "closed": "Geschlossen",
+    "activate": "Wieder öffnen",
+    "deactivate": "Schließen",
+    "activate-done": "Hilfestelle wieder geöffnet.",
+    "deactivate-done": "Hilfestelle geschlossen.",
+    "saved": "Hilfestelle gespeichert.",
+    "not-found": "Diese Hilfestelle existiert nicht oder ist geschlossen."
+  },
+  "activity": {
+    "title": "Meine Aktivität",
+    "intro": "Danke {{name}}.",
+    "souls": "Menschen, die ich gemeldet habe oder denen ich helfe",
+    "reported": "Von mir gemeldet",
+    "helping": "Ich helfe",
+    "no-souls": "Sie haben noch niemanden gemeldet oder unterstützt.",
+    "offers": "Meine Spenden",
+    "no-offers": "Sie haben noch nichts gespendet.",
+    "points": "Meine Hilfestellen",
+    "no-points": "Sie verwalten keine Hilfestelle."
+  },
+  "intermediary": {
+    "title": "Vermittler werden",
+    "intro": "Vermittler (Privatpersonen, Unternehmen, Vereine) holen Spenden ab, verteilen sie und verwalten Hilfestellen. Jeder Antrag wird vom Team geprüft.",
+    "you-are": "Sie sind Vermittler. Danke für Ihr Engagement.",
+    "collect": "Spenden abholen",
+    "my-applications": "Meine Anträge",
+    "status": {
+      "Pending": "In Prüfung",
+      "Approved": "Angenommen",
+      "Rejected": "Abgelehnt"
+    },
+    "refresh-access": "Meine Vermittlerrechte aktivieren",
+    "apply": "Antrag stellen",
+    "kind-label": "Sie sind",
+    "kind": {
+      "Individual": "Eine Privatperson",
+      "Company": "Ein Unternehmen",
+      "Association": "Ein Verein"
+    },
+    "organization": "Name der Organisation (oder Ihr Name)",
+    "motivation": "Ihre Tätigkeit",
+    "motivation-hint": "Was Sie verteilen, wo und wie oft.",
+    "submit": "Antrag senden",
+    "submitted": "Antrag gesendet. Sie werden nach der Prüfung informiert."
+  },
+  "admin": {
+    "title": "Vermittleranträge",
+    "filter": "Nach Status filtern",
+    "note": "Notiz (für Ablehnung erforderlich)",
+    "approve": "Annehmen",
+    "reject": "Ablehnen",
+    "approved": "Antrag angenommen, die Rolle wurde vergeben.",
+    "rejected": "Antrag abgelehnt.",
+    "rejection-note-required": "Begründen Sie die Ablehnung in der Notiz.",
+    "empty": "Keine Anträge."
+  },
+  "validation": {
+    "required": "Dieses Feld ist erforderlich.",
+    "position-required": "Wählen Sie einen Standort auf der Karte.",
+    "need-required": "Wählen Sie mindestens einen Bedarf.",
+    "category-required": "Wählen Sie mindestens eine Art der Hilfe."
+  },
+  "errors": {
+    "network": "Der Server antwortet nicht. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+    "validation": "Einige Angaben sind ungültig.",
+    "forbidden": "Das dürfen Sie nicht.",
+    "not-found": "Nicht gefunden: das Element wurde vielleicht entfernt.",
+    "too-many-requests": "Zu viele Anfragen. Warten Sie eine Minute.",
+    "unexpected": "Ein unerwarteter Fehler ist aufgetreten. Versuchen Sie es erneut.",
+    "concurrency": "Jemand hat dieses Element gerade geändert. Laden Sie die Seite neu.",
+    "auth": {
+      "required": "Melden Sie sich an, um fortzufahren.",
+      "intermediary-required": "Nur für geprüfte Vermittler.",
+      "admin-required": "Nur für Administratoren."
+    },
+    "need": {
+      "not-open": "Dieser Bedarf ist bereits übernommen.",
+      "not-taken-charge": "Dieser Bedarf ist nicht übernommen.",
+      "not-taker": "Nur wer sich darum kümmert, kann das tun.",
+      "not-pending": "Dieser Bedarf ist bereits erfüllt oder storniert.",
+      "taken-by-someone-else": "Jemand anderes kümmert sich bereits darum.",
+      "duplicate": "Dieser Bedarf ist bereits gemeldet.",
+      "not-found": "Dieser Bedarf existiert nicht."
+    },
+    "soul-in-need": {
+      "not-active": "Diese Meldung ist nicht mehr aktiv.",
+      "not-reporter": "Nur die meldende Person kann das tun."
+    },
+    "offer": {
+      "not-available": "Diese Spende ist nicht mehr verfügbar.",
+      "reserve-own": "Sie können Ihre eigene Spende nicht reservieren.",
+      "not-reserved": "Diese Spende ist nicht reserviert.",
+      "not-involved": "Sie sind an dieser Spende nicht beteiligt.",
+      "not-in-stock": "Diese Spende ist nicht auf Lager.",
+      "not-distributable": "Diese Spende kann nicht mehr übergeben werden.",
+      "not-withdrawable": "Diese Spende kann nicht mehr zurückgezogen werden.",
+      "not-holder": "Nur der Besitzer der Spende kann das tun."
+    },
+    "distribution": {
+      "category-mismatch": "Diese Spende passt nicht zu diesem Bedarf."
+    },
+    "distribution-point": {
+      "not-manager": "Nur der Verwalter kann diese Stelle ändern."
+    },
+    "intermediary-application": {
+      "already-reviewed": "Dieser Antrag wurde bereits geprüft.",
+      "self-review": "Sie können Ihren eigenen Antrag nicht prüfen.",
+      "rejection-note-required": "Begründen Sie die Ablehnung in der Notiz.",
+      "already-intermediary": "Sie sind bereits Vermittler.",
+      "already-pending": "Ein Antrag ist bereits in Prüfung."
+    }
+  }
+}

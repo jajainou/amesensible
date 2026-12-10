@@ -1,0 +1,8 @@
+<div class="toasts" aria-live="polite">
+  @for (n of notifications.notifications(); track n.id) {
+    <div class="toast" [class.toast-error]="n.kind === 'error'" [attr.role]="n.kind === 'error' ? 'alert' : 'status'">
+      <span>{{ n.message | translate: n.params }}</span>
+      <button type="button" class="toast-close" (click)="notifications.dismiss(n.id)" [attr.aria-label]="'common.close' | translate">×</button>
+    </div>
+  }
+</div>

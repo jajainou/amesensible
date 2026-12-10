@@ -1,0 +1,348 @@
+{
+  "nav": {
+    "skip": "Aller au contenu",
+    "home": "ÂmeSensible, accueil",
+    "main": "Navigation principale",
+    "help": "Aider",
+    "give": "Donner",
+    "points": "Points d'aide",
+    "activity": "Mon activité",
+    "admin": "Validations",
+    "language": "Langue",
+    "login": "Se connecter",
+    "register": "Créer un compte",
+    "logout": "Se déconnecter"
+  },
+  "common": {
+    "loading": "Chargement…",
+    "back": "‹ Retour",
+    "cancel": "Annuler",
+    "close": "Fermer",
+    "save": "Enregistrer",
+    "edit": "Modifier",
+    "add": "Ajouter",
+    "choose": "Choisir…"
+  },
+  "category": {
+    "Food": "Nourriture",
+    "Clothing": "Vêtements",
+    "Hygiene": "Hygiène",
+    "Book": "Livres",
+    "Medicine": "Médicaments",
+    "Blanket": "Couverture",
+    "Shelter": "Hébergement",
+    "Skill": "Compétence",
+    "Other": "Autre"
+  },
+  "search": {
+    "radius": "Distance",
+    "category": "Type d'aide"
+  },
+  "position": {
+    "use-mine": "Utiliser ma position",
+    "locating": "Localisation…",
+    "selected": "Position choisie ✓",
+    "pick-hint": "Ou touchez la carte à l'endroit exact.",
+    "map": "Carte pour choisir une position"
+  },
+  "home": {
+    "title": "Bienvenue sur ÂmeSensible",
+    "lead": "Aider une âme dans le besoin, ne serait-ce qu'une seule fois. Ici, chacun peut signaler, donner, redistribuer ou trouver de l'aide près de chez lui.",
+    "chain-label": "Une âme sensible donne, un intermédiaire redistribue, une âme dans le besoin reçoit.",
+    "chain": {
+      "as": "Vous",
+      "int": "une association",
+      "ab": "une âme dans le besoin"
+    },
+    "situations": {
+      "title": "Que se passe-t-il pour vous ?",
+      "see": "Je vois une personne dans le besoin",
+      "see-action": "Le signaler au réseau",
+      "surplus": "J'ai du surplus à la maison",
+      "surplus-action": "Donner nourriture, vêtements…",
+      "skills": "J'ai des compétences utiles",
+      "skills-action": "Proposer mon aide",
+      "help": "J'ai simplement envie d'aider",
+      "help-action": "Voir les besoins autour de moi",
+      "need": "J'ai besoin d'aide",
+      "need-action": "Trouver un point d'aide près d'ici, sans compte"
+    },
+    "impact": {
+      "title": "Ce que le réseau a déjà fait",
+      "text": "{{souls}} âmes aidées, {{offers}} dons remis, {{points}} points d'aide ouverts."
+    },
+    "intermediary": "Vous représentez une association, une entreprise ou redistribuez régulièrement ?",
+    "intermediary-link": "Devenir intermédiaire"
+  },
+  "souls": {
+    "nearby": {
+      "title": "Les âmes dans le besoin autour de vous",
+      "intro": "Prenez en charge un besoin : vous verrez alors la position exacte de la personne.",
+      "map": "Carte des âmes dans le besoin",
+      "empty": "Personne n'a été signalé dans cette zone. Si vous croisez quelqu'un dans le besoin, signalez-le."
+    },
+    "no-description": "Âme dans le besoin",
+    "open-needs": "{{count}} besoin(s) en attente",
+    "privacy": {
+      "blurred": "Pour protéger ces personnes, les positions sont approximatives (≈ 100 m).",
+      "blurred-detail": "Position approximative (≈ 100 m). Prenez en charge un besoin pour voir la position exacte.",
+      "exact": "Position exacte : ne la partagez pas en dehors de l'application."
+    },
+    "status": {
+      "Active": "Actif",
+      "Expired": "Expiré",
+      "Closed": "Clôturé"
+    },
+    "report": {
+      "action": "Signaler une âme dans le besoin",
+      "title": "Signaler une âme dans le besoin",
+      "intro": "Indiquez où se trouve la personne et ce dont elle a besoin. Le réseau prendra le relais.",
+      "where": "Où se trouve la personne ?",
+      "where-hint": "Seuls vous et les personnes qui l'aident verront la position exacte.",
+      "needs": "De quoi a-t-elle besoin ?",
+      "need-detail": "Précision pour « {{category}} » (facultatif)",
+      "description": "Comment la reconnaître ? (facultatif)",
+      "description-hint": "Jamais de nom ni de photo : par exemple « homme, sac à dos rouge, devant la gare ».",
+      "submit": "Signaler",
+      "done": "Signalement envoyé au réseau.",
+      "existing-title": "Quelqu'un a déjà été signalé ici",
+      "existing-text": "S'agit-il de la même personne ? Vous pouvez compléter ses besoins plutôt que créer un doublon.",
+      "same-person": "C'est cette personne",
+      "another-person": "C'est une autre personne : signaler"
+    },
+    "detail": {
+      "reported": "Signalé le {{date}}",
+      "needs": "Besoins",
+      "where": "Où",
+      "expires": "Sans nouvelle activité, ce signalement expirera le {{date}}.",
+      "confirm": "La personne est toujours là",
+      "confirm-done": "Merci, le signalement est prolongé.",
+      "close": "Clôturer le signalement",
+      "close-done": "Signalement clôturé.",
+      "add-need": "Ajouter un besoin",
+      "add-need-done": "Besoin ajouté.",
+      "not-found": "Ce signalement n'existe pas ou n'est plus actif."
+    },
+    "need": {
+      "status": {
+        "Open": "En attente",
+        "TakenCharge": "Pris en charge",
+        "Fulfilled": "Comblé",
+        "Cancelled": "Annulé"
+      },
+      "taken-by": "Pris en charge par {{name}}",
+      "taken-by-me": "Vous vous en occupez",
+      "take-charge": "Je m'en occupe",
+      "take-charge-done": "Merci ! La position exacte vous est maintenant visible.",
+      "fulfil": "C'est fait",
+      "fulfil-done": "Bravo, ce besoin est comblé.",
+      "release": "Je ne peux plus",
+      "release-done": "Le besoin est de nouveau en attente.",
+      "cancel": "Annuler ce besoin",
+      "cancel-done": "Besoin annulé.",
+      "matching-offers": "Dons correspondants",
+      "no-matching-offer": "Aucun don correspondant pour l'instant."
+    }
+  },
+  "offers": {
+    "nearby": {
+      "title": "Les dons autour de vous",
+      "intro": "Les dons sont récupérés par des intermédiaires qui les redistribuent. Vous pouvez aussi donner les vôtres directement à une personne.",
+      "intro-intermediary": "Réservez les dons à récupérer, puis remettez-les aux personnes qui en ont besoin.",
+      "map": "Carte des dons",
+      "empty": "Aucun don disponible dans cette zone."
+    },
+    "held-by": "Chez {{name}}",
+    "held-by-me": "Chez vous",
+    "status": {
+      "Available": "Disponible",
+      "Reserved": "Réservé",
+      "InStock": "En stock",
+      "Distributed": "Remis",
+      "Withdrawn": "Retiré"
+    },
+    "publish": {
+      "action": "Donner quelque chose",
+      "title": "Donner quelque chose",
+      "intro": "Nourriture, vêtements, livres, compétences… Un intermédiaire viendra le chercher, ou vous le donnerez vous-même.",
+      "category": "Type de don",
+      "offer-title": "Quoi ?",
+      "offer-title-hint": "Par exemple : « 5 kg de pâtes », « manteau taille L », « coupe de cheveux ».",
+      "description": "Précisions (facultatif)",
+      "where": "Où le récupérer ?",
+      "where-hint": "La position exacte n'est montrée qu'à l'intermédiaire qui réserve.",
+      "submit": "Publier le don",
+      "done": "Don publié. Merci !"
+    },
+    "journey": "Parcours du don",
+    "journey-donor": "a donné",
+    "journey-intermediary": "a redistribué",
+    "journey-soul": "Remis à une âme dans le besoin",
+    "reserved-by": "Réservé par {{name}}",
+    "reserved-by-me": "Vous l'avez réservé : allez le récupérer.",
+    "reserve": "Réserver pour le récupérer",
+    "reserve-done": "Don réservé. La position exacte est visible.",
+    "hand-over": "Je l'ai remis",
+    "hand-over-done": "Remise confirmée.",
+    "cancel-reservation": "Annuler la réservation",
+    "cancel-reservation-done": "Réservation annulée.",
+    "withdraw": "Retirer le don",
+    "withdraw-done": "Don retiré.",
+    "republish": "Proposer à un autre intermédiaire",
+    "republish-confirm": "Publier à nouveau",
+    "republish-done": "Don publié à nouveau.",
+    "find-needs": "Trouver à qui le donner",
+    "matching-needs": "Personnes qui en ont besoin près de vous",
+    "no-matching-need": "Personne n'a signalé ce besoin près de vous.",
+    "give-to-this-soul": "Je le lui ai donné",
+    "distribute-done": "Merci ! Le don a été remis et le besoin est comblé.",
+    "only-intermediaries": "Les dons sont récupérés par les intermédiaires validés.",
+    "pickup": "Où le récupérer",
+    "privacy": {
+      "exact": "Position exacte, visible seulement par le détenteur et l'intermédiaire qui a réservé.",
+      "blurred": "Position approximative (≈ 100 m) : l'adresse exacte est donnée à la réservation."
+    },
+    "not-found": "Ce don n'existe pas ou n'est plus visible."
+  },
+  "points": {
+    "nearby": {
+      "title": "Trouver de l'aide près d'ici",
+      "intro": "Banques alimentaires, restaurants solidaires, frigos partagés, abris… Aucun compte n'est nécessaire.",
+      "map": "Carte des points d'aide",
+      "empty": "Aucun point d'aide connu dans cette zone. Essayez une distance plus grande."
+    },
+    "declare": "Déclarer un point d'aide",
+    "edit-title": "Modifier le point d'aide",
+    "name": "Nom",
+    "type-label": "Type de lieu",
+    "type": {
+      "FoodBank": "Banque alimentaire",
+      "SoupKitchen": "Restaurant solidaire",
+      "SolidarityFridge": "Frigo solidaire",
+      "VendingMachine": "Distributeur solidaire",
+      "Shelter": "Abri",
+      "ClothingBank": "Vestiaire solidaire",
+      "HealthCenter": "Centre de soins",
+      "Other": "Autre"
+    },
+    "address": "Adresse",
+    "position": "Position sur la carte",
+    "opening-hours": "Horaires",
+    "contact": "Contact",
+    "description": "Informations utiles",
+    "categories": "Aide proposée",
+    "directions": "Itinéraire",
+    "open": "Ouvert",
+    "closed": "Fermé",
+    "activate": "Rouvrir",
+    "deactivate": "Fermer",
+    "activate-done": "Point d'aide rouvert.",
+    "deactivate-done": "Point d'aide fermé.",
+    "saved": "Point d'aide enregistré.",
+    "not-found": "Ce point d'aide n'existe pas ou est fermé."
+  },
+  "activity": {
+    "title": "Mon activité",
+    "intro": "Merci {{name}}.",
+    "souls": "Les personnes que j'ai signalées ou que j'aide",
+    "reported": "Signalé par moi",
+    "helping": "J'aide",
+    "no-souls": "Vous n'avez encore signalé ni aidé personne.",
+    "offers": "Mes dons",
+    "no-offers": "Vous n'avez encore rien donné.",
+    "points": "Mes points d'aide",
+    "no-points": "Vous ne gérez aucun point d'aide."
+  },
+  "intermediary": {
+    "title": "Devenir intermédiaire",
+    "intro": "Les intermédiaires (particuliers, entreprises, associations) récupèrent les dons, les redistribuent et gèrent des points d'aide. Chaque demande est vérifiée par l'équipe.",
+    "you-are": "Vous êtes intermédiaire. Merci pour votre engagement.",
+    "collect": "Récupérer des dons",
+    "my-applications": "Mes demandes",
+    "status": {
+      "Pending": "En cours d'examen",
+      "Approved": "Acceptée",
+      "Rejected": "Refusée"
+    },
+    "refresh-access": "Activer mes droits d'intermédiaire",
+    "apply": "Faire une demande",
+    "kind-label": "Vous êtes",
+    "kind": {
+      "Individual": "Un particulier",
+      "Company": "Une entreprise",
+      "Association": "Une association"
+    },
+    "organization": "Nom de la structure (ou votre nom)",
+    "motivation": "Votre action",
+    "motivation-hint": "Ce que vous redistribuez, où, à quelle fréquence.",
+    "submit": "Envoyer la demande",
+    "submitted": "Demande envoyée. Vous serez prévenu après examen."
+  },
+  "admin": {
+    "title": "Demandes d'intermédiaire",
+    "filter": "Filtrer par statut",
+    "note": "Note (obligatoire pour un refus)",
+    "approve": "Accepter",
+    "reject": "Refuser",
+    "approved": "Demande acceptée, le rôle a été attribué.",
+    "rejected": "Demande refusée.",
+    "rejection-note-required": "Expliquez le refus dans la note.",
+    "empty": "Aucune demande."
+  },
+  "validation": {
+    "required": "Ce champ est obligatoire.",
+    "position-required": "Choisissez une position sur la carte.",
+    "need-required": "Choisissez au moins un besoin.",
+    "category-required": "Choisissez au moins un type d'aide."
+  },
+  "errors": {
+    "network": "Le serveur ne répond pas. Vérifiez votre connexion puis réessayez.",
+    "validation": "Certaines informations sont invalides.",
+    "forbidden": "Vous n'avez pas le droit de faire cela.",
+    "not-found": "Introuvable : l'élément a peut-être été supprimé.",
+    "too-many-requests": "Trop de demandes. Patientez une minute.",
+    "unexpected": "Une erreur inattendue s'est produite. Réessayez.",
+    "concurrency": "Quelqu'un vient de modifier cet élément. Rechargez la page.",
+    "auth": {
+      "required": "Connectez-vous pour continuer.",
+      "intermediary-required": "Réservé aux intermédiaires validés.",
+      "admin-required": "Réservé aux administrateurs."
+    },
+    "need": {
+      "not-open": "Ce besoin est déjà pris en charge.",
+      "not-taken-charge": "Ce besoin n'est pas pris en charge.",
+      "not-taker": "Seule la personne qui s'en occupe peut faire cela.",
+      "not-pending": "Ce besoin est déjà comblé ou annulé.",
+      "taken-by-someone-else": "Quelqu'un d'autre s'occupe déjà de ce besoin.",
+      "duplicate": "Ce besoin est déjà signalé.",
+      "not-found": "Ce besoin n'existe pas."
+    },
+    "soul-in-need": {
+      "not-active": "Ce signalement n'est plus actif.",
+      "not-reporter": "Seule la personne qui a signalé peut faire cela."
+    },
+    "offer": {
+      "not-available": "Ce don n'est plus disponible.",
+      "reserve-own": "Vous ne pouvez pas réserver votre propre don.",
+      "not-reserved": "Ce don n'est pas réservé.",
+      "not-involved": "Vous n'êtes pas concerné par ce don.",
+      "not-in-stock": "Ce don n'est pas en stock.",
+      "not-distributable": "Ce don ne peut plus être remis.",
+      "not-withdrawable": "Ce don ne peut plus être retiré.",
+      "not-holder": "Seule la personne qui détient le don peut faire cela."
+    },
+    "distribution": {
+      "category-mismatch": "Ce don ne correspond pas à ce besoin."
+    },
+    "distribution-point": {
+      "not-manager": "Seul le gestionnaire de ce point peut le modifier."
+    },
+    "intermediary-application": {
+      "already-reviewed": "Cette demande a déjà été examinée.",
+      "self-review": "Vous ne pouvez pas examiner votre propre demande.",
+      "rejection-note-required": "Expliquez le refus dans la note.",
+      "already-intermediary": "Vous êtes déjà intermédiaire.",
+      "already-pending": "Une demande est déjà en cours d'examen."
+    }
+  }
+}

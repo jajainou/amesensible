@@ -1,0 +1,17 @@
+<div class="stack-sm">
+  <div class="field">
+    <label for="radius">{{ 'search.radius' | translate }}</label>
+    <select id="radius" (change)="radius.set(+$any($event.target).value)">
+      @for (r of radii; track r) {
+        <option [value]="r" [selected]="r === radius()">{{ r / 1000 }} km</option>
+      }
+    </select>
+  </div>
+  <div class="chips" role="group" [attr.aria-label]="'search.category' | translate">
+    @for (c of categories; track c) {
+      <button type="button" class="chip" [attr.aria-pressed]="category() === c" (click)="toggle(c)">
+        {{ 'category.' + c | translate }}
+      </button>
+    }
+  </div>
+</div>

@@ -1,0 +1,102 @@
+# Full stack: PostgreSQL, Keycloak, database migrations, API, web (Angular + reverse proxy).
+#   cp .env.example .env   # then set the secrets
+#   docker compose -f docker-compose.prod.yml up -d --build
+# Everything is served on a single origin (PUBLIC_URL): /, /api, /auth.
+# Put a TLS-terminating reverse proxy (Caddy, Traefik, a load balancer…) in front of the "web" port.
+name: amesensible-prod
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: amesensible
+      POSTGRES_USER: amesensible
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      KEYCLOAK_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?set KEYCLOAK_DB_PASSWORD in .env}
+    volumes:
+      - postgres-data:/var/lib/postgresql
+      - ./infra/postgres/10-create-keycloak-db.sh:/docker-entrypoint-initdb.d/10-create-keycloak-db.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U amesensible -d amesensible"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.5
+    restart: unless-stopped
+    command: ["start", "--import-realm"]
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD}
+      KC_HTTP_ENABLED: "true"
+      KC_HTTP_RELATIVE_PATH: /auth
+      KC_HOSTNAME: ${PUBLIC_URL:?set PUBLIC_URL in .env}/auth
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      KC_PROXY_HEADERS: xforwarded
+      KC_HEALTH_ENABLED: "true"
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN_USER:-admin}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?set KEYCLOAK_ADMIN_PASSWORD in .env}
+      # Placeholders of the realm file
+      PUBLIC_URL: ${PUBLIC_URL}
+      KC_BACKEND_CLIENT_SECRET: ${KC_BACKEND_CLIENT_SECRET:?set KC_BACKEND_CLIENT_SECRET in .env}
+    volumes:
+      - ./infra/keycloak/realm-amesensible.prod.json:/opt/keycloak/data/import/realm-amesensible.json:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  migrate:
+    image: ${REGISTRY:-amesensible}/migrations:${TAG:-latest}
+    build:
+      context: .
+      dockerfile: src/AmeSensible.Api/Dockerfile
+      target: migrations
+    command: ["--connection", "Host=postgres;Port=5432;Database=amesensible;Username=amesensible;Password=${POSTGRES_PASSWORD}"]
+    restart: "no"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api:
+    image: ${REGISTRY:-amesensible}/api:${TAG:-latest}
+    build:
+      context: .
+      dockerfile: src/AmeSensible.Api/Dockerfile
+      target: runtime
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__AmeSensible: Host=postgres;Port=5432;Database=amesensible;Username=amesensible;Password=${POSTGRES_PASSWORD}
+      Keycloak__Authority: ${PUBLIC_URL}/auth/realms/amesensible
+      Keycloak__MetadataAddress: http://keycloak:8080/auth/realms/amesensible/.well-known/openid-configuration
+      Keycloak__RequireHttpsMetadata: "false"
+      Keycloak__Admin__BaseUrl: http://keycloak:8080/auth
+      Keycloak__Admin__ClientSecret: ${KC_BACKEND_CLIENT_SECRET}
+      UseHttpsRedirection: "false"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      keycloak:
+        condition: service_started
+
+  web:
+    image: ${REGISTRY:-amesensible}/web:${TAG:-latest}
+    build:
+      context: frontend
+    restart: unless-stopped
+    environment:
+      KEYCLOAK_PUBLIC_URL: ${PUBLIC_URL}/auth
+      DEFAULT_LATITUDE: ${DEFAULT_LATITUDE:-50.8466}
+      DEFAULT_LONGITUDE: ${DEFAULT_LONGITUDE:-4.3528}
+    ports:
+      - "${WEB_PORT:-8081}:80"
+    depends_on:
+      - api
+      - keycloak
+
+volumes:
+  postgres-data:

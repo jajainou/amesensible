@@ -1,0 +1,73 @@
+<div class="stack">
+  <header class="page-head">
+    <h1>{{ 'intermediary.title' | translate }}</h1>
+    <p class="muted">{{ 'intermediary.intro' | translate }}</p>
+  </header>
+
+  @if (auth.isIntermediary()) {
+    <section class="panel">
+      <p>{{ 'intermediary.you-are' | translate }}</p>
+      <div class="row">
+        <a class="btn btn-gold" routerLink="/offers">{{ 'intermediary.collect' | translate }}</a>
+        <a class="btn btn-moss" routerLink="/distribution-points/new">{{ 'points.declare' | translate }}</a>
+      </div>
+    </section>
+  } @else {
+    @if (applications.value()?.length) {
+      <section class="stack-sm" aria-labelledby="applications-title">
+        <h2 id="applications-title">{{ 'intermediary.my-applications' | translate }}</h2>
+        <ul class="items">
+          @for (a of applications.value(); track a.id) {
+            <li class="item">
+              <span class="item-title">{{ a.organizationName }}</span>
+              <div class="row">
+                <span [class]="'status status-' + a.status.toLowerCase()">{{ 'intermediary.status.' + a.status | translate }}</span>
+                <span class="muted small">{{ a.submittedAt | date: 'mediumDate' : undefined : lang() }}</span>
+              </div>
+              @if (a.reviewNote) {
+                <p class="small">{{ a.reviewNote }}</p>
+              }
+            </li>
+          }
+        </ul>
+        @if (approved()) {
+          <div class="row">
+            <button type="button" class="btn btn-primary" (click)="refreshAccess()">{{ 'intermediary.refresh-access' | translate }}</button>
+          </div>
+        }
+      </section>
+    }
+
+    @if (!pending() && !approved()) {
+      <form class="stack panel" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <h2>{{ 'intermediary.apply' | translate }}</h2>
+        <div class="field">
+          <label for="kind">{{ 'intermediary.kind-label' | translate }}</label>
+          <select id="kind" formControlName="kind">
+            @for (k of kinds; track k) {
+              <option [value]="k">{{ 'intermediary.kind.' + k | translate }}</option>
+            }
+          </select>
+        </div>
+        <div class="field">
+          <label for="organizationName">{{ 'intermediary.organization' | translate }}</label>
+          <input id="organizationName" formControlName="organizationName" maxlength="150" />
+          @if (submitted() && form.controls.organizationName.invalid) {
+            <span class="error">{{ 'validation.required' | translate }}</span>
+          }
+        </div>
+        <div class="field">
+          <label for="motivation">{{ 'intermediary.motivation' | translate }}</label>
+          <textarea id="motivation" formControlName="motivation" maxlength="2000"></textarea>
+          <span class="hint">{{ 'intermediary.motivation-hint' | translate }}</span>
+          @if (submitted() && form.controls.motivation.invalid) {
+            <span class="error">{{ 'validation.required' | translate }}</span>
+          }
+        </div>
+        <div class="row">
+          <button type="submit" class="btn btn-primary" [disabled]="submitting()">{{ 'intermediary.submit' | translate }}</button>
+        </div>
+      </form>
+    }
+  }
+</div>

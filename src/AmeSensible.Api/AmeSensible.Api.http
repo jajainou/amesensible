@@ -1,0 +1,37 @@
+@host = https://localhost:5001
+# Dev token (user dev/dev, or intermediaire/intermediaire, admin/admin):
+# curl -s -d "client_id=amesensible-spa" -d "grant_type=password" -d "username=dev" -d "password=dev" \
+#   http://localhost:8080/realms/amesensible/protocol/openid-connect/token
+@token =
+
+### AB — report a Soul In Need
+POST {{host}}/api/souls-in-need
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "latitude": 50.8466, "longitude": 4.3528, "description": "Homme, sac à dos rouge", "needs": [{ "category": "Food", "description": null }], "confirmNew": false }
+
+### Souls In Need nearby
+GET {{host}}/api/souls-in-need/nearby?latitude=50.8466&longitude=4.3528&distanceInMeters=2000
+Authorization: Bearer {{token}}
+
+### Take charge of a need
+POST {{host}}/api/souls-in-need/1/needs/1/take-charge
+Authorization: Bearer {{token}}
+
+### Publish an offer
+POST {{host}}/api/offers
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "category": "Food", "title": "5 kg de pâtes", "description": null, "latitude": 50.85, "longitude": 4.35 }
+
+### Reserve an offer (intermediary)
+POST {{host}}/api/offers/1/reserve
+Authorization: Bearer {{token}}
+
+### PDD nearby (anonymous)
+GET {{host}}/api/distribution-points/nearby?latitude=50.8466&longitude=4.3528&distanceInMeters=5000
+
+### Impact (anonymous)
+GET {{host}}/api/stats

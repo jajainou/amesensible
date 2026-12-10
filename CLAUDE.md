@@ -1,0 +1,142 @@
+# CLAUDE.md
+
+Ce fichier guide Claude Code (claude.ai/code) lors du travail sur ce dépôt.
+
+## 1. Contexte du projet
+
+**ÂmeSensible** est une application solidaire qui met en relation des personnes souhaitant aider avec des personnes dans le besoin, afin de réduire — ne serait-ce qu'une fois — le déséquilibre entre ceux qui ont et ceux qui n'ont pas de quoi se nourrir, se vêtir, se loger, se soigner, etc.
+
+### Langage métier (Ubiquitous Language)
+
+| Abréviation | Terme | Terme code (EN) | Définition |
+|-------------|-------|-----------------|------------|
+| AS | Âme Sensible | `SensitiveSoul` | Particulier ou professionnel qui apporte son aide |
+| AB | Âme dans le Besoin | `SoulInNeed` | Toute personne dans le besoin, sans restriction de catégorie ou statut social |
+| INT | Intermédiaire | — | Particulier, entreprise ou association qui redistribue l'aide |
+| PDD | Point De Distribution | — | Établissement, distributeur automatique, etc. où l'AB reçoit de l'aide |
+
+Utiliser ces termes de manière cohérente dans le code, les scénarios BDD et l'UI.
+
+### Scénarios métier principaux
+
+1. **AS → AB** : l'AS rencontre l'AB et apporte une aide matérielle ou immatérielle (nourriture, vêtement, hygiène, livre, médicament, couverture, compétence…).
+2. **AS → INT → AB** : un INT distribue à l'AB l'aide reçue d'un ou plusieurs AS.
+3. **INT → INT → AB** : un INT distribue à l'AB l'aide reçue d'un ou plusieurs autres INT.
+4. **AB → PDD** : l'AB se rend à un PDD pour recevoir de l'aide.
+
+Cas d'usage déclencheurs : signaler une AB à un réseau, donner un surplus (nourriture, vêtements…), proposer des compétences, ou simplement aider.
+
+### Organisation du dépôt
+
+```
+src/                         # Backend .NET (solution AmeSensible.slnx)
+├── AmeSensible.Domain/
+├── AmeSensible.Application/
+├── AmeSensible.Infrastructure/
+├── AmeSensible.Api/
+├── AmeSensible.Specs/       # BDD Reqnroll (Features/*.feature + StepDefinitions/)
+├── Directory.Build.props    # net10.0, nullable, implicit usings
+└── Directory.Packages.props # Versions NuGet centralisées — ne pas mettre de Version dans les .csproj
+frontend/                    # Angular 21 (e2e Cucumber + Playwright dans frontend/e2e/)
+infra/keycloak/              # Realms Keycloak : dev (users de test) et prod (placeholders ${PUBLIC_URL}…)
+docker-compose.yml           # PostgreSQL + Keycloak pour le dev local
+docker-compose.prod.yml      # Stack complète (postgres, keycloak, migrations, api, web nginx)
+```
+
+MediatR est volontairement figé en **12.5.0** (dernière version Apache-2.0 ; v13+ est sous licence commerciale).
+
+### Commandes
+
+```bash
+docker compose up -d                                    # PostgreSQL :5432 + Keycloak :8080 (console admin/admin ; users dev/dev, intermediaire/intermediaire, admin/admin)
+docker compose -f docker-compose.prod.yml up -d --build # stack complète sur :8081 (copier .env.example en .env)
+dotnet tool restore                                     # dotnet-ef (outil local)
+dotnet build src/AmeSensible.slnx
+dotnet test src/AmeSensible.slnx                        # scénarios Reqnroll (SQLite en mémoire, pas besoin de Docker)
+dotnet run --project src/AmeSensible.Api                # https://localhost:5001/swagger
+dotnet ef migrations add <Nom> -p src/AmeSensible.Infrastructure -s src/AmeSensible.Api -o Persistence/Migrations
+dotnet ef database update -p src/AmeSensible.Infrastructure -s src/AmeSensible.Api
+
+cd frontend
+npm install                                             # npm >= 11 (npm 10.8 plante sur ce projet)
+npm start                                               # http://localhost:4200, proxy /api -> :5001
+npm test                                                # unit tests Vitest
+npm run e2e:install && npm run e2e                      # Cucumber + Playwright (app servie sur :4200)
+```
+
+---
+
+## 2. Stack Technique
+
+| Couche | Tech | Contraintes |
+|--------|------|-------------|
+| Backend | .NET 10 + PostgreSQL | Architecture Onion + DDD strict |
+| Frontend | Angular 21 | Standalone components, signals préférés |
+| Tests | Reqnroll (.NET) / Cucumber + Playwright (Angular) | BDD obligatoire pour scénarios métier |
+| IA | Python (FastAPI) | Modèles TTS/STT/Translation |
+| Auth | Keycloak 26.5 (Docker) | Toute auth passe par l'IDP |
+| Infra | Docker | Images Docker + `docker-compose.yml` (dev) / `docker-compose.prod.yml` (prod), CI GitHub Actions → GHCR |
+
+**Langues UI** : FR (défaut), EN, NL, DE — fichiers `frontend/public/i18n/*.json` (ngx-translate). Pas de Tarifit ni d'arabe pour l'instant.
+
+---
+
+## 3. Architecture
+
+### Backend .NET — Onion + DDD
+
+```
+Project.Domain/           # Centre — ZERO dépendance externe
+├── Entities/
+├── ValueObjects/
+├── Aggregates/
+├── DomainEvents/
+└── RepositoryInterfaces/
+
+Project.Application/      # Cas d'utilisation
+├── Commands/Queries/ (CQRS)
+├── DTOs/
+├── Validators/ (FluentValidation)
+└── ServiceInterfaces/
+
+Project.Infrastructure/   # Implémentations
+├── Persistence/ (EF Core)
+├── Services/
+└── DI.cs
+
+Project.Api/              # Entry point
+├── Controllers/
+├── Middlewares/
+└── Program.cs
+```
+
+**Règles strictes** :
+- `Domain` ne référence RIEN d'autre
+- `Application` ne référence que `Domain`
+- Pas de logique métier dans les controllers
+- Repository pattern obligatoire (pas de `DbContext` direct dans Application)
+- Repository par **Aggregate Root** uniquement — pas par entity
+- Pas d'`IQueryable` exposé par les repositories — encapsuler les requêtes
+- Multi-aggregate updates → transaction explicite ou Unit of Work
+
+### Frontend Angular
+
+```
+frontend/src/app/
+├── core/           # Singletons (services, guards, interceptors)
+├── shared/         # Composants/pipes/directives réutilisables
+└── features/       # Modules fonctionnels lazy-loaded
+```
+
+**Conventions** :
+- Standalone components (pas de `NgModule` sauf absolument nécessaire)
+- Fichiers templates externes uniquement (`templateUrl`, jamais `template` inline)
+- Signals préférés aux Observables pour l'état local
+- `async` pipe pour les streams, pas de subscribe manuel dans les composants
+
+### Règles métier transverses (à respecter)
+
+- **Vie privée des AB** : la position exacte d'une AB n'est visible que du signaleur et des AS qui prennent en charge un de ses besoins ; les autres voient `PublicPosition` (≈ 100 m). Les recherches géographiques se font sur la position floutée. Un signalement sans activité depuis `SoulInNeed.InactivityPeriod` (30 j) expire (worker horaire) et sa position exacte est effacée.
+- **Rôles** (realm roles Keycloak, claim plat `roles`) : `sensitive-soul` (défaut), `intermediary` (accordé par un admin via l'API Admin Keycloak), `admin`. Contrôles de rôle dans les handlers (`ICurrentUser`), contrôles de propriété dans le domaine (`DomainForbiddenException`).
+- **Erreurs** : `DomainException` → 422, `*Forbidden*` → 403, `ConflictException` (dont concurrence `xmin`) → 409, validation → 400. Chaque erreur porte un `code` traduit côté UI sous `errors.<code>`.
+- **Value objects** (`GpsCoordinate`, `SensitiveSoul`) mappés en *complex types* EF ; les index sur leurs colonnes sont créés en SQL dans la migration.

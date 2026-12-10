@@ -1,0 +1,56 @@
+<div class="stack">
+  <a routerLink="/distribution-points" class="small">{{ 'common.back' | translate }}</a>
+
+  @if (point.value(); as p) {
+    <header class="page-head">
+      <h1>{{ p.name }}</h1>
+      <div class="row">
+        <span class="tag">{{ 'points.type.' + p.type | translate }}</span>
+        @if (!p.isActive) {
+          <span class="status">{{ 'points.closed' | translate }}</span>
+        }
+      </div>
+    </header>
+
+    <div class="split">
+      <section class="stack-sm">
+        <dl class="details">
+          <dt>{{ 'points.address' | translate }}</dt>
+          <dd>{{ p.address }}</dd>
+          @if (p.openingHours) {
+            <dt>{{ 'points.opening-hours' | translate }}</dt>
+            <dd class="pre">{{ p.openingHours }}</dd>
+          }
+          @if (p.contact) {
+            <dt>{{ 'points.contact' | translate }}</dt>
+            <dd>{{ p.contact }}</dd>
+          }
+          <dt>{{ 'points.categories' | translate }}</dt>
+          <dd class="chips">
+            @for (c of p.categories; track c) {
+              <span class="tag">{{ 'category.' + c | translate }}</span>
+            }
+          </dd>
+        </dl>
+        @if (p.description) {
+          <p class="pre">{{ p.description }}</p>
+        }
+        <div class="row">
+          <a class="btn btn-moss" [href]="directionsUrl(p.latitude, p.longitude)" target="_blank" rel="noopener">{{ 'points.directions' | translate }}</a>
+          @if (canManage()) {
+            <a class="btn btn-quiet" routerLink="edit">{{ 'common.edit' | translate }}</a>
+            <button type="button" class="btn btn-quiet" [disabled]="busy()" (click)="setActive(!p.isActive)">
+              {{ (p.isActive ? 'points.deactivate' : 'points.activate') | translate }}
+            </button>
+          }
+        </div>
+      </section>
+
+      <ams-map [center]="{ latitude: p.latitude, longitude: p.longitude }" [markers]="markers()" [zoom]="16" [label]="p.name" />
+    </div>
+  } @else if (point.isLoading()) {
+    <p class="muted">{{ 'common.loading' | translate }}</p>
+  } @else if (point.error()) {
+    <div class="empty"><p>{{ 'points.not-found' | translate }}</p></div>
+  }
+</div>
