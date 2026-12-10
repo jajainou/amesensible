@@ -35,7 +35,7 @@ src/                         # Backend .NET (solution AmeSensible.slnx) + fronte
 ├── AmeSensible.Infrastructure/
 ├── AmeSensible.Api/
 ├── AmeSensible.Specs/       # BDD Reqnroll (Features/*.feature + StepDefinitions/)
-├── AmeSensible.Site/        # Frontend Angular 21 (e2e Cucumber + Playwright dans e2e/)
+├── AmeSensible.Site/        # Frontend Angular 22 (e2e Cucumber + Playwright dans e2e/)
 ├── Directory.Build.props    # net10.0, nullable, implicit usings
 └── Directory.Packages.props # Versions NuGet centralisées — ne pas mettre de Version dans les .csproj
 infra/keycloak/              # Realms Keycloak : dev (users de test) et prod (placeholders ${PUBLIC_URL}…)
@@ -58,7 +58,7 @@ dotnet ef migrations add <Nom> -p src/AmeSensible.Infrastructure -s src/AmeSensi
 dotnet ef database update -p src/AmeSensible.Infrastructure -s src/AmeSensible.Api
 
 cd src/AmeSensible.Site
-npm install                                             # npm >= 11 (npm 10.8 plante sur ce projet)
+npm install                                             # Node >= 24.15 et npm >= 11 (npm 10.8 plante sur ce projet)
 npm start                                               # http://localhost:4200, proxy /api -> :5001
 npm test                                                # unit tests Vitest
 npm run e2e:install && npm run e2e                      # Cucumber + Playwright (app servie sur :4200)
@@ -71,7 +71,7 @@ npm run e2e:install && npm run e2e                      # Cucumber + Playwright 
 | Couche | Tech | Contraintes |
 |--------|------|-------------|
 | Backend | .NET 10 + PostgreSQL | Architecture Onion + DDD strict |
-| Frontend | Angular 21 | Standalone components, signals préférés |
+| Frontend | Angular 22 (Node >= 24.15) | Standalone components, signals préférés, détection de changement `Eager` conservée par la migration v22 |
 | Tests | Reqnroll (.NET) / Cucumber + Playwright (Angular) | BDD obligatoire pour scénarios métier |
 | IA | Python (FastAPI) | Modèles TTS/STT/Translation |
 | Auth | Keycloak 26.5 (Docker) | Toute auth passe par l'IDP |

@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { AuthService } from './core/auth/auth.service';
@@ -9,6 +9,7 @@ import { Toasts } from './shared/toasts/toasts';
   selector: 'ams-root',
   imports: [RouterOutlet, RouterLink, RouterLinkActive, TranslatePipe, Toasts],
   templateUrl: './app.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './app.scss',
 })
 export class App {

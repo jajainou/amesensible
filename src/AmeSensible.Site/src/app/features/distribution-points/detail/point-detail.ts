@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, signal } from '@angular/core';
+import { Component, computed, inject, input, signal, ChangeDetectionStrategy } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -11,6 +11,7 @@ import { MapMarker, MapView } from '../../../shared/map/map-view';
 @Component({
   selector: 'ams-point-detail',
   imports: [RouterLink, TranslatePipe, MapView],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './point-detail.html',
 })
 export class PointDetail {
@@ -29,10 +30,14 @@ export class PointDetail {
 
   protected readonly markers = computed<MapMarker[]>(() => {
     const p = this.point.value();
-    return p ? [{ id: p.id, kind: 'point', latitude: p.latitude, longitude: p.longitude, label: p.name }] : [];
+    return p
+      ? [{ id: p.id, kind: 'point', latitude: p.latitude, longitude: p.longitude, label: p.name }]
+      : [];
   });
 
-  protected readonly canManage = computed(() => !!this.point.value()?.managedByMe || this.auth.isAdmin());
+  protected readonly canManage = computed(
+    () => !!this.point.value()?.managedByMe || this.auth.isAdmin(),
+  );
 
   protected directionsUrl(latitude: number, longitude: number): string {
     return `https://www.openstreetmap.org/directions?to=${latitude}%2C${longitude}`;

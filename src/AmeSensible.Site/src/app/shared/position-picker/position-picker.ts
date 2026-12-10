@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, model } from '@angular/core';
+import { Component, computed, inject, input, model, ChangeDetectionStrategy } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { GeolocationService, Position } from '../../core/geo/geolocation.service';
 import { MapMarker, MapView } from '../map/map-view';
@@ -7,6 +7,7 @@ import { MapMarker, MapView } from '../map/map-view';
 @Component({
   selector: 'ams-position-picker',
   imports: [MapView, TranslatePipe],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './position-picker.html',
 })
 export class PositionPicker {

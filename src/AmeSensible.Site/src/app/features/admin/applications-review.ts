@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { TranslatePipe } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
@@ -12,6 +12,7 @@ import { NotificationService } from '../../core/notifications/notification.servi
 @Component({
   selector: 'ams-applications-review',
   imports: [TranslatePipe, DatePipe],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './applications-review.html',
 })
 export class ApplicationsReview {
@@ -19,7 +20,11 @@ export class ApplicationsReview {
   private readonly notifications = inject(NotificationService);
   protected readonly lang = inject(LanguageService).current;
 
-  protected readonly statuses: IntermediaryApplicationStatus[] = ['Pending', 'Approved', 'Rejected'];
+  protected readonly statuses: IntermediaryApplicationStatus[] = [
+    'Pending',
+    'Approved',
+    'Rejected',
+  ];
   protected readonly status = signal<IntermediaryApplicationStatus>('Pending');
   protected readonly notes = signal<Record<number, string>>({});
   protected readonly busy = signal(false);
@@ -41,7 +46,11 @@ export class ApplicationsReview {
     }
     this.busy.set(true);
     try {
-      await firstValueFrom(approve ? this.api.approve(application.id, note || null) : this.api.reject(application.id, note));
+      await firstValueFrom(
+        approve
+          ? this.api.approve(application.id, note || null)
+          : this.api.reject(application.id, note),
+      );
       this.notifications.success(approve ? 'admin.approved' : 'admin.rejected');
       this.applications.reload();
     } finally {

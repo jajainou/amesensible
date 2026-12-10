@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -15,6 +15,7 @@ import { NotificationService } from '../../core/notifications/notification.servi
 @Component({
   selector: 'ams-intermediary-apply',
   imports: [ReactiveFormsModule, RouterLink, TranslatePipe, DatePipe],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './intermediary-apply.html',
 })
 export class IntermediaryApply {
@@ -28,13 +29,23 @@ export class IntermediaryApply {
   protected readonly submitting = signal(false);
 
   protected readonly applications = rxResource({ stream: () => this.api.mine() });
-  protected readonly pending = computed(() => this.applications.value()?.some((a) => a.status === 'Pending') ?? false);
-  protected readonly approved = computed(() => this.applications.value()?.some((a) => a.status === 'Approved') ?? false);
+  protected readonly pending = computed(
+    () => this.applications.value()?.some((a) => a.status === 'Pending') ?? false,
+  );
+  protected readonly approved = computed(
+    () => this.applications.value()?.some((a) => a.status === 'Approved') ?? false,
+  );
 
   protected readonly form = new FormGroup({
     kind: new FormControl<IntermediaryKind>('Association', { nonNullable: true }),
-    organizationName: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(150)] }),
-    motivation: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(2000)] }),
+    organizationName: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.maxLength(150)],
+    }),
+    motivation: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.maxLength(2000)],
+    }),
   });
 
   protected async submit(): Promise<void> {

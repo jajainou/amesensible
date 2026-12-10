@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, inject, input, signal } from '@angular/core';
+import { Component, computed, inject, input, signal, ChangeDetectionStrategy } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -21,6 +21,7 @@ import { PositionPicker } from '../../../shared/position-picker/position-picker'
 @Component({
   selector: 'ams-offer-detail',
   imports: [RouterLink, TranslatePipe, DatePipe, MapView, PositionPicker, DistancePipe],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './offer-detail.html',
 })
 export class OfferDetail {
@@ -64,7 +65,9 @@ export class OfferDetail {
     if (!o) {
       return [];
     }
-    return o.handovers.length ? [o.handovers[0].from, ...o.handovers.map((h) => h.to)] : [o.holderName];
+    return o.handovers.length
+      ? [o.handovers[0].from, ...o.handovers.map((h) => h.to)]
+      : [o.holderName];
   });
 
   protected readonly canReserve = computed(() => {
@@ -86,7 +89,10 @@ export class OfferDetail {
     if (!position) {
       return;
     }
-    await this.run(this.api.republish(Number(this.id()), position.latitude, position.longitude), 'offers.republish-done');
+    await this.run(
+      this.api.republish(Number(this.id()), position.latitude, position.longitude),
+      'offers.republish-done',
+    );
     this.republishing.set(false);
   }
 
@@ -95,7 +101,10 @@ export class OfferDetail {
   }
 
   protected async give(soul: SoulInNeed, need: Need): Promise<void> {
-    await this.run(this.api.distribute(Number(this.id()), soul.id, need.id), 'offers.distribute-done');
+    await this.run(
+      this.api.distribute(Number(this.id()), soul.id, need.id),
+      'offers.distribute-done',
+    );
     this.matchingAround.set(null);
   }
 

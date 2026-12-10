@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -9,12 +9,16 @@ import { Position } from '../../../core/geo/geolocation.service';
 import { NotificationService } from '../../../core/notifications/notification.service';
 import { PositionPicker } from '../../../shared/position-picker/position-picker';
 
-type NeedForm = FormGroup<{ category: FormControl<HelpCategory>; description: FormControl<string> }>;
+type NeedForm = FormGroup<{
+  category: FormControl<HelpCategory>;
+  description: FormControl<string>;
+}>;
 
 /** A Sensitive Soul reports a Soul In Need met in the street, with its needs. */
 @Component({
   selector: 'ams-report-soul',
   imports: [ReactiveFormsModule, RouterLink, TranslatePipe, PositionPicker],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './report-soul.html',
 })
 export class ReportSoul {
@@ -30,7 +34,10 @@ export class ReportSoul {
   protected readonly existing = signal<SoulInNeed[]>([]);
 
   protected readonly form = new FormGroup({
-    description: new FormControl('', { nonNullable: true, validators: [Validators.maxLength(280)] }),
+    description: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.maxLength(280)],
+    }),
     needs: new FormArray<NeedForm>([]),
   });
 
@@ -47,7 +54,10 @@ export class ReportSoul {
       needs.push(
         new FormGroup({
           category: new FormControl(category, { nonNullable: true }),
-          description: new FormControl('', { nonNullable: true, validators: [Validators.maxLength(500)] }),
+          description: new FormControl('', {
+            nonNullable: true,
+            validators: [Validators.maxLength(500)],
+          }),
         }),
       );
     }
@@ -66,7 +76,10 @@ export class ReportSoul {
         this.api.report({
           ...position,
           description: value.description || null,
-          needs: value.needs.map((n) => ({ category: n.category, description: n.description || null })),
+          needs: value.needs.map((n) => ({
+            category: n.category,
+            description: n.description || null,
+          })),
           confirmNew,
         }),
       );

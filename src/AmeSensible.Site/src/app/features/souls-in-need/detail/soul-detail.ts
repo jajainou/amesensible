@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, inject, input, signal } from '@angular/core';
+import { Component, computed, inject, input, signal, ChangeDetectionStrategy } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -16,6 +16,7 @@ import { DistancePipe } from '../../../shared/pipes/distance.pipe';
 @Component({
   selector: 'ams-soul-detail',
   imports: [RouterLink, TranslatePipe, DatePipe, MapView, DistancePipe],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './soul-detail.html',
 })
 export class SoulDetail {
@@ -49,17 +50,35 @@ export class SoulDetail {
 
   protected readonly markers = computed<MapMarker[]>(() => {
     const soul = this.soul.value();
-    return soul ? [{ id: soul.id, kind: 'soul', latitude: soul.latitude, longitude: soul.longitude, label: '' }] : [];
+    return soul
+      ? [
+          {
+            id: soul.id,
+            kind: 'soul',
+            latitude: soul.latitude,
+            longitude: soul.longitude,
+            label: '',
+          },
+        ]
+      : [];
   });
 
-  protected readonly canModerate = computed(() => !!this.soul.value()?.reportedByMe || this.auth.isAdmin());
+  protected readonly canModerate = computed(
+    () => !!this.soul.value()?.reportedByMe || this.auth.isAdmin(),
+  );
 
   protected isPending(need: Need): boolean {
     return need.status === 'Open' || need.status === 'TakenCharge';
   }
 
-  protected needAction(need: Need, action: 'take-charge' | 'release' | 'fulfil' | 'cancel'): Promise<void> {
-    return this.run(this.api.needAction(Number(this.id()), need.id, action), `souls.need.${action}-done`);
+  protected needAction(
+    need: Need,
+    action: 'take-charge' | 'release' | 'fulfil' | 'cancel',
+  ): Promise<void> {
+    return this.run(
+      this.api.needAction(Number(this.id()), need.id, action),
+      `souls.need.${action}-done`,
+    );
   }
 
   protected confirmPresence(): Promise<void> {
@@ -76,7 +95,10 @@ export class SoulDetail {
       return Promise.resolve();
     }
     this.newNeed.set(null);
-    return this.run(this.api.addNeed(Number(this.id()), category, null), 'souls.detail.add-need-done');
+    return this.run(
+      this.api.addNeed(Number(this.id()), category, null),
+      'souls.detail.add-need-done',
+    );
   }
 
   protected async give(offer: Offer, need: Need): Promise<void> {

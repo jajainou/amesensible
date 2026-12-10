@@ -1,4 +1,14 @@
-import { AfterViewInit, Component, effect, ElementRef, input, OnDestroy, output, viewChild } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  effect,
+  ElementRef,
+  input,
+  OnDestroy,
+  output,
+  viewChild,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import * as L from 'leaflet';
 import { Position } from '../../core/geo/geolocation.service';
 
@@ -26,6 +36,7 @@ const MARKER_COLORS: Record<MarkerKind, string> = {
 @Component({
   selector: 'ams-map',
   templateUrl: './map-view.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './map-view.scss',
 })
 export class MapView implements AfterViewInit, OnDestroy {
@@ -49,10 +60,10 @@ export class MapView implements AfterViewInit, OnDestroy {
 
   ngAfterViewInit(): void {
     const center = this.center();
-    this.map = L.map(this.container().nativeElement, { zoomControl: true, attributionControl: true }).setView(
-      [center.latitude, center.longitude],
-      this.zoom(),
-    );
+    this.map = L.map(this.container().nativeElement, {
+      zoomControl: true,
+      attributionControl: true,
+    }).setView([center.latitude, center.longitude], this.zoom());
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',

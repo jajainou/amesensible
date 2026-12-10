@@ -1,10 +1,15 @@
-import { Component, inject, input, OnInit, signal } from '@angular/core';
+import { Component, inject, input, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
 import { DistributionPointsApi } from '../../../core/api/distribution-points.api';
-import { DISTRIBUTION_POINT_TYPES, DistributionPointType, HELP_CATEGORIES, HelpCategory } from '../../../core/api/models';
+import {
+  DISTRIBUTION_POINT_TYPES,
+  DistributionPointType,
+  HELP_CATEGORIES,
+  HelpCategory,
+} from '../../../core/api/models';
 import { Position } from '../../../core/geo/geolocation.service';
 import { NotificationService } from '../../../core/notifications/notification.service';
 import { PositionPicker } from '../../../shared/position-picker/position-picker';
@@ -13,6 +18,7 @@ import { PositionPicker } from '../../../shared/position-picker/position-picker'
 @Component({
   selector: 'ams-point-edit',
   imports: [ReactiveFormsModule, RouterLink, TranslatePipe, PositionPicker],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './point-edit.html',
 })
 export class PointEdit implements OnInit {
@@ -31,12 +37,24 @@ export class PointEdit implements OnInit {
   protected readonly submitting = signal(false);
 
   protected readonly form = new FormGroup({
-    name: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(150)] }),
+    name: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.maxLength(150)],
+    }),
     type: new FormControl<DistributionPointType>('FoodBank', { nonNullable: true }),
-    address: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(300)] }),
-    openingHours: new FormControl('', { nonNullable: true, validators: [Validators.maxLength(1000)] }),
+    address: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.maxLength(300)],
+    }),
+    openingHours: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.maxLength(1000)],
+    }),
     contact: new FormControl('', { nonNullable: true, validators: [Validators.maxLength(200)] }),
-    description: new FormControl('', { nonNullable: true, validators: [Validators.maxLength(1000)] }),
+    description: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.maxLength(1000)],
+    }),
   });
 
   async ngOnInit(): Promise<void> {
@@ -58,7 +76,9 @@ export class PointEdit implements OnInit {
   }
 
   protected toggle(category: HelpCategory): void {
-    this.categories.update((list) => (list.includes(category) ? list.filter((c) => c !== category) : [...list, category]));
+    this.categories.update((list) =>
+      list.includes(category) ? list.filter((c) => c !== category) : [...list, category],
+    );
   }
 
   protected async submit(): Promise<void> {
@@ -79,7 +99,9 @@ export class PointEdit implements OnInit {
         description: value.description || null,
       };
       const id = this.id();
-      const point = await firstValueFrom(id ? this.api.update(Number(id), input) : this.api.create(input));
+      const point = await firstValueFrom(
+        id ? this.api.update(Number(id), input) : this.api.create(input),
+      );
       this.notifications.success('points.saved');
       await this.router.navigate(['/distribution-points', point.id]);
     } finally {

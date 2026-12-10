@@ -1,4 +1,11 @@
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  inject,
+  OnInit,
+  signal,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -14,6 +21,7 @@ import { SearchFilters } from '../../../shared/search-filters/search-filters';
 @Component({
   selector: 'ams-souls-nearby',
   imports: [RouterLink, TranslatePipe, MapView, SearchFilters, DistancePipe],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './souls-nearby.html',
 })
 export class SoulsNearby implements OnInit {
@@ -26,7 +34,11 @@ export class SoulsNearby implements OnInit {
   protected readonly radius = signal(5000);
 
   protected readonly souls = rxResource({
-    params: () => ({ ...this.geolocation.position(), distanceInMeters: this.radius(), category: this.category() }),
+    params: () => ({
+      ...this.geolocation.position(),
+      distanceInMeters: this.radius(),
+      category: this.category(),
+    }),
     stream: ({ params }) => this.api.nearby(params),
   });
 

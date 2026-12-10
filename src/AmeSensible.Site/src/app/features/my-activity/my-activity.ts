@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -14,6 +14,7 @@ import { LanguageService } from '../../core/i18n/language.service';
 @Component({
   selector: 'ams-my-activity',
   imports: [RouterLink, TranslatePipe, DatePipe],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './my-activity.html',
 })
 export class MyActivity {

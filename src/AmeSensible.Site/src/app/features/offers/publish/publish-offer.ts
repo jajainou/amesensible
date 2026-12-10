@@ -1,4 +1,4 @@
-import { Component, inject, input, OnInit, signal } from '@angular/core';
+import { Component, inject, input, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -13,6 +13,7 @@ import { PositionPicker } from '../../../shared/position-picker/position-picker'
 @Component({
   selector: 'ams-publish-offer',
   imports: [ReactiveFormsModule, RouterLink, TranslatePipe, PositionPicker],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './publish-offer.html',
 })
 export class PublishOffer implements OnInit {
@@ -30,8 +31,14 @@ export class PublishOffer implements OnInit {
 
   protected readonly form = new FormGroup({
     category: new FormControl<HelpCategory | null>(null, Validators.required),
-    title: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(120)] }),
-    description: new FormControl('', { nonNullable: true, validators: [Validators.maxLength(1000)] }),
+    title: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.maxLength(120)],
+    }),
+    description: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.maxLength(1000)],
+    }),
   });
 
   ngOnInit(): void {
@@ -51,7 +58,12 @@ export class PublishOffer implements OnInit {
     try {
       const value = this.form.getRawValue();
       const offer = await firstValueFrom(
-        this.api.publish({ category: value.category!, title: value.title, description: value.description || null, ...position }),
+        this.api.publish({
+          category: value.category!,
+          title: value.title,
+          description: value.description || null,
+          ...position,
+        }),
       );
       this.notifications.success('offers.publish.done');
       await this.router.navigate(['/offers', offer.id]);
