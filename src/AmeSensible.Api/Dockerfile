@@ -16,7 +16,7 @@ RUN dotnet publish src/AmeSensible.Api/AmeSensible.Api.csproj -c Release -o /app
 # Self-contained EF Core migrations bundle, run once before the API starts.
 FROM build AS migrations-build
 RUN dotnet ef migrations bundle -p src/AmeSensible.Infrastructure -s src/AmeSensible.Api \
-    -c Release --self-contained -r linux-x64 -o /migrations/efbundle
+    --configuration Release --self-contained -r linux-x64 -o /migrations/efbundle
 
 FROM mcr.microsoft.com/dotnet/runtime-deps:10.0 AS migrations
 COPY --from=migrations-build /migrations/efbundle /efbundle
