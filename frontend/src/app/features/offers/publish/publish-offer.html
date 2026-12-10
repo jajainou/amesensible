@@ -1,0 +1,50 @@
+<div class="stack">
+  <header class="page-head">
+    <h1>{{ 'offers.publish.title' | translate }}</h1>
+    <p class="muted">{{ 'offers.publish.intro' | translate }}</p>
+  </header>
+
+  <form class="stack" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <fieldset class="field">
+      <legend>{{ 'offers.publish.category' | translate }}</legend>
+      <div class="chips" role="radiogroup">
+        @for (c of categories; track c) {
+          <button type="button" class="chip" role="radio" [attr.aria-checked]="form.controls.category.value === c"
+                  [attr.aria-pressed]="form.controls.category.value === c" (click)="form.controls.category.setValue(c)">
+            {{ 'category.' + c | translate }}
+          </button>
+        }
+      </div>
+      @if (submitted() && form.controls.category.invalid) {
+        <span class="error">{{ 'validation.category-required' | translate }}</span>
+      }
+    </fieldset>
+
+    <div class="field">
+      <label for="title">{{ 'offers.publish.offer-title' | translate }}</label>
+      <input id="title" formControlName="title" maxlength="120" [attr.aria-invalid]="submitted() && form.controls.title.invalid" />
+      <span class="hint">{{ 'offers.publish.offer-title-hint' | translate }}</span>
+      @if (submitted() && form.controls.title.invalid) {
+        <span class="error">{{ 'validation.required' | translate }}</span>
+      }
+    </div>
+
+    <div class="field">
+      <label for="description">{{ 'offers.publish.description' | translate }}</label>
+      <textarea id="description" formControlName="description" maxlength="1000"></textarea>
+    </div>
+
+    <fieldset class="field">
+      <legend>{{ 'offers.publish.where' | translate }}</legend>
+      <ams-position-picker [(position)]="position" hint="offers.publish.where-hint" />
+      @if (submitted() && !position()) {
+        <span class="error">{{ 'validation.position-required' | translate }}</span>
+      }
+    </fieldset>
+
+    <div class="row">
+      <button type="submit" class="btn btn-gold" [disabled]="submitting()">{{ 'offers.publish.submit' | translate }}</button>
+      <a class="btn btn-quiet" routerLink="/offers">{{ 'common.cancel' | translate }}</a>
+    </div>
+  </form>
+</div>

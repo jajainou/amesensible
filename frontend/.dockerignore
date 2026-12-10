@@ -1,0 +1,18 @@
+# Contexte de build Docker du frontend (context: frontend).
+# Le .dockerignore racine ne s'applique PAS ici.
+node_modules/
+dist/
+.angular/
+coverage/
+e2e/reports/
+out-tsc/
+.vscode/
+.idea/
+*.log
+
+# Secrets
+.env
+.env.*
+*.local.json
+*.pem
+*.key

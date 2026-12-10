@@ -1,11 +1,26 @@
+# Ne pas envoyer au contexte de build Docker : sorties de build,
+# dépendances, secrets et fichiers d'IDE.
+.git/
 **/bin/
 **/obj/
 **/node_modules/
 **/dist/
 **/.angular/
 **/e2e/reports/
+**/coverage/
+**/TestResults/
 **/*.user
-.git/
+**/*.feature.cs
 .vs/
 .vscode/
+**/.idea/
+
+# Secrets
 .env
+.env.*
+**/*.local.json
+**/secrets.json
+**/*.pfx
+**/*.p12
+**/*.pem
+**/*.key
