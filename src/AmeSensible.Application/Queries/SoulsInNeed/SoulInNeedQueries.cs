@@ -7,7 +7,10 @@ using MediatR;
 
 namespace AmeSensible.Application.Queries.SoulsInNeed;
 
-/// <summary>A Sensitive Soul searches the Souls In Need around a position (optionally with a pending need of a category).</summary>
+/// <summary>
+/// A Sensitive Soul searches the Souls In Need around a position (optionally with a pending need of a category).
+/// The Souls In Need with an urgent need come first, then the closest.
+/// </summary>
 public sealed record SearchSoulsInNeedNearbyQuery(double Latitude, double Longitude, int DistanceInMeters, HelpCategory? Category = null)
     : IRequest<IReadOnlyList<SoulInNeedDto>>;
 
@@ -31,7 +34,7 @@ public sealed class SoulInNeedQueriesHandler(ISoulInNeedRepository repository, I
         return nearby
             .Where(s => request.Category is null || s.Needs.Any(n => n.IsPending && n.Category == request.Category))
             .Select(s => SoulInNeedDto.From(s, viewer.Id, position))
-            .OrderBy(s => s.DistanceInMeters)
+            .OrderByDescending(s => s.HasUrgentNeed).ThenBy(s => s.DistanceInMeters)
             .ToArray();
     }
 

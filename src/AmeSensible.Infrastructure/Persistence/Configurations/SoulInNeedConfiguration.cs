@@ -31,6 +31,28 @@ internal sealed class SoulInNeedConfiguration : IEntityTypeConfiguration<SoulInN
             .HasField("_needs")
             .UsePropertyAccessMode(PropertyAccessMode.Field)
             .AutoInclude();
+
+        builder.HasMany(s => s.AbsenceReports)
+            .WithOne()
+            .HasForeignKey("SoulInNeedId")
+            .IsRequired()
+            .OnDelete(DeleteBehavior.Cascade);
+        builder.Navigation(s => s.AbsenceReports)
+            .HasField("_absenceReports")
+            .UsePropertyAccessMode(PropertyAccessMode.Field)
+            .AutoInclude();
+        builder.Ignore(s => s.HasUrgentNeed);
+    }
+}
+
+internal sealed class AbsenceReportConfiguration : IEntityTypeConfiguration<AbsenceReport>
+{
+    public void Configure(EntityTypeBuilder<AbsenceReport> builder)
+    {
+        builder.ToTable("absence_reports");
+        builder.HasKey(a => a.Id);
+        builder.Property(a => a.Id).ValueGeneratedOnAdd();
+        builder.HasSoul(a => a.ReportedBy, "reported_by");
     }
 }
 
@@ -45,6 +67,7 @@ internal sealed class NeedConfiguration : IEntityTypeConfiguration<Need>
         builder.Property(n => n.Status).HasConversion<string>().HasMaxLength(20);
         builder.Property(n => n.Description).HasMaxLength(Need.DescriptionMaxLength);
         builder.Ignore(n => n.IsPending);
+        builder.Ignore(n => n.TakenChargeUntil);
         builder.HasIndex(n => n.Status);
 
         builder.HasOptionalSoul(n => n.TakenChargeBy, "taken_charge_by");

@@ -91,7 +91,8 @@
     "status": {
       "Active": "Actief",
       "Expired": "Verlopen",
-      "Closed": "Afgesloten"
+      "Closed": "Afgesloten",
+      "Gone": "Niet gevonden"
     },
     "report": {
       "action": "Een mens in nood melden",
@@ -121,7 +122,14 @@
       "close-done": "Melding afgesloten.",
       "add-need": "Een nood toevoegen",
       "add-need-done": "Nood toegevoegd.",
-      "not-found": "Deze melding bestaat niet of is niet meer actief."
+      "not-found": "Deze melding bestaat niet of is niet meer actief.",
+      "absences": "{{count}} persoon/personen vond(en) deze persoon hier onlangs niet.",
+      "absence": "Ik heb deze persoon niet gevonden",
+      "absence-done": "Bedankt. Als iemand anders deze persoon ook niet vindt, wordt de melding afgesloten.",
+      "absence-reported": "U meldde dat u deze persoon niet vond. Ziet u hem of haar terug, bevestig dan de aanwezigheid.",
+      "move": "De persoon is verplaatst",
+      "move-where": "Waar bevindt de persoon zich nu?",
+      "move-done": "Positie bijgewerkt."
     },
     "need": {
       "status": {
@@ -131,7 +139,6 @@
         "Cancelled": "Geannuleerd"
       },
       "taken-by": "Opgenomen door {{name}}",
-      "taken-by-me": "U neemt het op zich",
       "take-charge": "Ik neem het op mij",
       "take-charge-done": "Bedankt! De exacte locatie is nu zichtbaar.",
       "fulfil": "Gedaan",
@@ -141,7 +148,12 @@
       "cancel": "Deze nood annuleren",
       "cancel-done": "Nood geannuleerd.",
       "matching-offers": "Passende giften",
-      "no-matching-offer": "Nog geen passende gift."
+      "no-matching-offer": "Nog geen passende gift.",
+      "urgent": "Dringend",
+      "urgent-check": "Dringend (kou, gezondheid, honger…)",
+      "taken-by-me-until": "U neemt het op zich tot {{date}}",
+      "extend": "Met 3 dagen verlengen",
+      "extend-done": "Bedankt, uw engagement is met 3 dagen verlengd."
     }
   },
   "offers": {
@@ -319,7 +331,8 @@
     },
     "soul-in-need": {
       "not-active": "Deze melding is niet meer actief.",
-      "not-reporter": "Enkel de melder kan dit doen."
+      "not-reporter": "Enkel de melder kan dit doen.",
+      "not-helper": "Alleen wie deze persoon helpt, kan de melding verplaatsen."
     },
     "offer": {
       "not-available": "Deze gift is niet meer beschikbaar.",

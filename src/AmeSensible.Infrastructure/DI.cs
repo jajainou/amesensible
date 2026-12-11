@@ -26,7 +26,7 @@ public static class DI
 
         services.AddPersistence();
         services.AddIdentityProviderAdmin(configuration);
-        services.AddHostedService<SoulInNeedExpirationWorker>();
+        services.AddHostedService<SoulInNeedMaintenanceWorker>();
 
         return services;
     }

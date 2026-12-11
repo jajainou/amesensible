@@ -22,6 +22,9 @@ public interface ISoulInNeedRepository
 
     Task<IReadOnlyList<SoulInNeed>> GetActiveWithoutActivitySinceAsync(DateTimeOffset threshold, int maxCount, CancellationToken cancellationToken = default);
 
+    /// <summary>Active reports having a need taken charge of at or before the threshold.</summary>
+    Task<IReadOnlyList<SoulInNeed>> GetActiveWithNeedTakenChargeSinceAsync(DateTimeOffset threshold, int maxCount, CancellationToken cancellationToken = default);
+
     Task<int> CountHelpedAsync(CancellationToken cancellationToken = default);
 
     Task<int> CountFulfilledNeedsAsync(CancellationToken cancellationToken = default);

@@ -20,6 +20,9 @@
             <li class="item item-soul">
               <div class="row">
                 <span class="item-title">{{ 'category.' + need.category | translate }}</span>
+                @if (need.isUrgent && isPending(need)) {
+                  <span class="tag tag-urgent">{{ 'souls.need.urgent' | translate }}</span>
+                }
                 <span [class]="'status status-' + need.status.toLowerCase()">{{ 'souls.need.status.' + need.status | translate }}</span>
               </div>
               @if (need.description) {
@@ -27,7 +30,11 @@
               }
               @if (need.status === 'TakenCharge') {
                 <span class="muted small">
-                  {{ (need.takenChargeByMe ? 'souls.need.taken-by-me' : 'souls.need.taken-by') | translate: { name: need.takenChargeBy } }}
+                  @if (need.takenChargeByMe) {
+                    {{ 'souls.need.taken-by-me-until' | translate: { date: (need.takenChargeUntil | date: 'short' : undefined : lang()) } }}
+                  } @else {
+                    {{ 'souls.need.taken-by' | translate: { name: need.takenChargeBy } }}
+                  }
                 </span>
               }
 
@@ -41,6 +48,9 @@
                   @if (need.takenChargeByMe) {
                     <button type="button" class="btn btn-moss btn-small" [disabled]="busy()" (click)="needAction(need, 'fulfil')">
                       {{ 'souls.need.fulfil' | translate }}
+                    </button>
+                    <button type="button" class="btn btn-quiet btn-small" [disabled]="busy()" (click)="extend(need)">
+                      {{ 'souls.need.extend' | translate }}
                     </button>
                     <button type="button" class="btn btn-quiet btn-small" [disabled]="busy()" (click)="needAction(need, 'release')">
                       {{ 'souls.need.release' | translate }}
@@ -102,6 +112,10 @@
               </select>
               <button type="button" class="btn btn-quiet" [disabled]="!newNeed() || busy()" (click)="addNeed()">{{ 'common.add' | translate }}</button>
             </div>
+            <label class="check">
+              <input type="checkbox" [checked]="newNeedUrgent()" (change)="newNeedUrgent.set($any($event.target).checked)" />
+              {{ 'souls.need.urgent-check' | translate }}
+            </label>
           </div>
         }
       </section>
@@ -115,12 +129,34 @@
         </p>
         @if (s.status === 'Active') {
           <p class="muted small">{{ 'souls.detail.expires' | translate: { date: (s.expiresAt | date: 'mediumDate' : undefined : lang()) } }}</p>
+          @if (s.absenceReportsCount > 0) {
+            <p class="absence-note small">{{ 'souls.detail.absences' | translate: { count: s.absenceReportsCount } }}</p>
+          }
           <div class="row">
             <button type="button" class="btn btn-quiet" [disabled]="busy()" (click)="confirmPresence()">{{ 'souls.detail.confirm' | translate }}</button>
+            @if (!s.absenceReportedByMe) {
+              <button type="button" class="btn btn-quiet" [disabled]="busy()" (click)="reportAbsence()">{{ 'souls.detail.absence' | translate }}</button>
+            }
+            @if (canMove() && !moving()) {
+              <button type="button" class="btn btn-quiet" [disabled]="busy()" (click)="startMoving()">{{ 'souls.detail.move' | translate }}</button>
+            }
             @if (canModerate()) {
               <button type="button" class="btn btn-quiet" [disabled]="busy()" (click)="close()">{{ 'souls.detail.close' | translate }}</button>
             }
           </div>
+          @if (s.absenceReportedByMe) {
+            <p class="muted small">{{ 'souls.detail.absence-reported' | translate }}</p>
+          }
+          @if (moving()) {
+            <fieldset class="field panel">
+              <legend>{{ 'souls.detail.move-where' | translate }}</legend>
+              <ams-position-picker [(position)]="newPosition" hint="souls.report.where-hint" />
+              <div class="row">
+                <button type="button" class="btn btn-primary" [disabled]="!newPosition() || busy()" (click)="move()">{{ 'common.save' | translate }}</button>
+                <button type="button" class="btn btn-quiet" (click)="moving.set(false)">{{ 'common.cancel' | translate }}</button>
+              </div>
+            </fieldset>
+          }
         }
       </section>
     </div>

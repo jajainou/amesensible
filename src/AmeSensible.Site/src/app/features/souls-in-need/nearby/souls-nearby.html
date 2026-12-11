@@ -38,7 +38,12 @@
               <div class="chips">
                 @for (need of soul.needs; track need.id) {
                   @if (need.status === 'Open' || need.status === 'TakenCharge') {
-                    <span class="tag">{{ 'category.' + need.category | translate }}</span>
+                    <span class="tag" [class.tag-urgent]="need.isUrgent">
+                      {{ 'category.' + need.category | translate }}
+                      @if (need.isUrgent) {
+                        · {{ 'souls.need.urgent' | translate }}
+                      }
+                    </span>
                   }
                 }
               </div>

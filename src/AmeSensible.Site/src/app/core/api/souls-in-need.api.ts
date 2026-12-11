@@ -2,7 +2,8 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { toParams } from './http-params';
-import { HelpCategory, NearbySearch, Offer, ReportSoulInNeed, ReportSoulInNeedResult, SoulInNeed } from './models';
+import { Position } from '../geo/geolocation.service';
+import { NearbySearch, NeedInput, Offer, ReportSoulInNeed, ReportSoulInNeedResult, SoulInNeed } from './models';
 
 @Injectable({ providedIn: 'root' })
 export class SoulsInNeedApi {
@@ -33,8 +34,18 @@ export class SoulsInNeedApi {
     return this.http.post<SoulInNeed>(`${this.base}/${id}/close`, {});
   }
 
-  addNeed(id: number, category: HelpCategory, description: string | null): Observable<SoulInNeed> {
-    return this.http.post<SoulInNeed>(`${this.base}/${id}/needs`, { category, description });
+  /** I did not find the person at the reported place. */
+  reportAbsence(id: number): Observable<SoulInNeed> {
+    return this.http.post<SoulInNeed>(`${this.base}/${id}/report-absence`, {});
+  }
+
+  /** The person moved (reporter, helper or moderator only). */
+  move(id: number, position: Position): Observable<SoulInNeed> {
+    return this.http.post<SoulInNeed>(`${this.base}/${id}/move`, position);
+  }
+
+  addNeed(id: number, need: NeedInput): Observable<SoulInNeed> {
+    return this.http.post<SoulInNeed>(`${this.base}/${id}/needs`, need);
   }
 
   needAction(id: number, needId: number, action: 'take-charge' | 'release' | 'fulfil' | 'cancel'): Observable<SoulInNeed> {

@@ -11,21 +11,32 @@ public sealed class Need : Entity
 {
     public const int DescriptionMaxLength = 500;
 
+    /// <summary>
+    /// Taking charge of a need is a commitment limited in time: past this duration without the need being fulfilled,
+    /// it is released automatically so that someone else can help (the helper can extend it by taking charge again).
+    /// </summary>
+    public static readonly TimeSpan TakeChargeDuration = TimeSpan.FromHours(72);
+
     // Required by EF Core
     private Need()
     {
     }
 
-    internal Need(HelpCategory category, string? description, DateTimeOffset now)
+    internal Need(HelpCategory category, string? description, bool isUrgent, DateTimeOffset now)
     {
         Category = category;
         Description = NormalizeDescription(description);
+        IsUrgent = isUrgent;
         Status = NeedStatus.Open;
         CreatedAt = now;
     }
 
     public HelpCategory Category { get; private set; }
     public string? Description { get; private set; }
+
+    /// <summary>Urgent needs (cold night, medicine…) are shown first to the helpers.</summary>
+    public bool IsUrgent { get; private set; }
+
     public NeedStatus Status { get; private set; }
     public DateTimeOffset CreatedAt { get; private set; }
 
@@ -40,10 +51,20 @@ public sealed class Need : Entity
 
     public bool IsPending => Status is NeedStatus.Open or NeedStatus.TakenCharge;
 
+    /// <summary>End of the commitment of the helper, when the need is taken charge of.</summary>
+    public DateTimeOffset? TakenChargeUntil =>
+        Status == NeedStatus.TakenCharge ? TakenChargeAt + TakeChargeDuration : null;
+
+    public bool IsTakeChargeOverdueAt(DateTimeOffset now) => now >= TakenChargeUntil;
+
     internal void TakeCharge(SensitiveSoul helper, DateTimeOffset now)
     {
         if (Status == NeedStatus.TakenCharge && TakenChargeBy!.Is(helper.Id))
-            return; // idempotent
+        {
+            // Taking charge again extends the commitment.
+            TakenChargeAt = now;
+            return;
+        }
 
         if (Status != NeedStatus.Open)
             throw new DomainException("need.not-open", "Only an open need can be taken charge of.");
@@ -60,6 +81,20 @@ public sealed class Need : Entity
         if (!TakenChargeBy!.Is(helper.Id))
             throw new DomainForbiddenException("need.not-taker", "Only the one who took charge of the need can release it.");
 
+        Reopen();
+    }
+
+    /// <summary>The helper did not fulfil the need in time: it is open again.</summary>
+    internal void ReleaseOverdue(DateTimeOffset now)
+    {
+        if (!IsTakeChargeOverdueAt(now))
+            throw new DomainException("need.not-overdue", "Only an overdue taking charge can be released automatically.");
+
+        Reopen();
+    }
+
+    private void Reopen()
+    {
         Status = NeedStatus.Open;
         TakenChargeBy = null;
         TakenChargeAt = null;

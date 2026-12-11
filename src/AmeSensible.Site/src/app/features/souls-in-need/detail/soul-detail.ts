@@ -8,14 +8,16 @@ import { HELP_CATEGORIES, HelpCategory, Need, Offer, SoulInNeed } from '../../..
 import { OffersApi } from '../../../core/api/offers.api';
 import { SoulsInNeedApi } from '../../../core/api/souls-in-need.api';
 import { AuthService } from '../../../core/auth/auth.service';
+import { Position } from '../../../core/geo/geolocation.service';
 import { LanguageService } from '../../../core/i18n/language.service';
 import { NotificationService } from '../../../core/notifications/notification.service';
 import { MapMarker, MapView } from '../../../shared/map/map-view';
 import { DistancePipe } from '../../../shared/pipes/distance.pipe';
+import { PositionPicker } from '../../../shared/position-picker/position-picker';
 
 @Component({
   selector: 'ams-soul-detail',
-  imports: [RouterLink, TranslatePipe, DatePipe, MapView, DistancePipe],
+  imports: [RouterLink, TranslatePipe, DatePipe, MapView, DistancePipe, PositionPicker],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './soul-detail.html',
 })
@@ -32,6 +34,10 @@ export class SoulDetail {
   protected readonly categories = HELP_CATEGORIES;
   protected readonly busy = signal(false);
   protected readonly newNeed = signal<HelpCategory | null>(null);
+  protected readonly newNeedUrgent = signal(false);
+  /** New position being chosen when the person moved (null = not moving). */
+  protected readonly newPosition = signal<Position | null>(null);
+  protected readonly moving = signal(false);
   /** Need whose matching offers are displayed. */
   protected readonly matchingFor = signal<number | null>(null);
 
@@ -67,6 +73,11 @@ export class SoulDetail {
     () => !!this.soul.value()?.reportedByMe || this.auth.isAdmin(),
   );
 
+  /** Those who know where the person is (reporter, helpers) or a moderator can move the report. */
+  protected readonly canMove = computed(
+    () => !!this.soul.value()?.isExactPosition || this.auth.isAdmin(),
+  );
+
   protected isPending(need: Need): boolean {
     return need.status === 'Open' || need.status === 'TakenCharge';
   }
@@ -79,6 +90,32 @@ export class SoulDetail {
       this.api.needAction(Number(this.id()), need.id, action),
       `souls.need.${action}-done`,
     );
+  }
+
+  /** Taking charge again extends the commitment. */
+  protected extend(need: Need): Promise<void> {
+    return this.run(
+      this.api.needAction(Number(this.id()), need.id, 'take-charge'),
+      'souls.need.extend-done',
+    );
+  }
+
+  protected reportAbsence(): Promise<void> {
+    return this.run(this.api.reportAbsence(Number(this.id())), 'souls.detail.absence-done');
+  }
+
+  protected startMoving(): void {
+    this.newPosition.set(null);
+    this.moving.set(true);
+  }
+
+  protected async move(): Promise<void> {
+    const position = this.newPosition();
+    if (!position) {
+      return;
+    }
+    await this.run(this.api.move(Number(this.id()), position), 'souls.detail.move-done');
+    this.moving.set(false);
   }
 
   protected confirmPresence(): Promise<void> {
@@ -94,9 +131,11 @@ export class SoulDetail {
     if (!category) {
       return Promise.resolve();
     }
+    const isUrgent = this.newNeedUrgent();
     this.newNeed.set(null);
+    this.newNeedUrgent.set(false);
     return this.run(
-      this.api.addNeed(Number(this.id()), category, null),
+      this.api.addNeed(Number(this.id()), { category, description: null, isUrgent }),
       'souls.detail.add-need-done',
     );
   }

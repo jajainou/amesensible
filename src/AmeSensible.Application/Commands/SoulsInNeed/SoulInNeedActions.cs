@@ -26,6 +26,12 @@ public sealed record CancelNeedCommand(long SoulInNeedId, long NeedId) : IReques
 /// <summary>The reporter (or a moderator) closes the report.</summary>
 public sealed record CloseSoulInNeedCommand(long SoulInNeedId) : IRequest<SoulInNeedDto>;
 
+/// <summary>A Sensitive Soul did not find the Soul In Need at the reported place.</summary>
+public sealed record ReportAbsenceCommand(long SoulInNeedId) : IRequest<SoulInNeedDto>;
+
+/// <summary>The Soul In Need moved: the reporter, a helper or a moderator moves the report.</summary>
+public sealed record MoveSoulInNeedCommand(long SoulInNeedId, double Latitude, double Longitude) : IRequest<SoulInNeedDto>;
+
 public sealed class SoulInNeedActionsHandler(
     ISoulInNeedRepository soulInNeedRepository,
     IUnitOfWork unitOfWork,
@@ -36,7 +42,9 @@ public sealed class SoulInNeedActionsHandler(
       IRequestHandler<ReleaseNeedCommand, SoulInNeedDto>,
       IRequestHandler<FulfilNeedCommand, SoulInNeedDto>,
       IRequestHandler<CancelNeedCommand, SoulInNeedDto>,
-      IRequestHandler<CloseSoulInNeedCommand, SoulInNeedDto>
+      IRequestHandler<CloseSoulInNeedCommand, SoulInNeedDto>,
+      IRequestHandler<ReportAbsenceCommand, SoulInNeedDto>,
+      IRequestHandler<MoveSoulInNeedCommand, SoulInNeedDto>
 {
     public Task<SoulInNeedDto> Handle(ConfirmPresenceCommand request, CancellationToken cancellationToken) =>
         Execute(request.SoulInNeedId, (s, _, now) => s.ConfirmPresence(now), cancellationToken);
@@ -55,6 +63,14 @@ public sealed class SoulInNeedActionsHandler(
 
     public Task<SoulInNeedDto> Handle(CloseSoulInNeedCommand request, CancellationToken cancellationToken) =>
         Execute(request.SoulInNeedId, (s, user, now) => s.Close(user, currentUser.IsAdmin(), now), cancellationToken);
+
+    public Task<SoulInNeedDto> Handle(ReportAbsenceCommand request, CancellationToken cancellationToken) =>
+        Execute(request.SoulInNeedId, (s, user, now) => s.ReportAbsence(user, now), cancellationToken);
+
+    public Task<SoulInNeedDto> Handle(MoveSoulInNeedCommand request, CancellationToken cancellationToken) =>
+        Execute(request.SoulInNeedId,
+            (s, user, now) => s.Move(new GpsCoordinate(request.Latitude, request.Longitude), user, currentUser.IsAdmin(), now),
+            cancellationToken);
 
     private async Task<SoulInNeedDto> Execute(
         long soulInNeedId,

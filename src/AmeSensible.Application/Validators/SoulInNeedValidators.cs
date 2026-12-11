@@ -41,6 +41,16 @@ public sealed class AddNeedCommandValidator : AbstractValidator<AddNeedCommand>
     }
 }
 
+public sealed class MoveSoulInNeedCommandValidator : AbstractValidator<MoveSoulInNeedCommand>
+{
+    public MoveSoulInNeedCommandValidator()
+    {
+        RuleFor(c => c.SoulInNeedId).IsId();
+        RuleFor(c => c.Latitude).IsLatitude();
+        RuleFor(c => c.Longitude).IsLongitude();
+    }
+}
+
 public sealed class SearchSoulsInNeedNearbyQueryValidator : AbstractValidator<SearchSoulsInNeedNearbyQuery>
 {
     public SearchSoulsInNeedNearbyQueryValidator()

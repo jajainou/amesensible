@@ -26,6 +26,9 @@ public enum SoulInNeedStatus
 
     /// <summary>Closed by the reporter or a moderator (the AB is no longer there, has been helped…).</summary>
     Closed,
+
+    /// <summary>Several Sensitive Souls did not find the AB at the reported place: hidden and exact position erased.</summary>
+    Gone,
 }
 
 public enum NeedStatus

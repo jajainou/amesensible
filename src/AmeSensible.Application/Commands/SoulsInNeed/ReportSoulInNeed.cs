@@ -44,7 +44,7 @@ public sealed class ReportSoulInNeedHandler(
             position,
             request.Description,
             reporter,
-            request.Needs.Select(n => (n.Category, n.Description)),
+            request.Needs.Select(n => (n.Category, n.Description, n.IsUrgent)),
             timeProvider.GetUtcNow());
 
         soulInNeedRepository.Add(soulInNeed);

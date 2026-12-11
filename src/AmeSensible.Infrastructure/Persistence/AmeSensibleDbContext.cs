@@ -1,7 +1,6 @@
 using AmeSensible.Application.Common;
 using AmeSensible.Application.ServiceInterfaces;
 using AmeSensible.Domain.Aggregates;
-using AmeSensible.Domain.Aggregates;
 using Microsoft.EntityFrameworkCore;
 
 namespace AmeSensible.Infrastructure.Persistence;

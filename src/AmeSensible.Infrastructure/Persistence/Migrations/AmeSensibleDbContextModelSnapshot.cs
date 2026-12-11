@@ -448,6 +448,49 @@ namespace AmeSensible.Infrastructure.Persistence.Migrations
                     b.ToTable("souls_in_need", (string)null);
                 });
 
+            modelBuilder.Entity("AmeSensible.Domain.Entities.AbsenceReport", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTimeOffset>("ReportedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("reported_at");
+
+                    b.Property<long>("SoulInNeedId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("soul_in_need_id");
+
+                    b.ComplexProperty(typeof(Dictionary<string, object>), "ReportedBy", "AmeSensible.Domain.Entities.AbsenceReport.ReportedBy#SensitiveSoul", b1 =>
+                        {
+                            b1.IsRequired();
+
+                            b1.Property<string>("DisplayName")
+                                .IsRequired()
+                                .HasMaxLength(100)
+                                .HasColumnType("character varying(100)")
+                                .HasColumnName("reported_by_name");
+
+                            b1.Property<string>("Id")
+                                .IsRequired()
+                                .HasMaxLength(64)
+                                .HasColumnType("character varying(64)")
+                                .HasColumnName("reported_by_id");
+                        });
+
+                    b.HasKey("Id")
+                        .HasName("pk_absence_reports");
+
+                    b.HasIndex("SoulInNeedId")
+                        .HasDatabaseName("ix_absence_reports_soul_in_need_id");
+
+                    b.ToTable("absence_reports", (string)null);
+                });
+
             modelBuilder.Entity("AmeSensible.Domain.Entities.Need", b =>
                 {
                     b.Property<long>("Id")
@@ -479,6 +522,10 @@ namespace AmeSensible.Infrastructure.Persistence.Migrations
                     b.Property<long?>("FulfilledWithOfferId")
                         .HasColumnType("bigint")
                         .HasColumnName("fulfilled_with_offer_id");
+
+                    b.Property<bool>("IsUrgent")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_urgent");
 
                     b.Property<long>("SoulInNeedId")
                         .HasColumnType("bigint")
@@ -596,6 +643,16 @@ namespace AmeSensible.Infrastructure.Persistence.Migrations
                     b.ToTable("offer_handovers", (string)null);
                 });
 
+            modelBuilder.Entity("AmeSensible.Domain.Entities.AbsenceReport", b =>
+                {
+                    b.HasOne("AmeSensible.Domain.Aggregates.SoulInNeed", null)
+                        .WithMany("AbsenceReports")
+                        .HasForeignKey("SoulInNeedId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_absence_reports_souls_in_need_soul_in_need_id");
+                });
+
             modelBuilder.Entity("AmeSensible.Domain.Entities.Need", b =>
                 {
                     b.HasOne("AmeSensible.Domain.Aggregates.SoulInNeed", null)
@@ -623,6 +680,8 @@ namespace AmeSensible.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("AmeSensible.Domain.Aggregates.SoulInNeed", b =>
                 {
+                    b.Navigation("AbsenceReports");
+
                     b.Navigation("Needs");
                 });
 #pragma warning restore 612, 618

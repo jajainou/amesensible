@@ -11,7 +11,7 @@ export const HELP_CATEGORIES = [
 ] as const;
 export type HelpCategory = (typeof HELP_CATEGORIES)[number];
 
-export type SoulInNeedStatus = 'Active' | 'Expired' | 'Closed';
+export type SoulInNeedStatus = 'Active' | 'Expired' | 'Closed' | 'Gone';
 export type NeedStatus = 'Open' | 'TakenCharge' | 'Fulfilled' | 'Cancelled';
 export type OfferStatus = 'Available' | 'Reserved' | 'InStock' | 'Distributed' | 'Withdrawn';
 
@@ -42,10 +42,13 @@ export interface Need {
   id: number;
   category: HelpCategory;
   description: string | null;
+  isUrgent: boolean;
   status: NeedStatus;
   createdAt: string;
   takenChargeBy: string | null;
   takenChargeByMe: boolean;
+  /** End of the commitment of the helper (the need is open again afterwards). */
+  takenChargeUntil: string | null;
   fulfilledAt: string | null;
   fulfilledWithOfferId: number | null;
 }
@@ -62,12 +65,17 @@ export interface SoulInNeed {
   expiresAt: string;
   reportedByMe: boolean;
   distanceInMeters: number | null;
+  hasUrgentNeed: boolean;
+  /** Sensitive Souls who did not find the person since the last confirmed presence. */
+  absenceReportsCount: number;
+  absenceReportedByMe: boolean;
   needs: Need[];
 }
 
 export interface NeedInput {
   category: HelpCategory;
   description: string | null;
+  isUrgent: boolean;
 }
 
 export interface ReportSoulInNeed {

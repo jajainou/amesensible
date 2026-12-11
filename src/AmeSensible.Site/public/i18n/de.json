@@ -91,7 +91,8 @@
     "status": {
       "Active": "Aktiv",
       "Expired": "Abgelaufen",
-      "Closed": "Abgeschlossen"
+      "Closed": "Abgeschlossen",
+      "Gone": "Nicht auffindbar"
     },
     "report": {
       "action": "Einen Menschen in Not melden",
@@ -121,7 +122,14 @@
       "close-done": "Meldung abgeschlossen.",
       "add-need": "Bedarf hinzufügen",
       "add-need-done": "Bedarf hinzugefügt.",
-      "not-found": "Diese Meldung existiert nicht oder ist nicht mehr aktiv."
+      "not-found": "Diese Meldung existiert nicht oder ist nicht mehr aktiv.",
+      "absences": "{{count}} Person(en) haben die Person hier kürzlich nicht gefunden.",
+      "absence": "Ich habe die Person nicht gefunden",
+      "absence-done": "Danke. Findet sie auch jemand anderes nicht, wird die Meldung geschlossen.",
+      "absence-reported": "Sie haben gemeldet, die Person nicht gefunden zu haben. Sehen Sie sie wieder, bestätigen Sie ihre Anwesenheit.",
+      "move": "Die Person ist umgezogen",
+      "move-where": "Wo ist die Person jetzt?",
+      "move-done": "Position aktualisiert."
     },
     "need": {
       "status": {
@@ -131,7 +139,6 @@
         "Cancelled": "Storniert"
       },
       "taken-by": "Übernommen von {{name}}",
-      "taken-by-me": "Sie kümmern sich darum",
       "take-charge": "Ich kümmere mich darum",
       "take-charge-done": "Danke! Der genaue Standort ist jetzt sichtbar.",
       "fulfil": "Erledigt",
@@ -141,7 +148,12 @@
       "cancel": "Diesen Bedarf stornieren",
       "cancel-done": "Bedarf storniert.",
       "matching-offers": "Passende Spenden",
-      "no-matching-offer": "Noch keine passende Spende."
+      "no-matching-offer": "Noch keine passende Spende.",
+      "urgent": "Dringend",
+      "urgent-check": "Dringend (Kälte, Gesundheit, Hunger…)",
+      "taken-by-me-until": "Sie kümmern sich darum bis {{date}}",
+      "extend": "Um 3 Tage verlängern",
+      "extend-done": "Danke, Ihre Zusage ist um 3 Tage verlängert."
     }
   },
   "offers": {
@@ -319,7 +331,8 @@
     },
     "soul-in-need": {
       "not-active": "Diese Meldung ist nicht mehr aktiv.",
-      "not-reporter": "Nur die meldende Person kann das tun."
+      "not-reporter": "Nur die meldende Person kann das tun.",
+      "not-helper": "Nur wer der Person hilft, kann diese Meldung verschieben."
     },
     "offer": {
       "not-available": "Diese Spende ist nicht mehr verfügbar.",

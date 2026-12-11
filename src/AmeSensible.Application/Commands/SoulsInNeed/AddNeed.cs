@@ -8,7 +8,7 @@ using MediatR;
 namespace AmeSensible.Application.Commands.SoulsInNeed;
 
 /// <summary>Any Sensitive Soul can add a need to an active Soul In Need.</summary>
-public sealed record AddNeedCommand(long SoulInNeedId, HelpCategory Category, string? Description) : IRequest<SoulInNeedDto>;
+public sealed record AddNeedCommand(long SoulInNeedId, HelpCategory Category, string? Description, bool IsUrgent = false) : IRequest<SoulInNeedDto>;
 
 public sealed class AddNeedHandler(
     ISoulInNeedRepository soulInNeedRepository,
@@ -22,7 +22,7 @@ public sealed class AddNeedHandler(
         var user = currentUser.AsSensitiveSoul();
         var soulInNeed = await soulInNeedRepository.GetRequiredAsync(request.SoulInNeedId, cancellationToken);
 
-        soulInNeed.AddNeed(request.Category, request.Description, timeProvider.GetUtcNow());
+        soulInNeed.AddNeed(request.Category, request.Description, timeProvider.GetUtcNow(), request.IsUrgent);
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
         return SoulInNeedDto.From(soulInNeed, user.Id);

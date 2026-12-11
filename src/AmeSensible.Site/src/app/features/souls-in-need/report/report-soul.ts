@@ -12,6 +12,7 @@ import { PositionPicker } from '../../../shared/position-picker/position-picker'
 type NeedForm = FormGroup<{
   category: FormControl<HelpCategory>;
   description: FormControl<string>;
+  isUrgent: FormControl<boolean>;
 }>;
 
 /** A Sensitive Soul reports a Soul In Need met in the street, with its needs. */
@@ -58,6 +59,7 @@ export class ReportSoul {
             nonNullable: true,
             validators: [Validators.maxLength(500)],
           }),
+          isUrgent: new FormControl(false, { nonNullable: true }),
         }),
       );
     }
@@ -79,6 +81,7 @@ export class ReportSoul {
           needs: value.needs.map((n) => ({
             category: n.category,
             description: n.description || null,
+            isUrgent: n.isUrgent,
           })),
           confirmNew,
         }),

@@ -60,6 +60,15 @@ internal sealed class SoulInNeedRepository(AmeSensibleDbContext context) : ISoul
             .Take(maxCount)
             .ToListAsync(cancellationToken);
 
+    public async Task<IReadOnlyList<SoulInNeed>> GetActiveWithNeedTakenChargeSinceAsync(DateTimeOffset threshold, int maxCount, CancellationToken cancellationToken = default) =>
+        await context.SoulsInNeed
+            .AsSplitQuery()
+            .Where(s => s.Status == SoulInNeedStatus.Active
+                        && s.Needs.Any(n => n.Status == NeedStatus.TakenCharge && n.TakenChargeAt <= threshold))
+            .OrderBy(s => s.Id)
+            .Take(maxCount)
+            .ToListAsync(cancellationToken);
+
     public Task<int> CountHelpedAsync(CancellationToken cancellationToken = default) =>
         context.SoulsInNeed.CountAsync(s => s.Needs.Any(n => n.Status == NeedStatus.Fulfilled), cancellationToken);
 

@@ -50,10 +50,21 @@ public sealed class SoulsInNeedController(ISender sender) : ControllerBase
     public Task<SoulInNeedDto> Close(long id, CancellationToken cancellationToken) =>
         sender.Send(new CloseSoulInNeedCommand(id), cancellationToken);
 
+    /// <summary>I did not find the Soul In Need at the reported place.</summary>
+    [HttpPost("{id:long}/report-absence")]
+    public Task<SoulInNeedDto> ReportAbsence(long id, CancellationToken cancellationToken) =>
+        sender.Send(new ReportAbsenceCommand(id), cancellationToken);
+
+    /// <summary>The Soul In Need moved (reporter, helper or moderator only).</summary>
+    [HttpPost("{id:long}/move")]
+    public Task<SoulInNeedDto> Move(long id, [FromBody] PositionInput position, CancellationToken cancellationToken) =>
+        sender.Send(new MoveSoulInNeedCommand(id, position.Latitude, position.Longitude), cancellationToken);
+
     [HttpPost("{id:long}/needs")]
     public Task<SoulInNeedDto> AddNeed(long id, [FromBody] NeedInput need, CancellationToken cancellationToken) =>
-        sender.Send(new AddNeedCommand(id, need.Category, need.Description), cancellationToken);
+        sender.Send(new AddNeedCommand(id, need.Category, need.Description, need.IsUrgent), cancellationToken);
 
+    /// <summary>Takes charge of a need for a limited time; taking charge again extends the commitment.</summary>
     [HttpPost("{id:long}/needs/{needId:long}/take-charge")]
     public Task<SoulInNeedDto> TakeCharge(long id, long needId, CancellationToken cancellationToken) =>
         sender.Send(new TakeChargeOfNeedCommand(id, needId), cancellationToken);
@@ -78,4 +89,6 @@ public sealed class SoulsInNeedController(ISender sender) : ControllerBase
         [FromQuery] int distanceInMeters = SearchLimits.DefaultDistanceInMeters,
         CancellationToken cancellationToken = default) =>
         sender.Send(new GetMatchingOffersForNeedQuery(id, needId, distanceInMeters), cancellationToken);
+
+    public sealed record PositionInput(double Latitude, double Longitude);
 }

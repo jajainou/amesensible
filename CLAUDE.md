@@ -64,6 +64,14 @@ npm test                                                # unit tests Vitest
 npm run e2e:install && npm run e2e                      # Cucumber + Playwright (app servie sur :4200)
 ```
 
+### Déploiement
+
+Trois images : `api`, `migrations` (bundle EF Core exécuté avant l'API) et `web` (Angular servi par nginx, qui relaie `/api` vers l'API et `/auth` vers Keycloak : une seule origine publique). `cp .env.example .env` puis renseigner `PUBLIC_URL` et tous les secrets.
+
+- Un reverse proxy TLS (Caddy, Traefik, load balancer…) se place devant le port `WEB_PORT` ; `PUBLIC_URL` est l'URL HTTPS.
+- La console d'administration Keycloak n'est pas exposée publiquement (`/auth/admin` → 404) ; y accéder via le réseau interne.
+- La CI GitHub Actions construit et teste à chaque PR, et publie les images sur `ghcr.io/<owner>/<repo>/{api,migrations,web}` à chaque push sur `master` (variable `REGISTRY` du `.env`).
+
 ---
 
 ## 2. Stack Technique
@@ -136,7 +144,8 @@ src/AmeSensible.Site/src/app/
 
 ### Règles métier transverses (à respecter)
 
-- **Vie privée des AB** : la position exacte d'une AB n'est visible que du signaleur et des AS qui prennent en charge un de ses besoins ; les autres voient `PublicPosition` (≈ 100 m). Les recherches géographiques se font sur la position floutée. Un signalement sans activité depuis `SoulInNeed.InactivityPeriod` (30 j) expire (worker horaire) et sa position exacte est effacée.
+- **Vie privée des AB** : la position exacte d'une AB n'est visible que du signaleur et des AS qui prennent en charge un de ses besoins ; les autres voient `PublicPosition` (≈ 100 m). Les recherches géographiques se font sur la position floutée. Un signalement sans activité depuis `SoulInNeed.InactivityPeriod` (30 j) expire et sa position exacte est effacée (comme pour tout signalement terminé : `Closed`, `Gone`, `Expired`).
+- **Suivi des AB** : un besoin peut être urgent (`Need.IsUrgent`, les AB concernées sortent en tête des recherches). Une prise en charge dure `Need.TakeChargeDuration` (72 h) ; reprendre en charge prolonge, sinon le besoin redevient `Open`. `SoulInNeedMaintenanceWorker` (horaire) expire les signalements inactifs et libère les prises en charge échues — ni l'un ni l'autre n'est une « activité ». Après `SoulInNeed.AbsenceReportsToEnd` (2) signalements d'absence d'AS distinctes sans confirmation de présence intermédiaire, le signalement passe `Gone`. Seuls ceux qui voient la position exacte (ou un admin) peuvent déplacer un signalement (`Move`), ce qui efface les absences.
 - **Rôles** (realm roles Keycloak, claim plat `roles`) : `sensitive-soul` (défaut), `intermediary` (accordé par un admin via l'API Admin Keycloak), `admin`. Contrôles de rôle dans les handlers (`ICurrentUser`), contrôles de propriété dans le domaine (`DomainForbiddenException`).
 - **Erreurs** : `DomainException` → 422, `*Forbidden*` → 403, `ConflictException` (dont concurrence `xmin`) → 409, validation → 400. Chaque erreur porte un `code` traduit côté UI sous `errors.<code>`.
 - **Value objects** (`GpsCoordinate`, `SensitiveSoul`) mappés en *complex types* EF ; les index sur leurs colonnes sont créés en SQL dans la migration.

@@ -11,6 +11,11 @@ namespace AmeSensible.Domain.Aggregates;
 /// taking charge of one of its needs. Everybody else only sees a blurred position (~100 m).
 /// After <see cref="InactivityPeriod"/> without activity, the report expires and its exact position is erased.
 /// </para>
+/// <para>
+/// Keeping the reports reliable: a Sensitive Soul who does not find the AB reports its absence; after
+/// <see cref="AbsenceReportsToEnd"/> absence reports from different people (with no presence confirmed in between),
+/// the report ends as <see cref="SoulInNeedStatus.Gone"/>. When the AB moved, the people who help it move the report.
+/// </para>
 /// </summary>
 public sealed class SoulInNeed : AggregateRoot
 {
@@ -22,7 +27,11 @@ public sealed class SoulInNeed : AggregateRoot
     /// <summary>A report without activity (confirmation, new need, taking charge…) during this period expires.</summary>
     public static readonly TimeSpan InactivityPeriod = TimeSpan.FromDays(30);
 
+    /// <summary>Number of Sensitive Souls who must not find the AB for the report to end.</summary>
+    public const int AbsenceReportsToEnd = 2;
+
     private readonly List<Need> _needs = [];
+    private readonly List<AbsenceReport> _absenceReports = [];
 
     // Required by EF Core
     private SoulInNeed()
@@ -53,26 +62,31 @@ public sealed class SoulInNeed : AggregateRoot
 
     public IReadOnlyCollection<Need> Needs => _needs.AsReadOnly();
 
+    /// <summary>Absence reports since the last confirmed presence (or move).</summary>
+    public IReadOnlyCollection<AbsenceReport> AbsenceReports => _absenceReports.AsReadOnly();
+
+    public bool HasUrgentNeed => _needs.Any(n => n.IsPending && n.IsUrgent);
+
     public bool IsActive => Status == SoulInNeedStatus.Active;
 
     public static SoulInNeed Report(
         GpsCoordinate position,
         string? description,
         SensitiveSoul reportedBy,
-        IEnumerable<(HelpCategory Category, string? Description)> needs,
+        IEnumerable<(HelpCategory Category, string? Description, bool IsUrgent)> needs,
         DateTimeOffset now)
     {
         ArgumentNullException.ThrowIfNull(position);
         ArgumentNullException.ThrowIfNull(reportedBy);
 
         var soulInNeed = new SoulInNeed(position, description, reportedBy, now);
-        foreach (var (category, needDescription) in needs)
-            soulInNeed._needs.Add(new Need(category, needDescription, now));
+        foreach (var (category, needDescription, isUrgent) in needs)
+            soulInNeed._needs.Add(new Need(category, needDescription, isUrgent, now));
 
         return soulInNeed;
     }
 
-    public Need AddNeed(HelpCategory category, string? description, DateTimeOffset now)
+    public Need AddNeed(HelpCategory category, string? description, DateTimeOffset now, bool isUrgent = false)
     {
         EnsureActive();
 
@@ -81,17 +95,69 @@ public sealed class SoulInNeed : AggregateRoot
                             && string.Equals(n.Description, normalized, StringComparison.OrdinalIgnoreCase)))
             throw new DomainException("need.duplicate", "This need is already reported.");
 
-        var need = new Need(category, description, now);
+        var need = new Need(category, description, isUrgent, now);
         _needs.Add(need);
         Touch(now);
         return need;
     }
 
-    /// <summary>A Sensitive Soul confirms the AB is still there.</summary>
+    /// <summary>A Sensitive Soul confirms the AB is still there: the previous absence reports are forgotten.</summary>
     public void ConfirmPresence(DateTimeOffset now)
     {
         EnsureActive();
+        _absenceReports.Clear();
         Touch(now);
+    }
+
+    /// <summary>
+    /// A Sensitive Soul did not find the AB at the reported place. Reporting twice counts once.
+    /// It is not an activity: it does not postpone the expiry.
+    /// </summary>
+    public void ReportAbsence(SensitiveSoul reporter, DateTimeOffset now)
+    {
+        ArgumentNullException.ThrowIfNull(reporter);
+        EnsureActive();
+
+        if (_absenceReports.Any(a => a.ReportedBy.Is(reporter.Id)))
+            return;
+
+        _absenceReports.Add(new AbsenceReport(reporter, now));
+        if (_absenceReports.Count >= AbsenceReportsToEnd)
+            End(SoulInNeedStatus.Gone, now);
+    }
+
+    public bool HasReportedAbsence(string userId) => _absenceReports.Any(a => a.ReportedBy.Is(userId));
+
+    /// <summary>
+    /// The AB moved: the reporter, a Sensitive Soul taking charge of one of its needs or a moderator
+    /// (the people allowed to know where it is) moves the report.
+    /// </summary>
+    public void Move(GpsCoordinate position, SensitiveSoul actor, bool isModerator, DateTimeOffset now)
+    {
+        ArgumentNullException.ThrowIfNull(position);
+        EnsureActive();
+        if (!isModerator && !CanSeeExactPosition(actor.Id))
+            throw new DomainForbiddenException("soul-in-need.not-helper", "Only the reporter or a helper of this Soul In Need can move it.");
+
+        ExactPosition = position;
+        PublicPosition = position.Blur();
+        _absenceReports.Clear();
+        Touch(now);
+    }
+
+    /// <summary>
+    /// Releases the needs whose taking charge is overdue (<see cref="Need.TakeChargeDuration"/>), so that
+    /// someone else can help. It is not an activity. Returns the number of released needs.
+    /// </summary>
+    public int ReleaseOverdueTakenCharges(DateTimeOffset now)
+    {
+        if (!IsActive)
+            return 0;
+
+        var overdue = _needs.Where(n => n.IsTakeChargeOverdueAt(now)).ToList();
+        foreach (var need in overdue)
+            need.ReleaseOverdue(now);
+        return overdue.Count;
     }
 
     public void TakeChargeOfNeed(long needId, SensitiveSoul helper, DateTimeOffset now)

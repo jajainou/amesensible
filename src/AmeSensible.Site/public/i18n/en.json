@@ -91,7 +91,8 @@
     "status": {
       "Active": "Active",
       "Expired": "Expired",
-      "Closed": "Closed"
+      "Closed": "Closed",
+      "Gone": "Not found"
     },
     "report": {
       "action": "Report a soul in need",
@@ -121,7 +122,14 @@
       "close-done": "Report closed.",
       "add-need": "Add a need",
       "add-need-done": "Need added.",
-      "not-found": "This report does not exist or is no longer active."
+      "not-found": "This report does not exist or is no longer active.",
+      "absences": "{{count}} person(s) recently did not find them at this place.",
+      "absence": "I didn't find them",
+      "absence-done": "Thank you. If someone else doesn't find them either, the report will be closed.",
+      "absence-reported": "You reported not finding them. If you see them again, confirm they are still there.",
+      "move": "They moved",
+      "move-where": "Where are they now?",
+      "move-done": "Position updated."
     },
     "need": {
       "status": {
@@ -131,7 +139,6 @@
         "Cancelled": "Cancelled"
       },
       "taken-by": "Taken charge of by {{name}}",
-      "taken-by-me": "You are taking care of it",
       "take-charge": "I'll take care of it",
       "take-charge-done": "Thank you! The exact position is now visible to you.",
       "fulfil": "Done",
@@ -141,7 +148,12 @@
       "cancel": "Cancel this need",
       "cancel-done": "Need cancelled.",
       "matching-offers": "Matching donations",
-      "no-matching-offer": "No matching donation yet."
+      "no-matching-offer": "No matching donation yet.",
+      "urgent": "Urgent",
+      "urgent-check": "Urgent (cold, health, hunger…)",
+      "taken-by-me-until": "You're on it until {{date}}",
+      "extend": "Extend by 3 days",
+      "extend-done": "Thank you, your commitment is extended by 3 days."
     }
   },
   "offers": {
@@ -319,7 +331,8 @@
     },
     "soul-in-need": {
       "not-active": "This report is no longer active.",
-      "not-reporter": "Only the reporter can do this."
+      "not-reporter": "Only the reporter can do this.",
+      "not-helper": "Only the people helping them can move this report."
     },
     "offer": {
       "not-available": "This donation is no longer available.",

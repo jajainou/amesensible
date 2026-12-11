@@ -91,7 +91,8 @@
     "status": {
       "Active": "Actif",
       "Expired": "Expiré",
-      "Closed": "Clôturé"
+      "Closed": "Clôturé",
+      "Gone": "Introuvable"
     },
     "report": {
       "action": "Signaler une âme dans le besoin",
@@ -121,7 +122,14 @@
       "close-done": "Signalement clôturé.",
       "add-need": "Ajouter un besoin",
       "add-need-done": "Besoin ajouté.",
-      "not-found": "Ce signalement n'existe pas ou n'est plus actif."
+      "not-found": "Ce signalement n'existe pas ou n'est plus actif.",
+      "absences": "{{count}} personne(s) ne l'ont pas trouvée à cet endroit récemment.",
+      "absence": "Je ne l'ai pas trouvée",
+      "absence-done": "Merci. Si une autre personne ne la trouve pas non plus, le signalement sera clôturé.",
+      "absence-reported": "Vous avez signalé ne pas l'avoir trouvée. Si vous la revoyez, confirmez sa présence.",
+      "move": "Elle s'est déplacée",
+      "move-where": "Où se trouve-t-elle maintenant ?",
+      "move-done": "Position mise à jour."
     },
     "need": {
       "status": {
@@ -131,7 +139,6 @@
         "Cancelled": "Annulé"
       },
       "taken-by": "Pris en charge par {{name}}",
-      "taken-by-me": "Vous vous en occupez",
       "take-charge": "Je m'en occupe",
       "take-charge-done": "Merci ! La position exacte vous est maintenant visible.",
       "fulfil": "C'est fait",
@@ -141,7 +148,12 @@
       "cancel": "Annuler ce besoin",
       "cancel-done": "Besoin annulé.",
       "matching-offers": "Dons correspondants",
-      "no-matching-offer": "Aucun don correspondant pour l'instant."
+      "no-matching-offer": "Aucun don correspondant pour l'instant.",
+      "urgent": "Urgent",
+      "urgent-check": "Urgent (froid, santé, faim…)",
+      "taken-by-me-until": "Vous vous en occupez jusqu'au {{date}}",
+      "extend": "Prolonger de 3 jours",
+      "extend-done": "Merci, votre engagement est prolongé de 3 jours."
     }
   },
   "offers": {
@@ -319,7 +331,8 @@
     },
     "soul-in-need": {
       "not-active": "Ce signalement n'est plus actif.",
-      "not-reporter": "Seule la personne qui a signalé peut faire cela."
+      "not-reporter": "Seule la personne qui a signalé peut faire cela.",
+      "not-helper": "Seules les personnes qui l'aident peuvent déplacer ce signalement."
     },
     "offer": {
       "not-available": "Ce don n'est plus disponible.",

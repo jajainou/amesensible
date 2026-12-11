@@ -159,6 +159,67 @@ public sealed class SoulInNeedSteps(AppDriver driver, ScenarioState state)
     public async Task ThenImpact(int count) =>
         Assert.AreEqual(count, (await driver.Send(null, new GetImpactStatsQuery())).SoulsHelped);
 
+    [Given(@"""(.*)"" reported a Soul In Need at latitude " + Number + " and longitude " + Number + @" urgently needing ""(.*)""")]
+    public async Task GivenReportedUrgent(string actor, double latitude, double longitude, string category)
+    {
+        var command = new ReportSoulInNeedCommand(latitude, longitude, null,
+            [new NeedInput(Enum.Parse<HelpCategory>(category), null, IsUrgent: true)], ConfirmNew: true);
+        state.SoulInNeed = (await driver.Send(actor, command)).SoulsInNeed.Single();
+        _reportedPosition = (latitude, longitude);
+    }
+
+    [Then("the first Soul In Need listed has an urgent need")]
+    public void ThenFirstListedIsUrgent()
+    {
+        Assert.IsTrue(state.SoulsInNeedFound[0].HasUrgentNeed);
+        Assert.IsTrue(state.SoulsInNeedFound[0].Needs.Any(n => n.IsUrgent));
+    }
+
+    [When(@"""(.*)"" adds an urgent ""(.*)"" need to the Soul In Need")]
+    public async Task WhenAddsUrgentNeed(string actor, string category) =>
+        state.SoulInNeed = await driver.Send(actor, new AddNeedCommand(state.SoulInNeed!.Id, Enum.Parse<HelpCategory>(category), null, IsUrgent: true));
+
+    [Then(@"the ""(.*)"" need (is|is not) urgent")]
+    public async Task ThenNeedUrgency(string category, string verb)
+    {
+        var need = (await Reload()).Needs.Single(n => n.Category == Enum.Parse<HelpCategory>(category));
+        Assert.AreEqual(verb == "is", need.IsUrgent);
+    }
+
+    [When("the overdue taken charges are released")]
+    public Task WhenOverdueReleased() => driver.Send(null, new ReleaseOverdueTakenChargesCommand());
+
+    [Then(@"""(.*)"" no longer sees the exact position of the Soul In Need")]
+    public async Task ThenNoLongerSeesExactPosition(string actor) =>
+        Assert.IsFalse((await driver.Send(actor, new GetSoulInNeedQuery(state.SoulInNeed!.Id))).IsExactPosition);
+
+    [Given(@"""(.*)"" does not find the Soul In Need")]
+    [When(@"""(.*)"" does not find the Soul In Need")]
+    public Task WhenDoesNotFind(string actor) =>
+        driver.Send(actor, new ReportAbsenceCommand(state.SoulInNeed!.Id));
+
+    [Then(@"the Soul In Need has (\d+) absence reports?")]
+    public async Task ThenAbsenceReports(int count) =>
+        Assert.AreEqual(count, (await Reload()).AbsenceReportsCount);
+
+    [When(@"""(.*)"" moves the Soul In Need to latitude " + Number + " and longitude " + Number)]
+    public async Task WhenMoves(string actor, double latitude, double longitude)
+    {
+        var moved = await driver.TrySend(actor, new MoveSoulInNeedCommand(state.SoulInNeed!.Id, latitude, longitude));
+        if (moved is null)
+            return;
+
+        state.SoulInNeed = moved;
+        _reportedPosition = (latitude, longitude);
+    }
+
+    [Then(@"""(.*)"" finds (\d+) Souls? In Need within (\d+) meters of latitude " + Number + " and longitude " + Number)]
+    public async Task ThenFinds(string actor, int count, int distance, double latitude, double longitude)
+    {
+        await WhenSearches(actor, distance, latitude, longitude);
+        Assert.HasCount(count, state.SoulsInNeedFound);
+    }
+
     private Task<SoulInNeedDto> Reload() => driver.Send(AppDriver.Moderator, new GetSoulInNeedQuery(state.SoulInNeed!.Id));
 
     private static ReportSoulInNeedCommand Report(double latitude, double longitude, string category, bool confirmNew) =>

@@ -258,6 +258,19 @@ a {
     font-size: 0.875rem;
     color: var(--heart-red-dark);
   }
+
+  /* Checkbox with its label on the same line */
+  .check {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 400;
+
+    input {
+      width: auto;
+      accent-color: var(--heart-red);
+    }
+  }
 }
 
 fieldset {
@@ -387,6 +400,30 @@ fieldset {
   padding: 0.05rem 0.5rem;
   border-radius: var(--radius-sm);
   border: 1px solid var(--line);
+}
+
+/* Urgent need: never conveyed by colour alone, the badge carries the word. */
+.tag-urgent {
+  border-color: var(--heart-red-dark);
+  background: var(--heart-red-dark);
+  color: #fff;
+  font-weight: 700;
+}
+
+.status-gone,
+.status-expired,
+.status-closed,
+.status-cancelled {
+  background: #eceef3;
+  color: var(--slate);
+}
+
+.absence-note {
+  margin: 0;
+  padding: 0.4rem 0.8rem;
+  border-radius: var(--radius-sm);
+  background: #fdf2cc;
+  color: #6b5100;
 }
 
 .privacy-note {
