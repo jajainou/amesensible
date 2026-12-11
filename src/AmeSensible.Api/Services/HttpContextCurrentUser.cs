@@ -13,8 +13,7 @@ internal sealed class HttpContextCurrentUser(IHttpContextAccessor httpContextAcc
     public string? Id => Principal?.Identity?.IsAuthenticated == true ? Principal.FindFirstValue("sub") : null;
 
     public string DisplayName =>
-        Principal?.FindFirstValue("name")
-        ?? Principal?.FindFirstValue("preferred_username")
+        Principal?.FindFirstValue("preferred_username")
         ?? "?";
 
     public bool IsInRole(string role) => Principal?.IsInRole(role) ?? false;

@@ -9,7 +9,6 @@ export const ROLES = {
 
 interface TokenClaims {
   sub?: string;
-  name?: string;
   preferred_username?: string;
   roles?: string[];
 }
@@ -28,7 +27,7 @@ export class AuthService {
   readonly available = signal(false);
   readonly authenticated = computed(() => this.claims() !== null);
   readonly userId = computed(() => this.claims()?.sub ?? null);
-  readonly displayName = computed(() => this.claims()?.name ?? this.claims()?.preferred_username ?? '');
+  readonly displayName = computed(() => this.claims()?.preferred_username ?? '');
   readonly roles = computed(() => this.claims()?.roles ?? []);
   readonly isAdmin = computed(() => this.roles().includes(ROLES.admin));
   readonly isIntermediary = computed(() => this.roles().includes(ROLES.intermediary) || this.isAdmin());

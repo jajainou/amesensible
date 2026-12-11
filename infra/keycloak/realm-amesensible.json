@@ -19,13 +19,26 @@
         "description": "${role_default-roles}",
         "composite": true,
         "composites": {
-          "realm": ["offline_access", "uma_authorization", "sensitive-soul"],
+          "realm": ["offline_access", "sensitive-soul"],
           "client": { "account": ["view-profile", "manage-account"] }
         }
       }
     ]
   },
   "defaultRole": { "name": "default-roles-amesensible" },
+  "components": {
+    "org.keycloak.userprofile.UserProfileProvider": [
+      {
+        "providerId": "declarative-user-profile",
+        "subComponents": {},
+        "config": {
+          "kc.user.profile.config": [
+            "{\"attributes\":[{\"name\":\"username\",\"displayName\":\"${username}\",\"validations\":{\"length\":{\"min\":3,\"max\":255},\"username-prohibited-characters\":{},\"up-username-not-idn-homograph\":{}},\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\",\"user\"]}},{\"name\":\"email\",\"displayName\":\"${email}\",\"validations\":{\"email\":{},\"length\":{\"max\":255}},\"required\":{\"roles\":[\"user\"]},\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\",\"user\"]}},{\"name\":\"firstName\",\"displayName\":\"${firstName}\",\"permissions\":{\"view\":[\"admin\"],\"edit\":[\"admin\"]}},{\"name\":\"lastName\",\"displayName\":\"${lastName}\",\"permissions\":{\"view\":[\"admin\"],\"edit\":[\"admin\"]}}],\"groups\":[]}"
+          ]
+        }
+      }
+    ]
+  },
   "clients": [
     {
       "clientId": "amesensible-api",
@@ -103,8 +116,6 @@
       "username": "dev",
       "email": "dev@amesensible.local",
       "emailVerified": true,
-      "firstName": "Dev",
-      "lastName": "AmeSensible",
       "enabled": true,
       "credentials": [{ "type": "password", "value": "dev", "temporary": false }],
       "realmRoles": ["default-roles-amesensible"]
@@ -113,8 +124,6 @@
       "username": "intermediaire",
       "email": "intermediaire@amesensible.local",
       "emailVerified": true,
-      "firstName": "Resto",
-      "lastName": "Solidaire",
       "enabled": true,
       "credentials": [{ "type": "password", "value": "intermediaire", "temporary": false }],
       "realmRoles": ["default-roles-amesensible", "intermediary"]
@@ -123,8 +132,6 @@
       "username": "admin",
       "email": "admin@amesensible.local",
       "emailVerified": true,
-      "firstName": "Admin",
-      "lastName": "AmeSensible",
       "enabled": true,
       "credentials": [{ "type": "password", "value": "admin", "temporary": false }],
       "realmRoles": ["default-roles-amesensible", "admin"]

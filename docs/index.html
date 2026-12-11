@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ÂmeSensible — EventStorming</title>
+<style>
+  :root {
+    --event:    #f97316; /* orange  — Domain Event  */
+    --command:  #3b82f6; /* blue    — Command        */
+    --agg:      #eab308; /* yellow  — Aggregate      */
+    --policy:   #a855f7; /* purple  — Policy/Rule    */
+    --actor:    #f9fafb; /* white   — Actor          */
+    --read:     #22c55e; /* green   — Read Model     */
+    --hotspot:  #ef4444; /* red     — Hotspot        */
+    --system:   #ec4899; /* pink    — External Sys   */
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: #1e1e2e; color: #cdd6f4; overflow: hidden; }
+
+  /* ── toolbar ── */
+  #toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; gap: 8px; padding: 8px 12px;
+    background: #181825; border-bottom: 1px solid #313244;
+    flex-wrap: wrap;
+  }
+  #toolbar h1 { font-size: 14px; font-weight: 700; color: #cba6f7; white-space: nowrap; margin-right: 8px; }
+  .add-btn {
+    padding: 5px 11px; border: none; border-radius: 6px; font-size: 12px; font-weight: 600;
+    cursor: pointer; color: #fff; white-space: nowrap;
+    box-shadow: 0 1px 3px rgba(0,0,0,.4);
+  }
+  .add-btn:hover { filter: brightness(1.15); }
+  #btn-event   { background: var(--event);   }
+  #btn-command { background: var(--command); }
+  #btn-agg     { background: var(--agg); color: #1e1e2e; }
+  #btn-policy  { background: var(--policy);  }
+  #btn-actor   { background: #6b7280; }
+  #btn-read    { background: var(--read); color: #1e1e2e; }
+  #btn-hotspot { background: var(--hotspot); }
+  #btn-system  { background: var(--system); }
+  .sep { width: 1px; height: 24px; background: #313244; margin: 0 4px; }
+  #btn-reset  { background: #45475a; padding: 5px 11px; border: none; border-radius: 6px; font-size: 12px; color: #cdd6f4; cursor: pointer; }
+  #btn-export { background: #89b4fa; color: #1e1e2e; padding: 5px 11px; border: none; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; }
+  #btn-import { background: #a6e3a1; color: #1e1e2e; padding: 5px 11px; border: none; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; }
+  #import-file { display: none; }
+  .zoom-ctrl { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+  .zoom-ctrl button { background: #45475a; border: none; color: #cdd6f4; width: 26px; height: 26px; border-radius: 5px; cursor: pointer; font-size: 14px; }
+  #zoom-label { font-size: 12px; min-width: 36px; text-align: center; }
+
+  /* ── legend ── */
+  #legend {
+    position: fixed; bottom: 10px; left: 12px; z-index: 100;
+    background: #181825cc; border: 1px solid #313244; border-radius: 8px;
+    padding: 8px 10px; display: flex; flex-wrap: wrap; gap: 6px 12px; max-width: 500px;
+  }
+  .leg { display: flex; align-items: center; gap: 5px; font-size: 11px; }
+  .leg-dot { width: 12px; height: 12px; border-radius: 2px; flex-shrink: 0; }
+
+  /* ── board ── */
+  #board-wrap { position: fixed; top: 48px; left: 0; right: 0; bottom: 0; overflow: hidden; cursor: grab; }
+  #board-wrap.dragging-board { cursor: grabbing; }
+  #board { position: absolute; top: 0; left: 0; transform-origin: 0 0; }
+
+  /* ── lane labels ── */
+  .lane {
+    position: absolute; left: 0; height: 160px; display: flex; align-items: center;
+    padding-left: 12px; border-top: 1px dashed #313244; pointer-events: none; user-select: none;
+  }
+  .lane-label {
+    writing-mode: vertical-rl; transform: rotate(180deg);
+    font-size: 11px; font-weight: 700; color: #585b70; letter-spacing: 1px; text-transform: uppercase;
+  }
+
+  /* ── card ── */
+  .card {
+    position: absolute; width: 140px; min-height: 60px; border-radius: 6px;
+    padding: 8px 10px; font-size: 12px; line-height: 1.35; font-weight: 600;
+    cursor: grab; user-select: none; box-shadow: 3px 3px 8px rgba(0,0,0,.5);
+    display: flex; flex-direction: column; justify-content: space-between; gap: 4px;
+    transition: box-shadow .1s;
+  }
+  .card:hover { box-shadow: 4px 4px 14px rgba(0,0,0,.7); z-index: 10; }
+  .card.grabbing { cursor: grabbing; z-index: 1000; box-shadow: 6px 6px 20px rgba(0,0,0,.8); }
+  .card-text { flex: 1; outline: none; }
+  .card-text[contenteditable="true"] { cursor: text; background: rgba(255,255,255,.15); border-radius: 3px; padding: 1px 3px; }
+  .card-actions { display: flex; justify-content: flex-end; gap: 4px; opacity: 0; transition: opacity .15s; }
+  .card:hover .card-actions { opacity: 1; }
+  .card-btn { background: rgba(0,0,0,.3); border: none; border-radius: 3px; color: #fff; font-size: 10px; padding: 2px 5px; cursor: pointer; }
+  .card-btn:hover { background: rgba(0,0,0,.5); }
+
+  .card[data-type="event"]   { background: var(--event);   color: #fff; }
+  .card[data-type="command"] { background: var(--command); color: #fff; }
+  .card[data-type="agg"]     { background: var(--agg);     color: #1e1e2e; }
+  .card[data-type="policy"]  { background: var(--policy);  color: #fff; }
+  .card[data-type="actor"]   { background: #45475a; color: #cdd6f4; border: 1px dashed #6c7086; }
+  .card[data-type="read"]    { background: var(--read);    color: #1e1e2e; }
+  .card[data-type="hotspot"] { background: var(--hotspot); color: #fff; }
+  .card[data-type="system"]  { background: var(--system);  color: #fff; }
+
+  #hint { position: fixed; bottom: 10px; right: 12px; font-size: 11px; color: #585b70; }
+</style>
+</head>
+<body>
+
+<div id="toolbar">
+  <h1>♥ ÂmeSensible — EventStorming</h1>
+  <button class="add-btn" id="btn-event"   onclick="addCard('event')">+ Événement</button>
+  <button class="add-btn" id="btn-command" onclick="addCard('command')">+ Commande</button>
+  <button class="add-btn" id="btn-agg"     onclick="addCard('agg')">+ Agrégat</button>
+  <button class="add-btn" id="btn-policy"  onclick="addCard('policy')">+ Règle / Policy</button>
+  <button class="add-btn" id="btn-actor"   onclick="addCard('actor')">+ Acteur</button>
+  <button class="add-btn" id="btn-read"    onclick="addCard('read')">+ Read Model</button>
+  <button class="add-btn" id="btn-hotspot" onclick="addCard('hotspot')">+ Hotspot</button>
+  <div class="sep"></div>
+  <button id="btn-export" onclick="exportJSON()">⬇ Export JSON</button>
+  <button id="btn-import" onclick="document.getElementById('import-file').click()">⬆ Import JSON</button>
+  <input type="file" id="import-file" accept=".json" onchange="importJSON(event)">
+  <button id="btn-reset"  onclick="if(confirm('Réinitialiser le board ?')) resetBoard()">↺ Reset</button>
+  <div class="zoom-ctrl">
+    <button onclick="zoom(-0.1)">−</button>
+    <span id="zoom-label">100%</span>
+    <button onclick="zoom(+0.1)">+</button>
+  </div>
+</div>
+
+<div id="board-wrap">
+  <div id="board"></div>
+</div>
+
+<div id="legend">
+  <div class="leg"><div class="leg-dot" style="background:var(--event)"></div>Événement domaine</div>
+  <div class="leg"><div class="leg-dot" style="background:var(--command)"></div>Commande</div>
+  <div class="leg"><div class="leg-dot" style="background:var(--agg)"></div>Agrégat</div>
+  <div class="leg"><div class="leg-dot" style="background:var(--policy)"></div>Règle / Policy</div>
+  <div class="leg"><div class="leg-dot" style="background:#45475a"></div>Acteur</div>
+  <div class="leg"><div class="leg-dot" style="background:var(--read)"></div>Read Model</div>
+  <div class="leg"><div class="leg-dot" style="background:var(--hotspot)"></div>Hotspot</div>
+  <div class="leg"><div class="leg-dot" style="background:var(--system)"></div>Système externe</div>
+</div>
+
+<div id="hint">Double-clic pour éditer · Scroll ou pinch pour zoomer · Clic-droit pour supprimer</div>
+
+<script>
+// ── State ──────────────────────────────────────────────────────────────────
+const BOARD_W = 5000, BOARD_H = 2000;
+let cards = [];
+let scale = 1;
+let panX = 0, panY = 0;
+let isPanning = false, panStart = null;
+let dragCard = null, dragOffset = { x: 0, y: 0 };
+let idSeq = 1;
+
+const board = document.getElementById('board');
+const wrap  = document.getElementById('board-wrap');
+
+// ── Default data ────────────────────────────────────────────────────────────
+const DEFAULT = [
+  // ── Lane headers (virtual — rendered as lane divs)
+  // Row 0 — SIGNALEMENT (y: 60–220)
+  // Row 1 — AS → AB     (y: 240–400)
+  // Row 2 — AS → INT → AB (y: 420–580)
+  // Row 3 — INT → INT → AB (y: 600–760)
+  // Row 4 — AB → PDD    (y: 780–940)
+  // Row 5 — ADMIN       (y: 960–1120)
+  // Row 6 — SYSTÈME     (y: 1140–1300)
+
+  /* ───────── Scénario ① Signalement ───────── */
+  { id:1, type:'actor',   text:'Âme Sensible (AS)', x:30,  y:80  },
+  { id:2, type:'command', text:'ReportSoulInNeed',   x:190, y:70  },
+  { id:3, type:'agg',     text:'SoulInNeed',         x:360, y:100 },
+  { id:4, type:'event',   text:'SoulInNeedReported', x:530, y:70  },
+  { id:5, type:'policy',  text:'Doublon < 10 m ?',   x:530, y:160 },
+  { id:6, type:'event',   text:'NeedAdded',          x:720, y:70  },
+  { id:7, type:'command', text:'AddNeed',             x:720, y:160 },
+
+  /* ───────── Scénario ② AS → AB ───────── */
+  { id:10, type:'actor',   text:'Âme Sensible (AS)',    x:30,  y:270 },
+  { id:11, type:'command', text:'TakeChargeOfNeed',     x:190, y:260 },
+  { id:12, type:'agg',     text:'SoulInNeed\n(Need)',   x:360, y:290 },
+  { id:13, type:'event',   text:'NeedTakenCharge',      x:530, y:260 },
+  { id:14, type:'read',    text:'Position exacte\ndébloquée', x:530, y:360 },
+  { id:15, type:'policy',  text:'72 h engagement\n(worker)', x:720, y:360 },
+  { id:16, type:'command', text:'FulfilNeed',           x:720, y:260 },
+  { id:17, type:'event',   text:'NeedFulfilled',        x:900, y:260 },
+  { id:18, type:'command', text:'ReleaseNeed',          x:900, y:360 },
+  { id:19, type:'event',   text:'NeedReleased',         x:1080,y:360 },
+
+  /* ───────── Scénario ③ AS → INT → AB ───────── */
+  { id:20, type:'actor',   text:'Âme Sensible (AS)', x:30,  y:460 },
+  { id:21, type:'command', text:'PublishOffer',       x:190, y:450 },
+  { id:22, type:'agg',     text:'Offer',              x:360, y:480 },
+  { id:23, type:'event',   text:'OfferPublished',     x:530, y:450 },
+  { id:24, type:'actor',   text:'Intermédiaire (INT)',x:620, y:560 },
+  { id:25, type:'command', text:'ReserveOffer',       x:720, y:450 },
+  { id:26, type:'event',   text:'OfferReserved',      x:900, y:450 },
+  { id:27, type:'read',    text:'Position retrait\ndébloquée (INT)', x:900, y:550 },
+  { id:28, type:'command', text:'HandOverOffer',      x:1080,y:450 },
+  { id:29, type:'event',   text:'OfferHandedOver',   x:1260,y:450 },
+  { id:30, type:'command', text:'DistributeOffer',   x:1440,y:450 },
+  { id:31, type:'agg',     text:'HelpDistribution\n(domain service)', x:1440,y:540 },
+  { id:32, type:'event',   text:'OfferDistributed',  x:1620,y:450 },
+  { id:33, type:'event',   text:'NeedFulfilled',     x:1620,y:540 },
+
+  /* ───────── Scénario ④ INT → INT → AB ───────── */
+  { id:40, type:'actor',   text:'INT A (holder)',     x:30,  y:650 },
+  { id:41, type:'command', text:'RepublishOffer',     x:190, y:640 },
+  { id:42, type:'event',   text:'OfferRepublished',  x:360, y:640 },
+  { id:43, type:'actor',   text:'INT B',              x:500, y:740 },
+  { id:44, type:'command', text:'ReserveOffer',       x:530, y:640 },
+  { id:45, type:'event',   text:'OfferReserved',      x:720, y:640 },
+  { id:46, type:'command', text:'HandOverOffer',      x:900, y:640 },
+  { id:47, type:'event',   text:'OfferHandedOver\n(INT A → INT B)', x:1080,y:640 },
+  { id:48, type:'command', text:'DistributeOffer',   x:1260,y:640 },
+  { id:49, type:'event',   text:'OfferDistributed\n+ NeedFulfilled', x:1440,y:640 },
+
+  /* ───────── Scénario ⑤ AB → PDD ───────── */
+  { id:50, type:'actor',   text:'AB (anonyme)',        x:30,  y:840 },
+  { id:51, type:'command', text:'SearchDistributionPoints', x:190, y:830 },
+  { id:52, type:'read',    text:'PDD proches\n(filtrés par catégorie)', x:420, y:830 },
+  { id:53, type:'actor',   text:'INT (manager)',       x:30,  y:940 },
+  { id:54, type:'command', text:'CreateDistributionPoint', x:190, y:930 },
+  { id:55, type:'agg',     text:'DistributionPoint',  x:420, y:960 },
+  { id:56, type:'event',   text:'DistributionPointCreated', x:600, y:930 },
+  { id:57, type:'command', text:'SetActive(false)',   x:800, y:930 },
+  { id:58, type:'event',   text:'DistributionPointClosed', x:980, y:930 },
+
+  /* ───────── Scénario ⑥ Devenir INT ───────── */
+  { id:60, type:'actor',   text:'Âme Sensible (AS)', x:30,  y:1040 },
+  { id:61, type:'command', text:'ApplyForIntermediary', x:190, y:1030 },
+  { id:62, type:'agg',     text:'IntermediaryApplication', x:420, y:1060 },
+  { id:63, type:'event',   text:'ApplicationSubmitted', x:650, y:1030 },
+  { id:64, type:'policy',  text:'Une seule demande\nen attente', x:650, y:1120 },
+  { id:65, type:'actor',   text:'Admin',              x:830, y:1130 },
+  { id:66, type:'command', text:'ApproveApplication', x:900, y:1030 },
+  { id:67, type:'event',   text:'ApplicationApproved', x:1090,y:1030 },
+  { id:68, type:'system',  text:'Keycloak\nAdmin API', x:1270,y:1060 },
+  { id:69, type:'event',   text:'IntermediaryRoleGranted', x:1450,y:1030 },
+  { id:70, type:'command', text:'RejectApplication', x:900, y:1140 },
+  { id:71, type:'event',   text:'ApplicationRejected', x:1090,y:1140 },
+
+  /* ───────── Maintenance système ───────── */
+  { id:80, type:'actor',   text:'Worker (horaire)',   x:30,  y:1240 },
+  { id:81, type:'command', text:'ReleaseOverdueTakenCharges', x:190, y:1230 },
+  { id:82, type:'policy',  text:'TakenChargeAt\n+ 72h < now', x:420, y:1260 },
+  { id:83, type:'event',   text:'NeedReleased\n(overdue)', x:620, y:1230 },
+  { id:84, type:'command', text:'ExpireInactiveSoulsInNeed', x:820, y:1230 },
+  { id:85, type:'policy',  text:'LastActivityAt\n+ 30j < now', x:1050,y:1260 },
+  { id:86, type:'event',   text:'SoulInNeedExpired\n(position effacée)', x:1250,y:1230 },
+  { id:87, type:'command', text:'ReportAbsence × 2',  x:1500,y:1230 },
+  { id:88, type:'policy',  text:'2 absences distinctes\nsans présence confirmée', x:1500,y:1320 },
+  { id:89, type:'event',   text:'SoulInNeedGone\n(position effacée)', x:1700,y:1230 },
+
+  /* ───────── Hotspots / questions ───────── */
+  { id:90, type:'hotspot', text:'❓ Notifications push\npour les AS ?', x:1900, y:260 },
+  { id:91, type:'hotspot', text:'❓ Matching\nautomatique offre/besoin ?', x:1900, y:450 },
+  { id:92, type:'hotspot', text:'❓ Évaluation /\nretour des AS ?', x:1900, y:640 },
+  { id:93, type:'hotspot', text:'❓ Workflow\nrejet doublon ?', x:1900, y:70  },
+];
+
+const LANE_DEFS = [
+  { y: 40,   label: '① Signalement — Report' },
+  { y: 240,  label: '② AS → AB — Aide directe' },
+  { y: 430,  label: '③ AS → INT → AB — Don via intermédiaire' },
+  { y: 625,  label: '④ INT → INT → AB — Chaîne intermédiaires' },
+  { y: 820,  label: '⑤ AB → PDD — Point de distribution' },
+  { y: 1020, label: '⑥ Devenir intermédiaire' },
+  { y: 1220, label: '⚙ Maintenance système (worker)' },
+  { y: 1420, label: '' },
+];
+
+// ── Init ────────────────────────────────────────────────────────────────────
+function init() {
+  const saved = localStorage.getItem('es-amesensible');
+  cards = saved ? JSON.parse(saved) : DEFAULT.map(d => ({ ...d }));
+  idSeq = Math.max(...cards.map(c => c.id), 0) + 1;
+  board.style.width  = BOARD_W + 'px';
+  board.style.height = BOARD_H + 'px';
+  renderLanes();
+  renderAll();
+  applyTransform();
+}
+
+function renderLanes() {
+  LANE_DEFS.forEach(({ y, label }) => {
+    const el = document.createElement('div');
+    el.className = 'lane';
+    el.style.top   = y + 'px';
+    el.style.width = BOARD_W + 'px';
+    el.innerHTML = `<span class="lane-label">${label}</span>`;
+    board.appendChild(el);
+  });
+}
+
+function save() {
+  localStorage.setItem('es-amesensible', JSON.stringify(cards));
+}
+
+// ── Render ──────────────────────────────────────────────────────────────────
+function renderAll() {
+  document.querySelectorAll('.card').forEach(e => e.remove());
+  cards.forEach(renderCard);
+}
+
+function renderCard(card) {
+  const el = document.createElement('div');
+  el.className = 'card';
+  el.dataset.id   = card.id;
+  el.dataset.type = card.type;
+  el.style.left = card.x + 'px';
+  el.style.top  = card.y + 'px';
+
+  const textEl = document.createElement('div');
+  textEl.className = 'card-text';
+  textEl.textContent = card.text;
+
+  const actions = document.createElement('div');
+  actions.className = 'card-actions';
+  const editBtn = document.createElement('button');
+  editBtn.className = 'card-btn';
+  editBtn.textContent = '✏';
+  editBtn.title = 'Éditer';
+  editBtn.onclick = e => { e.stopPropagation(); startEdit(el, textEl, card); };
+  const delBtn = document.createElement('button');
+  delBtn.className = 'card-btn';
+  delBtn.textContent = '✕';
+  delBtn.title = 'Supprimer';
+  delBtn.onclick = e => { e.stopPropagation(); deleteCard(card.id); };
+  actions.append(editBtn, delBtn);
+  el.append(textEl, actions);
+
+  // Double-click to edit
+  el.addEventListener('dblclick', e => { e.stopPropagation(); startEdit(el, textEl, card); });
+
+  // Right-click to delete
+  el.addEventListener('contextmenu', e => { e.preventDefault(); deleteCard(card.id); });
+
+  // Drag
+  el.addEventListener('mousedown', e => { if (e.button !== 0) return; startDrag(e, el, card); });
+  el.addEventListener('touchstart', e => startDrag(e, el, card), { passive: false });
+
+  board.appendChild(el);
+}
+
+function startEdit(el, textEl, card) {
+  textEl.contentEditable = 'true';
+  textEl.focus();
+  const range = document.createRange();
+  range.selectNodeContents(textEl);
+  window.getSelection().removeAllRanges();
+  window.getSelection().addRange(range);
+  const done = () => {
+    textEl.contentEditable = 'false';
+    card.text = textEl.textContent.trim() || card.text;
+    textEl.textContent = card.text;
+    save();
+  };
+  textEl.onblur = done;
+  textEl.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); done(); } };
+}
+
+// ── Add / Delete ────────────────────────────────────────────────────────────
+function addCard(type) {
+  const labels = {
+    event:'Nouvel événement', command:'Nouvelle commande', agg:'Agrégat',
+    policy:'Règle / Policy', actor:'Acteur', read:'Read Model', hotspot:'❓ Hotspot', system:'Système externe'
+  };
+  const cx = (-panX + wrap.clientWidth  / 2) / scale - 70;
+  const cy = (-panY + wrap.clientHeight / 2) / scale - 30;
+  const card = { id: idSeq++, type, text: labels[type], x: cx, y: cy };
+  cards.push(card);
+  renderCard(card);
+  save();
+}
+
+function deleteCard(id) {
+  cards = cards.filter(c => c.id !== id);
+  document.querySelector(`.card[data-id="${id}"]`)?.remove();
+  save();
+}
+
+function resetBoard() {
+  localStorage.removeItem('es-amesensible');
+  cards = DEFAULT.map(d => ({ ...d }));
+  idSeq = Math.max(...cards.map(c => c.id), 0) + 1;
+  renderAll();
+  save();
+}
+
+// ── Drag cards ──────────────────────────────────────────────────────────────
+function startDrag(e, el, card) {
+  e.preventDefault();
+  dragCard = card;
+  el.classList.add('grabbing');
+  const pt = getPoint(e);
+  dragOffset.x = pt.x / scale - card.x;
+  dragOffset.y = pt.y / scale - card.y;
+
+  const onMove = ev => {
+    if (!dragCard) return;
+    const p = getPoint(ev);
+    card.x = Math.max(0, p.x / scale - dragOffset.x);
+    card.y = Math.max(0, p.y / scale - dragOffset.y);
+    el.style.left = card.x + 'px';
+    el.style.top  = card.y + 'px';
+  };
+  const onUp = () => {
+    el.classList.remove('grabbing');
+    dragCard = null;
+    save();
+    window.removeEventListener('mousemove', onMove);
+    window.removeEventListener('mouseup',   onUp);
+    window.removeEventListener('touchmove', onMove);
+    window.removeEventListener('touchend',  onUp);
+  };
+  window.addEventListener('mousemove', onMove);
+  window.addEventListener('mouseup',   onUp);
+  window.addEventListener('touchmove', onMove, { passive: false });
+  window.addEventListener('touchend',  onUp);
+}
+
+function getPoint(e) {
+  const src = e.touches ? e.touches[0] : e;
+  const rect = board.getBoundingClientRect();
+  return { x: src.clientX - rect.left, y: src.clientY - rect.top };
+}
+
+// ── Pan board ───────────────────────────────────────────────────────────────
+wrap.addEventListener('mousedown', e => {
+  if (e.target !== wrap && e.target !== board && !e.target.classList.contains('lane')) return;
+  if (e.button !== 0) return;
+  isPanning = true;
+  panStart = { x: e.clientX - panX, y: e.clientY - panY };
+  wrap.classList.add('dragging-board');
+});
+
+window.addEventListener('mousemove', e => {
+  if (!isPanning) return;
+  panX = e.clientX - panStart.x;
+  panY = e.clientY - panStart.y;
+  applyTransform();
+});
+
+window.addEventListener('mouseup', () => {
+  isPanning = false;
+  wrap.classList.remove('dragging-board');
+});
+
+wrap.addEventListener('wheel', e => {
+  e.preventDefault();
+  const delta = e.deltaY < 0 ? 0.1 : -0.1;
+  const mx = e.clientX - wrap.getBoundingClientRect().left;
+  const my = e.clientY - wrap.getBoundingClientRect().top;
+  const wx = (mx - panX) / scale;
+  const wy = (my - panY) / scale;
+  scale = Math.max(0.2, Math.min(3, scale + delta));
+  panX = mx - wx * scale;
+  panY = my - wy * scale;
+  applyTransform();
+}, { passive: false });
+
+function zoom(delta) {
+  scale = Math.max(0.2, Math.min(3, scale + delta));
+  applyTransform();
+}
+
+function applyTransform() {
+  board.style.transform = `translate(${panX}px,${panY}px) scale(${scale})`;
+  document.getElementById('zoom-label').textContent = Math.round(scale * 100) + '%';
+}
+
+// ── Export / Import ─────────────────────────────────────────────────────────
+function exportJSON() {
+  const json = JSON.stringify(cards, null, 2);
+  const a = document.createElement('a');
+  a.href = 'data:application/json;charset=utf-8,' + encodeURIComponent(json);
+  a.download = 'amesensible-eventstorming.json';
+  a.click();
+}
+
+function importJSON(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      cards = JSON.parse(ev.target.result);
+      idSeq = Math.max(...cards.map(c => c.id), 0) + 1;
+      renderAll();
+      save();
+    } catch { alert('JSON invalide'); }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+// ── Boot ────────────────────────────────────────────────────────────────────
+init();
+</script>
+</body>
+</html>
