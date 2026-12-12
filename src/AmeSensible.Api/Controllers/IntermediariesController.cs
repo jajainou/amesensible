@@ -19,6 +19,11 @@ public sealed class IntermediariesController(ISender sender) : ControllerBase
     public Task<IntermediaryStandingDto> Me(CancellationToken cancellationToken) =>
         sender.Send(new GetMyIntermediaryStandingQuery(), cancellationToken);
 
+    [HttpPost("me/accept-charter")]
+    [Authorize(Policy = Policies.Intermediary)]
+    public Task<IntermediaryStandingDto> AcceptCharter(CancellationToken cancellationToken) =>
+        sender.Send(new AcceptCharterCommand(), cancellationToken);
+
     [HttpGet]
     [Authorize(Policy = Policies.Admin)]
     public Task<IReadOnlyList<IntermediaryOverviewDto>> List(CancellationToken cancellationToken) =>

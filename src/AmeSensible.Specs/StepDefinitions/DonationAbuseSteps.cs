@@ -23,10 +23,17 @@ public sealed class DonationAbuseSteps(AppDriver driver, ScenarioState state)
     public async Task GivenApprovedIntermediary(string name)
     {
         driver.Register(name, TestRoles.SensitiveSoul);
-        var application = await driver.Send(name, new SubmitIntermediaryApplicationCommand(IntermediaryKind.Association, name, "0403.170.701", "Meals"));
+        var application = await driver.Send(name, new SubmitIntermediaryApplicationCommand(IntermediaryKind.Association, name, "0403.170.701", "Meals", true));
         await driver.Send(AppDriver.Moderator, new ApproveIntermediaryApplicationCommand(application.Id, null));
         driver.Register(name, TestRoles.Intermediary);
     }
+
+    [Given(@"""(.*)"" accepts the charter")]
+    public Task GivenAcceptsCharter(string actor) => driver.Send(actor, new AcceptCharterCommand());
+
+    [When(@"""(.*)"" publishes a ""(.*)"" offer")]
+    public Task WhenPublishes(string actor, string category) =>
+        driver.TrySend(actor, new PublishOfferCommand(Enum.Parse<HelpCategory>(category), "Surplus", null, 50.85, 4.35));
 
     [When(@"""(.*)"" withdraws the offer ""(.*)""")]
     public Task WhenWithdraws(string actor, string title) => driver.TrySend(actor, new WithdrawOfferCommand(OfferId(title)));

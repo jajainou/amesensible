@@ -12,6 +12,7 @@ public sealed class SubmitIntermediaryApplicationCommandValidator : AbstractVali
     {
         RuleFor(c => c.Kind).IsInEnum();
         RuleFor(c => c.OrganizationName).NotEmpty().MaximumLength(IntermediaryApplication.OrganizationNameMaxLength);
+        RuleFor(c => c.CharterAccepted).Equal(true);
         // Longer than the normalized number, to accept spaces and dots.
         RuleFor(c => c.RegistrationNumber).MaximumLength(2 * RegistrationNumber.MaxLength);
         RuleFor(c => c.RegistrationNumber).NotEmpty().When(c => c.Kind != IntermediaryKind.Individual);

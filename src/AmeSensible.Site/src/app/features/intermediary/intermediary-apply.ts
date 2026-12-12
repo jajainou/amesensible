@@ -10,12 +10,13 @@ import { INTERMEDIARY_KINDS, IntermediaryKind } from '../../core/api/models';
 import { AuthService } from '../../core/auth/auth.service';
 import { LanguageService } from '../../core/i18n/language.service';
 import { NotificationService } from '../../core/notifications/notification.service';
+import { Charter } from '../../shared/charter/charter';
 import { LoadError } from '../../shared/load-error/load-error';
 
 /** A Sensitive Soul applies to become an intermediary (validated by an administrator). */
 @Component({
   selector: 'ams-intermediary-apply',
-  imports: [ReactiveFormsModule, RouterLink, TranslatePipe, DatePipe, LoadError],
+  imports: [ReactiveFormsModule, RouterLink, TranslatePipe, DatePipe, LoadError, Charter],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './intermediary-apply.html',
 })
@@ -48,6 +49,10 @@ export class IntermediaryApply {
       validators: [Validators.required, Validators.maxLength(150)],
     }),
     registrationNumber: new FormControl('', { nonNullable: true }),
+    charterAccepted: new FormControl(false, {
+      nonNullable: true,
+      validators: [Validators.requiredTrue],
+    }),
     motivation: new FormControl('', {
       nonNullable: true,
       validators: [Validators.required, Validators.maxLength(2000)],
@@ -67,17 +72,29 @@ export class IntermediaryApply {
     }
     this.submitting.set(true);
     try {
-      const { kind, organizationName, registrationNumber, motivation } = this.form.getRawValue();
+      const { kind, organizationName, registrationNumber, motivation, charterAccepted } =
+        this.form.getRawValue();
       await firstValueFrom(
         this.api.submit(
           kind,
           organizationName,
           kind === 'Individual' ? null : registrationNumber.trim(),
           motivation,
+          charterAccepted,
         ),
       );
       this.notifications.success('intermediary.submitted');
       this.applications.reload();
+    } finally {
+      this.submitting.set(false);
+    }
+  }
+
+  protected async acceptCharter(): Promise<void> {
+    this.submitting.set(true);
+    try {
+      this.standing.set(await firstValueFrom(this.api.acceptCharter()));
+      this.notifications.success('charter.accepted');
     } finally {
       this.submitting.set(false);
     }

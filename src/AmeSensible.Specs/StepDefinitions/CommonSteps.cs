@@ -1,3 +1,4 @@
+using AmeSensible.Application.Commands.Intermediaries;
 using AmeSensible.Application.Common;
 using AmeSensible.Domain.Exceptions;
 using AmeSensible.Specs.Support;
@@ -13,7 +14,14 @@ public sealed class CommonSteps(AppDriver driver)
     public void GivenTheSensitiveSoul(string name) => driver.Register(name, TestRoles.SensitiveSoul);
 
     [Given("the intermediary {string}")]
-    public void GivenTheIntermediary(string name) => driver.Register(name, TestRoles.Intermediary);
+    public Task GivenTheIntermediary(string name)
+    {
+        driver.Register(name, TestRoles.Intermediary);
+        return driver.Send(name, new AcceptCharterCommand());
+    }
+
+    [Given("the intermediary {string} who has not accepted the charter")]
+    public void GivenTheIntermediaryWithoutCharter(string name) => driver.Register(name, TestRoles.Intermediary);
 
     [Given("the administrator {string}")]
     public void GivenTheAdministrator(string name) => driver.Register(name, TestRoles.Admin);

@@ -21,7 +21,8 @@ internal sealed class OfferRepository(AmeSensibleDbContext context) : IOfferRepo
 
         var query = context.Offers
             .AsSplitQuery()
-            .Where(o => o.Status == OfferStatus.Available
+            // The medicines published before they were refused are not offered any more.
+            .Where(o => o.Status == OfferStatus.Available && o.Category != HelpCategory.Medicine
                         && o.PublicPosition!.Latitude >= minLat && o.PublicPosition.Latitude <= maxLat
                         && o.PublicPosition.Longitude >= minLon && o.PublicPosition.Longitude <= maxLon);
         if (category is not null)

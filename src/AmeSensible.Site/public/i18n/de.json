@@ -210,7 +210,8 @@
       "where": "Wo abholen?",
       "where-hint": "Der genaue Standort wird nur dem reservierenden Vermittler angezeigt.",
       "submit": "Spende veröffentlichen",
-      "done": "Spende veröffentlicht. Danke!"
+      "done": "Spende veröffentlicht. Danke!",
+      "no-medicine": "Keine Medikamente, auch nicht unter „Sonstiges“: Fragen Sie Ihre Apotheke nach der Entsorgung."
     },
     "journey": "Weg der Spende",
     "journey-donor": "hat gespendet",
@@ -279,7 +280,8 @@
       "distributed": "Ihre Spende wurde von {{name}} am {{when}} verteilt. Danke!",
       "lost": "{{name}} hat Ihre Spende am {{when}} erhalten, konnte sie aber nicht verteilen.",
       "overdue": "Wir haben beim Vermittler nachgefragt. Wenn Ihnen etwas ungewöhnlich vorkommt, melden Sie es."
-    }
+    },
+    "mark-tip": "Gegen Weiterverkauf: Entfernen Sie das Preisschild und schreiben Sie möglichst „Spende, unverkäuflich“ auf die Verpackung."
   },
   "points": {
     "nearby": {
@@ -502,7 +504,8 @@
       "not-holder": "Nur der Besitzer der Spende kann das tun.",
       "withdraw-received": "Sie haben diese Spende erhalten: Teilen Sie stattdessen mit, was daraus wurde.",
       "not-received": "Das ist Ihre eigene Spende: Sie können sie einfach zurückziehen.",
-      "loss-note-required": "Erklären Sie, was passiert ist."
+      "loss-note-required": "Erklären Sie, was passiert ist.",
+      "medicine-refused": "Medikamente können hier nicht gespendet werden. Fragen Sie Ihre Apotheke nach der Entsorgung."
     },
     "distribution": {
       "category-mismatch": "Diese Spende passt nicht zu diesem Bedarf.",
@@ -527,7 +530,8 @@
       "allowance-out-of-range": "Die Höchstzahl muss zwischen 1 und 500 liegen.",
       "already-suspended": "Dieser Vermittler ist bereits gesperrt.",
       "not-suspended": "Dieser Vermittler ist nicht gesperrt.",
-      "self-management": "Das muss eine andere Administratorin oder ein anderer Administrator für Sie tun."
+      "self-management": "Das muss eine andere Administratorin oder ein anderer Administrator für Sie tun.",
+      "charter-required": "Akzeptieren Sie zuerst die Charta der Vermittler."
     },
     "abuse-report": {
       "already-reported": "Sie haben dies bereits gemeldet. Das Team kümmert sich darum.",
@@ -555,5 +559,16 @@
     "description": "Was ist passiert?",
     "submit": "Meldung senden",
     "done": "Meldung an das Team gesendet. Danke."
+  },
+  "charter": {
+    "title": "Charta der Vermittler",
+    "free": "Ich verkaufe keine Spende und verlange keine Gegenleistung.",
+    "news": "Ich teile ehrlich mit, was aus jeder erhaltenen Spende wird.",
+    "dignity": "Ich helfe ohne Diskriminierung, mit Respekt und ohne Nachweise oder Fotos zu verlangen.",
+    "sanction": "Wenn ich mich nicht daran halte, kann mein Zugang zu Spenden gesperrt werden.",
+    "required": "Akzeptieren Sie die Charta, um Spenden reservieren zu können.",
+    "accept": "Ich akzeptiere die Charta",
+    "accept-and-reserve": "Akzeptieren und reservieren",
+    "accepted": "Charta akzeptiert. Danke!"
   }
 }

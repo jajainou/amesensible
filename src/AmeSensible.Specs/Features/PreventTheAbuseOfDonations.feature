@@ -187,3 +187,27 @@ Scenario: An administrator closes a report
 Scenario: Only the administrators read the reports
 	When "Restos" reads the abuse reports
 	Then the request is rejected as forbidden
+
+# Charter: "Restos" accepted it when applying
+
+Scenario: An intermediary approved before the charter must accept it to reserve
+	Given the intermediary "FoodBank" who has not accepted the charter
+	When "FoodBank" reserves the offer "Pasta 5 kg"
+	Then the request is rejected by a business rule
+	And the offer "Pasta 5 kg" is still "Available"
+
+Scenario: Once the charter is accepted, the intermediary can reserve
+	Given the intermediary "FoodBank" who has not accepted the charter
+	And "FoodBank" accepts the charter
+	When "FoodBank" reserves the offer "Pasta 5 kg"
+	Then the offer "Pasta 5 kg" is "Reserved"
+
+# Medicines
+
+Scenario: Medicines cannot be donated
+	When "Alice" publishes a "Medicine" offer
+	Then the request is rejected by a business rule
+
+Scenario: A need of medicine can still be reported
+	When "Carol" reports a Soul In Need at latitude 50.851 and longitude 4.352 needing "Medicine"
+	Then a Soul In Need is created

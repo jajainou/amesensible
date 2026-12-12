@@ -210,7 +210,8 @@
       "where": "Where to collect it?",
       "where-hint": "The exact position is only shown to the intermediary who reserves.",
       "submit": "Publish the donation",
-      "done": "Donation published. Thank you!"
+      "done": "Donation published. Thank you!",
+      "no-medicine": "No medicine, even under “Other”: take it back to a pharmacy."
     },
     "journey": "Journey of the donation",
     "journey-donor": "gave",
@@ -279,7 +280,8 @@
       "distributed": "Your donation was given out by {{name}} on {{when}}. Thank you!",
       "lost": "{{name}} received your donation on {{when}} but could not give it out.",
       "overdue": "We have asked the intermediary for news. If something seems wrong to you, report it."
-    }
+    },
+    "mark-tip": "Against resale: remove the price tag and, if possible, write “Donation, not for sale” on the packaging."
   },
   "points": {
     "nearby": {
@@ -502,7 +504,8 @@
       "not-holder": "Only the holder of the donation can do this.",
       "withdraw-received": "You received this donation: tell what became of it instead.",
       "not-received": "This donation is yours: you can simply withdraw it.",
-      "loss-note-required": "Explain what happened."
+      "loss-note-required": "Explain what happened.",
+      "medicine-refused": "Medicine cannot be donated here. Take it back to a pharmacy."
     },
     "distribution": {
       "category-mismatch": "This donation does not match this need.",
@@ -527,7 +530,8 @@
       "allowance-out-of-range": "The maximum must be between 1 and 500.",
       "already-suspended": "This intermediary is already suspended.",
       "not-suspended": "This intermediary is not suspended.",
-      "self-management": "Another administrator must do this for you."
+      "self-management": "Another administrator must do this for you.",
+      "charter-required": "Accept the intermediaries' charter first."
     },
     "abuse-report": {
       "already-reported": "You already reported this. The team is looking into it.",
@@ -555,5 +559,16 @@
     "description": "What happened?",
     "submit": "Send the report",
     "done": "Report sent to the team. Thank you."
+  },
+  "charter": {
+    "title": "Intermediaries' charter",
+    "free": "I never sell a donation and ask for nothing in return.",
+    "news": "I tell honestly what becomes of every donation I receive.",
+    "dignity": "I help without discrimination, with respect, without asking for proof or photos.",
+    "sanction": "If I do not keep these commitments, my access to donations can be suspended.",
+    "required": "Accept the charter to be able to reserve donations.",
+    "accept": "I accept the charter",
+    "accept-and-reserve": "I accept and reserve",
+    "accepted": "Charter accepted. Thank you!"
   }
 }

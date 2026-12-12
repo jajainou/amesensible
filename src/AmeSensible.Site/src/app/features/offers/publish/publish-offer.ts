@@ -3,7 +3,7 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
-import { HELP_CATEGORIES, HelpCategory } from '../../../core/api/models';
+import { DONATION_CATEGORIES, HelpCategory } from '../../../core/api/models';
 import { OffersApi } from '../../../core/api/offers.api';
 import { Position } from '../../../core/geo/geolocation.service';
 import { NotificationService } from '../../../core/notifications/notification.service';
@@ -25,7 +25,7 @@ export class PublishOffer implements OnInit {
   /** Query parameter: preselected category (e.g. Skill). */
   readonly category = input<string>();
 
-  protected readonly categories = HELP_CATEGORIES;
+  protected readonly categories = DONATION_CATEGORIES;
   protected readonly position = signal<Position | null>(null);
   protected readonly submitted = signal(false);
   protected readonly submitting = signal(false);
@@ -44,7 +44,7 @@ export class PublishOffer implements OnInit {
 
   ngOnInit(): void {
     const category = this.category();
-    if (category && (HELP_CATEGORIES as readonly string[]).includes(category)) {
+    if (category && (DONATION_CATEGORIES as readonly string[]).includes(category)) {
       this.form.controls.category.setValue(category as HelpCategory);
     }
   }

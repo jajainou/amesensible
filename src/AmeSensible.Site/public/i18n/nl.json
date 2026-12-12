@@ -210,7 +210,8 @@
       "where": "Waar ophalen?",
       "where-hint": "De exacte locatie is alleen zichtbaar voor de tussenpersoon die reserveert.",
       "submit": "Gift publiceren",
-      "done": "Gift gepubliceerd. Bedankt!"
+      "done": "Gift gepubliceerd. Bedankt!",
+      "no-medicine": "Geen geneesmiddelen, ook niet onder ‘Andere’: breng ze terug naar de apotheek."
     },
     "journey": "Traject van de gift",
     "journey-donor": "gaf",
@@ -279,7 +280,8 @@
       "distributed": "Uw gift is door {{name}} uitgedeeld op {{when}}. Bedankt!",
       "lost": "{{name}} heeft uw gift ontvangen op {{when}} maar kon ze niet uitdelen.",
       "overdue": "We hebben de tussenpersoon om nieuws gevraagd. Lijkt er iets niet te kloppen? Meld het."
-    }
+    },
+    "mark-tip": "Tegen doorverkoop: verwijder het prijskaartje en schrijf indien mogelijk ‘Gift, niet te koop’ op de verpakking."
   },
   "points": {
     "nearby": {
@@ -502,7 +504,8 @@
       "not-holder": "Enkel de houder van de gift kan dit doen.",
       "withdraw-received": "U hebt deze gift ontvangen: vertel liever wat ermee gebeurd is.",
       "not-received": "Dit is uw eigen gift: u kunt ze gewoon intrekken.",
-      "loss-note-required": "Leg uit wat er gebeurd is."
+      "loss-note-required": "Leg uit wat er gebeurd is.",
+      "medicine-refused": "Geneesmiddelen kunnen hier niet worden gegeven. Breng ze terug naar de apotheek."
     },
     "distribution": {
       "category-mismatch": "Deze gift past niet bij deze nood.",
@@ -527,7 +530,8 @@
       "allowance-out-of-range": "Het maximum moet tussen 1 en 500 liggen.",
       "already-suspended": "Deze tussenpersoon is al opgeschort.",
       "not-suspended": "Deze tussenpersoon is niet opgeschort.",
-      "self-management": "Een andere beheerder moet dit voor u doen."
+      "self-management": "Een andere beheerder moet dit voor u doen.",
+      "charter-required": "Aanvaard eerst het handvest van de tussenpersonen."
     },
     "abuse-report": {
       "already-reported": "U hebt dit al gemeld. Het team bekijkt het.",
@@ -555,5 +559,16 @@
     "description": "Wat is er gebeurd?",
     "submit": "Melding versturen",
     "done": "Melding naar het team gestuurd. Bedankt."
+  },
+  "charter": {
+    "title": "Handvest van de tussenpersonen",
+    "free": "Ik verkoop geen enkele gift en vraag niets in ruil.",
+    "news": "Ik vertel eerlijk wat er met elke ontvangen gift gebeurt.",
+    "dignity": "Ik help zonder discriminatie, met respect, zonder bewijs of foto's te vragen.",
+    "sanction": "Als ik deze afspraken niet nakom, kan mijn toegang tot giften worden opgeschort.",
+    "required": "Aanvaard het handvest om giften te kunnen reserveren.",
+    "accept": "Ik aanvaard het handvest",
+    "accept-and-reserve": "Ik aanvaard en reserveer",
+    "accepted": "Handvest aanvaard. Bedankt!"
   }
 }

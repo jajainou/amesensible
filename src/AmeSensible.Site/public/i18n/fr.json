@@ -210,7 +210,8 @@
       "where": "Où le récupérer ?",
       "where-hint": "La position exacte n'est montrée qu'à l'intermédiaire qui réserve.",
       "submit": "Publier le don",
-      "done": "Don publié. Merci !"
+      "done": "Don publié. Merci !",
+      "no-medicine": "Pas de médicaments, même sous « Autre » : rapportez-les en pharmacie."
     },
     "journey": "Parcours du don",
     "journey-donor": "a donné",
@@ -279,7 +280,8 @@
       "distributed": "Votre don a été distribué par {{name}} le {{when}}. Merci !",
       "lost": "{{name}} a reçu votre don le {{when}} mais n'a pas pu le distribuer.",
       "overdue": "Nous avons demandé des nouvelles à l'intermédiaire. Si quelque chose vous semble anormal, signalez-le."
-    }
+    },
+    "mark-tip": "Contre la revente : retirez l'étiquette de prix et, si possible, écrivez « Don, ne peut être vendu » sur l'emballage."
   },
   "points": {
     "nearby": {
@@ -502,7 +504,8 @@
       "not-holder": "Seule la personne qui détient le don peut faire cela.",
       "withdraw-received": "Vous avez reçu ce don : dites plutôt ce qu'il est devenu.",
       "not-received": "Ce don est le vôtre : vous pouvez simplement le retirer.",
-      "loss-note-required": "Expliquez ce qui s'est passé."
+      "loss-note-required": "Expliquez ce qui s'est passé.",
+      "medicine-refused": "Les médicaments ne peuvent pas être donnés ici. Rapportez-les en pharmacie."
     },
     "distribution": {
       "category-mismatch": "Ce don ne correspond pas à ce besoin.",
@@ -527,7 +530,8 @@
       "allowance-out-of-range": "Le maximum doit être compris entre 1 et 500.",
       "already-suspended": "Cet intermédiaire est déjà suspendu.",
       "not-suspended": "Cet intermédiaire n'est pas suspendu.",
-      "self-management": "Un autre administrateur doit le faire pour vous."
+      "self-management": "Un autre administrateur doit le faire pour vous.",
+      "charter-required": "Acceptez d'abord la charte des intermédiaires."
     },
     "abuse-report": {
       "already-reported": "Vous l'avez déjà signalé. L'équipe s'en occupe.",
@@ -555,5 +559,16 @@
     "description": "Que s'est-il passé ?",
     "submit": "Envoyer le signalement",
     "done": "Signalement envoyé à l'équipe. Merci."
+  },
+  "charter": {
+    "title": "Charte des intermédiaires",
+    "free": "Je ne vends aucun don et je ne demande rien en échange.",
+    "news": "Je dis honnêtement ce que devient chaque don que je reçois.",
+    "dignity": "J'aide sans discrimination, avec respect, sans demander de justificatif ni de photo.",
+    "sanction": "Si je ne respecte pas ces engagements, mon accès aux dons peut être suspendu.",
+    "required": "Acceptez la charte pour pouvoir réserver des dons.",
+    "accept": "J'accepte la charte",
+    "accept-and-reserve": "J'accepte et je réserve",
+    "accepted": "Charte acceptée. Merci !"
   }
 }

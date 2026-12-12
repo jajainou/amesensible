@@ -44,13 +44,7 @@ public sealed class OfferActionsHandler(
         currentUser.EnsureIntermediary();
         var intermediary = currentUser.AsSensitiveSoul();
 
-        var standing = await standingRepository.GetByUserAsync(intermediary.Id, cancellationToken);
-        if (standing is null)
-        {
-            standing = IntermediaryStanding.For(intermediary);
-            standingRepository.Add(standing);
-        }
-
+        var standing = await standingRepository.GetOrAddAsync(intermediary, cancellationToken);
         var now = timeProvider.GetUtcNow();
         standing.AuthorizeReservation(await offerRepository.GetActivityAsync(intermediary.Id, now, cancellationToken), now);
 

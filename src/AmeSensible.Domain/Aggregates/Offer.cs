@@ -95,6 +95,7 @@ public sealed class Offer : AggregateRoot
     {
         ArgumentNullException.ThrowIfNull(donor);
         ArgumentNullException.ThrowIfNull(pickupPosition);
+        EnsureCanBeDonated(category);
 
         return new Offer(donor, category, NormalizeTitle(title), NormalizeDescription(description), pickupPosition, now);
     }
@@ -103,6 +104,7 @@ public sealed class Offer : AggregateRoot
     public void Reserve(SensitiveSoul intermediary, DateTimeOffset now)
     {
         EnsureStatus(OfferStatus.Available, "offer.not-available", "Only an available offer can be reserved.");
+        EnsureCanBeDonated(Category);
         if (Holder.Is(intermediary.Id))
             throw new DomainException("offer.reserve-own", "You cannot reserve an offer you hold.");
 
@@ -165,6 +167,7 @@ public sealed class Offer : AggregateRoot
         ArgumentNullException.ThrowIfNull(pickupPosition);
         EnsureStatus(OfferStatus.InStock, "offer.not-in-stock", "Only an offer in stock can be published again.");
         EnsureHolder(actor);
+        EnsureCanBeDonated(Category);
 
         SetPickupPosition(pickupPosition);
         Status = OfferStatus.Available;
@@ -274,6 +277,18 @@ public sealed class Offer : AggregateRoot
     {
         PickupPosition = position;
         PublicPosition = position.Blur();
+    }
+
+    /// <summary>
+    /// Medicines do not change hands between members: health risk and trafficking. A need of medicine can still be
+    /// reported, and the PDD of the health sector can distribute them.
+    /// </summary>
+    public static bool CanBeDonated(HelpCategory category) => category != HelpCategory.Medicine;
+
+    private static void EnsureCanBeDonated(HelpCategory category)
+    {
+        if (!CanBeDonated(category))
+            throw new DomainException("offer.medicine-refused", "Medicines cannot be donated: bring them back to a pharmacy.");
     }
 
     private void EnsureHolder(SensitiveSoul actor)

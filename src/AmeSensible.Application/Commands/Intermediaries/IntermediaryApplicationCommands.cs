@@ -9,7 +9,7 @@ using MediatR;
 namespace AmeSensible.Application.Commands.Intermediaries;
 
 /// <summary>A Sensitive Soul applies to become an INT.</summary>
-public sealed record SubmitIntermediaryApplicationCommand(IntermediaryKind Kind, string OrganizationName, string? RegistrationNumber, string Motivation)
+public sealed record SubmitIntermediaryApplicationCommand(IntermediaryKind Kind, string OrganizationName, string? RegistrationNumber, string Motivation, bool CharterAccepted)
     : IRequest<IntermediaryApplicationDto>;
 
 /// <summary>An administrator approves an application: the intermediary role is granted in the IDP.</summary>
@@ -20,6 +20,7 @@ public sealed record RejectIntermediaryApplicationCommand(long Id, string Note) 
 
 public sealed class IntermediaryApplicationCommandsHandler(
     IIntermediaryApplicationRepository repository,
+    IIntermediaryStandingRepository standingRepository,
     IIdentityProviderAdmin identityProviderAdmin,
     IUnitOfWork unitOfWork,
     ICurrentUser currentUser,
@@ -39,7 +40,7 @@ public sealed class IntermediaryApplicationCommandsHandler(
             throw new ConflictException("intermediary-application.already-pending", "An application is already pending.");
 
         var application = IntermediaryApplication.Submit(
-            applicant, request.Kind, request.OrganizationName, request.RegistrationNumber, request.Motivation, timeProvider.GetUtcNow());
+            applicant, request.Kind, request.OrganizationName, request.RegistrationNumber, request.Motivation, request.CharterAccepted, timeProvider.GetUtcNow());
         repository.Add(application);
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
@@ -53,6 +54,11 @@ public sealed class IntermediaryApplicationCommandsHandler(
         var application = await repository.GetRequiredAsync(request.Id, cancellationToken);
 
         application.Approve(reviewer, request.Note, timeProvider.GetUtcNow());
+        if (application.CharterAcceptedAt is { } acceptedAt)
+        {
+            var standing = await standingRepository.GetOrAddAsync(application.Applicant, cancellationToken);
+            standing.AcceptCharter(acceptedAt);
+        }
 
         // The role is granted first: the operation is idempotent, so if saving fails the admin can simply retry.
         await identityProviderAdmin.AssignRoleAsync(application.Applicant.Id, Roles.Intermediary, cancellationToken);

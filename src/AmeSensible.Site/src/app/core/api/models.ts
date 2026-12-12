@@ -11,6 +11,9 @@ export const HELP_CATEGORIES = [
 ] as const;
 export type HelpCategory = (typeof HELP_CATEGORIES)[number];
 
+/** Medicines are refused: they can be needed, and distributed by health centers, but not donated. */
+export const DONATION_CATEGORIES = HELP_CATEGORIES.filter((c) => c !== 'Medicine');
+
 export type SoulInNeedStatus = 'Active' | 'Expired' | 'Closed' | 'Gone';
 export type NeedStatus = 'Open' | 'TakenCharge' | 'Fulfilled' | 'Cancelled';
 export type OfferStatus = 'Available' | 'Reserved' | 'InStock' | 'Distributed' | 'Withdrawn' | 'Lost';
@@ -189,6 +192,8 @@ export interface IntermediaryStanding {
   allowance: number;
   /** Set by an administrator, null when the allowance is progressive. */
   customAllowance: number | null;
+  /** Required to reserve donations. */
+  charterAcceptedAt: string | null;
   isSuspended: boolean;
   suspendedAt: string | null;
   suspensionReason: string | null;
@@ -201,7 +206,7 @@ export type IntermediaryAlert =
   | 'AbuseReports';
 
 /** An intermediary as seen by the administrators. */
-export interface IntermediaryOverview extends IntermediaryStanding {
+export interface IntermediaryOverview extends Omit<IntermediaryStanding, 'charterAcceptedAt'> {
   /** In its hands for too long. */
   dormant: number;
   /** Distributed to people it reported itself. */

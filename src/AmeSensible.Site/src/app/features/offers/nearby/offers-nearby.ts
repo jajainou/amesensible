@@ -9,7 +9,7 @@ import {
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { HELP_CATEGORIES, HelpCategory } from '../../../core/api/models';
+import { DONATION_CATEGORIES, HelpCategory } from '../../../core/api/models';
 import { apiResource } from '../../../core/api/api-resource';
 import { OffersApi } from '../../../core/api/offers.api';
 import { SoulsInNeedApi } from '../../../core/api/souls-in-need.api';
@@ -61,7 +61,7 @@ export class OffersNearby implements OnInit {
   protected readonly radius = signal(5000);
   /** Small screens: the list comes first, the map on demand. */
   protected readonly mapOpen = signal(false);
-  protected readonly categories = HELP_CATEGORIES;
+  protected readonly categories = DONATION_CATEGORIES;
 
   protected readonly offers = apiResource({
     params: () => ({

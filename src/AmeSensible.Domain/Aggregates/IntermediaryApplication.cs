@@ -24,13 +24,16 @@ public sealed class IntermediaryApplication : AggregateRoot
     public string? RegistrationNumber { get; private set; }
 
     public string Motivation { get; private set; } = null!;
+    /// <summary><c>null</c> for the applications submitted before the charter existed.</summary>
+    public DateTimeOffset? CharterAcceptedAt { get; private set; }
+
     public IntermediaryApplicationStatus Status { get; private set; }
     public DateTimeOffset SubmittedAt { get; private set; }
     public SensitiveSoul? ReviewedBy { get; private set; }
     public DateTimeOffset? ReviewedAt { get; private set; }
     public string? ReviewNote { get; private set; }
 
-    public static IntermediaryApplication Submit(SensitiveSoul applicant, IntermediaryKind kind, string organizationName, string? registrationNumber, string motivation, DateTimeOffset now)
+    public static IntermediaryApplication Submit(SensitiveSoul applicant, IntermediaryKind kind, string organizationName, string? registrationNumber, string motivation, bool charterAccepted, DateTimeOffset now)
     {
         ArgumentNullException.ThrowIfNull(applicant);
 
@@ -42,6 +45,9 @@ public sealed class IntermediaryApplication : AggregateRoot
             throw new DomainException("intermediary-application.motivation-required", "The motivation is required.");
         if (motivation.Trim().Length > MotivationMaxLength)
             throw new DomainException("intermediary-application.motivation-too-long", $"The motivation cannot exceed {MotivationMaxLength} characters.");
+
+        if (!charterAccepted)
+            throw new DomainException("intermediary.charter-required", "The charter must be accepted to become an intermediary.");
 
         // An individual (or a group without legal existence) can apply: its allowance is low at first.
         var isOrganization = kind != IntermediaryKind.Individual;
@@ -56,6 +62,7 @@ public sealed class IntermediaryApplication : AggregateRoot
             RegistrationNumber = isOrganization ? ValueObjects.RegistrationNumber.Normalize(registrationNumber!) : null,
             Motivation = motivation.Trim(),
             Status = IntermediaryApplicationStatus.Pending,
+            CharterAcceptedAt = now,
             SubmittedAt = now,
         };
     }

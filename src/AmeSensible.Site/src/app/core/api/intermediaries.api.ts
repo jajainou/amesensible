@@ -25,12 +25,14 @@ export class IntermediariesApi {
     organizationName: string,
     registrationNumber: string | null,
     motivation: string,
+    charterAccepted: boolean,
   ): Observable<IntermediaryApplication> {
     return this.http.post<IntermediaryApplication>(this.base, {
       kind,
       organizationName,
       registrationNumber,
       motivation,
+      charterAccepted,
     });
   }
 
@@ -48,6 +50,10 @@ export class IntermediariesApi {
 
   myStanding(): Observable<IntermediaryStanding> {
     return this.http.get<IntermediaryStanding>(`${this.standings}/me`);
+  }
+
+  acceptCharter(): Observable<IntermediaryStanding> {
+    return this.http.post<IntermediaryStanding>(`${this.standings}/me/accept-charter`, {});
   }
 
   all(): Observable<IntermediaryOverview[]> {

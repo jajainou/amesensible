@@ -42,3 +42,9 @@ Scenario: A registration number must look like one
 Scenario: The administrators know that a registration number is already used by someone else
 	When "Bob" applies to become an intermediary for the "Association" "Les Restos" with the registration number "BE 0403.170.701"
 	Then "Admin" sees that the application of "Bob" uses the same number as "Alice"
+
+# Charter
+
+Scenario: The charter must be accepted to become an intermediary
+	When "Bob" applies to become an intermediary for the "Association" "Soup for all" without accepting the charter
+	Then the request is rejected as invalid

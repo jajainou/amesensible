@@ -13,11 +13,13 @@ import {
   OfferLossReason,
   SoulInNeed,
 } from '../../../core/api/models';
+import { IntermediariesApi } from '../../../core/api/intermediaries.api';
 import { OfferAction, OffersApi } from '../../../core/api/offers.api';
 import { AuthService } from '../../../core/auth/auth.service';
 import { GeolocationService, Position } from '../../../core/geo/geolocation.service';
 import { LanguageService } from '../../../core/i18n/language.service';
 import { NotificationService } from '../../../core/notifications/notification.service';
+import { Charter } from '../../../shared/charter/charter';
 import { MapMarker, MapView } from '../../../shared/map/map-view';
 import { DistancePipe } from '../../../shared/pipes/distance.pipe';
 import { PositionPicker } from '../../../shared/position-picker/position-picker';
@@ -42,6 +44,7 @@ import { ReportAbuse } from '../../../shared/report-abuse/report-abuse';
     RelativeTimePipe,
     LoadError,
     ReportAbuse,
+    Charter,
   ],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './offer-detail.html',
@@ -49,6 +52,7 @@ import { ReportAbuse } from '../../../shared/report-abuse/report-abuse';
 export class OfferDetail {
   private readonly api = inject(OffersApi);
   private readonly pointsApi = inject(DistributionPointsApi);
+  private readonly intermediariesApi = inject(IntermediariesApi);
   private readonly notifications = inject(NotificationService);
   private readonly geolocation = inject(GeolocationService);
   protected readonly auth = inject(AuthService);
@@ -150,6 +154,34 @@ export class OfferDetail {
       'offers.declare-lost-done',
     );
     this.ending.set(null);
+  }
+
+  /** Shown before the first reservation of an intermediary who has not accepted the charter yet. */
+  protected readonly charterOpen = signal(false);
+
+  protected async reserve(): Promise<void> {
+    this.busy.set(true);
+    try {
+      const standing = await firstValueFrom(this.intermediariesApi.myStanding());
+      if (!standing.charterAcceptedAt && !standing.isSuspended) {
+        this.charterOpen.set(true);
+        return;
+      }
+    } finally {
+      this.busy.set(false);
+    }
+    await this.act('reserve');
+  }
+
+  protected async acceptCharterAndReserve(): Promise<void> {
+    this.busy.set(true);
+    try {
+      await firstValueFrom(this.intermediariesApi.acceptCharter());
+      this.charterOpen.set(false);
+    } finally {
+      this.busy.set(false);
+    }
+    await this.act('reserve');
   }
 
   protected act(action: OfferAction): Promise<void> {

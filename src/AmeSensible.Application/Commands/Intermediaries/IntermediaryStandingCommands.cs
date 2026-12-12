@@ -8,6 +8,9 @@ using MediatR;
 
 namespace AmeSensible.Application.Commands.Intermediaries;
 
+/// <summary>An INT commits itself not to sell the donations, if it did not when applying.</summary>
+public sealed record AcceptCharterCommand : IRequest<IntermediaryStandingDto>;
+
 /// <summary>An administrator suspends an INT: it cannot reserve any more, and its reservations are released.</summary>
 public sealed record SuspendIntermediaryCommand(string UserId, string Reason) : IRequest<IntermediaryStandingDto>;
 
@@ -23,10 +26,24 @@ public sealed class IntermediaryStandingCommandsHandler(
     IUnitOfWork unitOfWork,
     ICurrentUser currentUser,
     TimeProvider timeProvider)
-    : IRequestHandler<SuspendIntermediaryCommand, IntermediaryStandingDto>,
+    : IRequestHandler<AcceptCharterCommand, IntermediaryStandingDto>,
+      IRequestHandler<SuspendIntermediaryCommand, IntermediaryStandingDto>,
       IRequestHandler<ReinstateIntermediaryCommand, IntermediaryStandingDto>,
       IRequestHandler<SetIntermediaryAllowanceCommand, IntermediaryStandingDto>
 {
+    public async Task<IntermediaryStandingDto> Handle(AcceptCharterCommand request, CancellationToken cancellationToken)
+    {
+        currentUser.EnsureIntermediary();
+        var me = currentUser.AsSensitiveSoul();
+        var now = timeProvider.GetUtcNow();
+
+        var standing = await standingRepository.GetOrAddAsync(me, cancellationToken);
+        standing.AcceptCharter(now);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+
+        return IntermediaryStandingDto.From(standing, await offerRepository.GetActivityAsync(me.Id, now, cancellationToken));
+    }
+
     public Task<IntermediaryStandingDto> Handle(SuspendIntermediaryCommand request, CancellationToken cancellationToken) =>
         Execute(request.UserId, async (standing, admin) =>
         {

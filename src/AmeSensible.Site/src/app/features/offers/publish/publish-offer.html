@@ -24,6 +24,7 @@
           </button>
         }
       </div>
+      <span class="hint">{{ 'offers.publish.no-medicine' | translate }}</span>
       @if (submitted() && form.controls.category.invalid) {
         <span class="error">{{ 'validation.category-required' | translate }}</span>
       }
@@ -55,6 +56,10 @@
         <span class="error">{{ 'validation.position-required' | translate }}</span>
       }
     </fieldset>
+
+    @if (form.controls.category.value !== 'Skill') {
+      <p class="privacy-note">{{ 'offers.mark-tip' | translate }}</p>
+    }
 
     <div class="row">
       <button type="submit" class="btn btn-gold" [disabled]="submitting()">

@@ -92,4 +92,20 @@ describe('OfferDetail', () => {
     const request = backend.expectOne('/api/offers/5/distribute-at-point');
     expect(request.request.body).toEqual({ distributionPointId: 1 });
   });
+
+  it('shows the charter before the first reservation, then reserves', async () => {
+    const { fixture, element, backend, button, refresh } = await render(
+      offer({ status: 'Available', heldByMe: false, handovers: [] }),
+    );
+
+    button('offers.reserve')!.click();
+    backend.expectOne('/api/intermediaries/me').flush({ charterAcceptedAt: null });
+    await refresh();
+    expect(element.textContent).toContain('charter.free');
+
+    button('charter.accept-and-reserve')!.click();
+    backend.expectOne('/api/intermediaries/me/accept-charter').flush({});
+    await fixture.whenStable();
+    backend.expectOne('/api/offers/5/reserve');
+  });
 });

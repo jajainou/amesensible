@@ -76,7 +76,7 @@
 
         <div class="row">
           @if (canReserve()) {
-            <button type="button" class="btn btn-gold" [disabled]="busy()" (click)="act('reserve')">
+            <button type="button" class="btn btn-gold" [disabled]="busy()" (click)="reserve()">
               {{ 'offers.reserve' | translate }}
             </button>
           }
@@ -226,6 +226,31 @@
               </button>
             </div>
           </div>
+        }
+
+        @if (canReserve() && charterOpen()) {
+          <section class="panel stack-sm" aria-labelledby="charter-title">
+            <h3 id="charter-title">{{ 'charter.title' | translate }}</h3>
+            <p>{{ 'charter.required' | translate }}</p>
+            <ams-charter />
+            <div class="row">
+              <button
+                type="button"
+                class="btn btn-gold"
+                [disabled]="busy()"
+                (click)="acceptCharterAndReserve()"
+              >
+                {{ 'charter.accept-and-reserve' | translate }}
+              </button>
+              <button type="button" class="btn btn-quiet" (click)="charterOpen.set(false)">
+                {{ 'common.cancel' | translate }}
+              </button>
+            </div>
+          </section>
+        }
+
+        @if (o.status === 'Reserved' && o.heldByMe && o.category !== 'Skill') {
+          <p class="privacy-note">{{ 'offers.mark-tip' | translate }}</p>
         }
 
         @if (o.status === 'Available' && !o.heldByMe && !auth.isIntermediary()) {

@@ -23,6 +23,9 @@ public sealed class IntermediaryStanding : AggregateRoot
     /// <summary>Allowance granted by an administrator (e.g. to a known association), instead of the progressive one.</summary>
     public int? CustomAllowance { get; private set; }
 
+    /// <summary>When the INT committed itself not to sell the donations. Required to reserve.</summary>
+    public DateTimeOffset? CharterAcceptedAt { get; private set; }
+
     public DateTimeOffset? SuspendedAt { get; private set; }
     public SensitiveSoul? SuspendedBy { get; private set; }
     public string? SuspensionReason { get; private set; }
@@ -50,12 +53,17 @@ public sealed class IntermediaryStanding : AggregateRoot
 
     public int AllowanceFor(int distributed) => CustomAllowance ?? ProgressiveAllowance(distributed);
 
+    /// <summary>The first acceptance is kept.</summary>
+    public void AcceptCharter(DateTimeOffset at) => CharterAcceptedAt ??= at;
+
     public void AuthorizeReservation(IntermediaryActivity activity, DateTimeOffset now)
     {
         ArgumentNullException.ThrowIfNull(activity);
 
         if (IsSuspended)
             throw new DomainForbiddenException("intermediary.suspended", "This intermediary is suspended.");
+        if (CharterAcceptedAt is null)
+            throw new DomainException("intermediary.charter-required", "The charter must be accepted before reserving an offer.");
         if (activity.InHands >= AllowanceFor(activity.Distributed))
             throw new DomainException("intermediary.allowance-reached", "Tell what became of the offers already received before reserving another one.");
 

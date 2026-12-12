@@ -8,6 +8,21 @@
     <section class="panel">
       <p>{{ 'intermediary.you-are' | translate }}</p>
       @if (standing.value(); as s) {
+        @if (!s.charterAcceptedAt) {
+          <h2>{{ 'charter.title' | translate }}</h2>
+          <p>{{ 'charter.required' | translate }}</p>
+          <ams-charter />
+          <div class="row">
+            <button
+              type="button"
+              class="btn btn-primary"
+              [disabled]="submitting()"
+              (click)="acceptCharter()"
+            >
+              {{ 'charter.accept' | translate }}
+            </button>
+          </div>
+        }
         @if (s.isSuspended) {
           <p role="status">
             <strong>{{ 'intermediary.suspended' | translate }}</strong>
@@ -104,6 +119,17 @@
           <textarea id="motivation" formControlName="motivation" maxlength="2000"></textarea>
           <span class="hint">{{ 'intermediary.motivation-hint' | translate }}</span>
           @if (submitted() && form.controls.motivation.invalid) {
+            <span class="error">{{ 'validation.required' | translate }}</span>
+          }
+        </div>
+        <div class="field">
+          <h3>{{ 'charter.title' | translate }}</h3>
+          <ams-charter />
+          <label class="check">
+            <input type="checkbox" formControlName="charterAccepted" />
+            {{ 'charter.accept' | translate }}
+          </label>
+          @if (submitted() && form.controls.charterAccepted.invalid) {
             <span class="error">{{ 'validation.required' | translate }}</span>
           }
         </div>

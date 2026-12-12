@@ -12,6 +12,7 @@ public sealed record IntermediaryStandingDto(
     int Lost,
     int Allowance,
     int? CustomAllowance,
+    DateTimeOffset? CharterAcceptedAt,
     bool IsSuspended,
     DateTimeOffset? SuspendedAt,
     string? SuspensionReason)
@@ -24,6 +25,7 @@ public sealed record IntermediaryStandingDto(
         activity.Lost,
         standing.AllowanceFor(activity.Distributed),
         standing.CustomAllowance,
+        standing.CharterAcceptedAt,
         standing.IsSuspended,
         standing.SuspendedAt,
         standing.SuspensionReason);
