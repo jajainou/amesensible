@@ -4,6 +4,7 @@
 #   infra/server.sh smtp     configure l'envoi des e-mails de Keycloak (validation, mot de passe oublié)
 #   infra/server.sh admin    crée un administrateur ÂmeSensible (double authentification obligatoire)
 #   infra/server.sh theme    applique l'habillage ÂmeSensible à un realm Keycloak déjà créé
+#   infra/server.sh profile  applique les règles des comptes (nom d'utilisateur, e-mail…) du fichier de realm
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
@@ -80,8 +81,17 @@ print(json.dumps({"displayName": "ÂmeSensible", "displayNameHtml": "<a href=\""
       kcadm update realms/amesensible -f -
     echo 'Habillage appliqué.'
     ;;
+  profile)
+    kc_login
+    python3 -I -c '
+import json
+realm = json.load(open("infra/keycloak/realm-amesensible.prod.json", encoding="utf-8"))
+print(realm["components"]["org.keycloak.userprofile.UserProfileProvider"][0]["config"]["kc.user.profile.config"][0])' |
+      kcadm update users/profile -r amesensible -f -
+    echo 'Règles des comptes appliquées.'
+    ;;
   *)
-    sed -n '2,6s/^# \{0,1\}//p' "$0"
+    sed -n '2,7s/^# \{0,1\}//p' "$0"
     exit 2
     ;;
 esac
