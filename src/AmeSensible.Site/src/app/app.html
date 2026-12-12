@@ -2,18 +2,22 @@
 
 <header #header class="app-header">
   <a routerLink="/" class="app-title" [attr.aria-label]="'nav.home' | translate">
-    <span class="app-mark" aria-hidden="true">♥</span>ÂmeSensible
+    <ams-icon name="heart" class="app-mark filled" />ÂmeSensible
   </a>
 
   <nav class="app-nav" [attr.aria-label]="'nav.main' | translate">
     <a routerLink="/souls-in-need" routerLinkActive="active">{{ 'nav.help' | translate }}</a>
     <a routerLink="/offers" routerLinkActive="active">{{ 'nav.give' | translate }}</a>
-    <a routerLink="/distribution-points" routerLinkActive="active">{{ 'nav.points' | translate }}</a>
+    <a routerLink="/distribution-points" routerLinkActive="active">{{
+      'nav.points' | translate
+    }}</a>
     @if (auth.authenticated()) {
       <a routerLink="/my-activity" routerLinkActive="active">{{ 'nav.activity' | translate }}</a>
     }
     @if (auth.isAdmin()) {
-      <a routerLink="/admin/applications" routerLinkActive="active">{{ 'nav.admin' | translate }}</a>
+      <a routerLink="/admin/applications" routerLinkActive="active">{{
+        'nav.admin' | translate
+      }}</a>
     }
   </nav>
 
@@ -33,7 +37,9 @@
   <!-- Dropdown menu on small screens, inline from 1000px -->
   <div id="app-tools" class="app-tools" [class.open]="menuOpen()">
     @if (auth.isAdmin()) {
-      <a class="menu-link" routerLink="/admin/applications" routerLinkActive="active">{{ 'nav.admin' | translate }}</a>
+      <a class="menu-link" routerLink="/admin/applications" routerLinkActive="active">{{
+        'nav.admin' | translate
+      }}</a>
     }
     <label class="visually-hidden" for="language">{{ 'nav.language' | translate }}</label>
     <select id="language" class="language" (change)="changeLanguage($any($event.target).value)">
@@ -43,10 +49,16 @@
     </select>
     @if (auth.authenticated()) {
       <span class="user-name">{{ auth.displayName() }}</span>
-      <button type="button" class="btn btn-quiet btn-small" (click)="auth.logout()">{{ 'nav.logout' | translate }}</button>
+      <button type="button" class="btn btn-quiet btn-small" (click)="auth.logout()">
+        {{ 'nav.logout' | translate }}
+      </button>
     } @else if (auth.available()) {
-      <button type="button" class="btn btn-quiet btn-small" (click)="register()">{{ 'nav.register' | translate }}</button>
-      <button type="button" class="btn btn-primary btn-small" (click)="login()">{{ 'nav.login' | translate }}</button>
+      <button type="button" class="btn btn-quiet btn-small" (click)="register()">
+        {{ 'nav.register' | translate }}
+      </button>
+      <button type="button" class="btn btn-primary btn-small" (click)="login()">
+        {{ 'nav.login' | translate }}
+      </button>
     }
   </div>
 </header>
@@ -56,10 +68,18 @@
 </main>
 
 <nav class="tabbar" [attr.aria-label]="'nav.main' | translate">
-  <a routerLink="/souls-in-need" routerLinkActive="active"><span aria-hidden="true" class="tab-icon heart-red">♥</span>{{ 'nav.help' | translate }}</a>
-  <a routerLink="/offers" routerLinkActive="active"><span aria-hidden="true" class="tab-icon heart-gold">♥</span>{{ 'nav.give' | translate }}</a>
-  <a routerLink="/distribution-points" routerLinkActive="active"><span aria-hidden="true" class="tab-icon">⌂</span>{{ 'nav.points' | translate }}</a>
-  <a routerLink="/my-activity" routerLinkActive="active"><span aria-hidden="true" class="tab-icon">●</span>{{ 'nav.activity' | translate }}</a>
+  <a routerLink="/souls-in-need" routerLinkActive="active"
+    ><span class="tab-icon"><ams-icon name="heart" /></span>{{ 'nav.help' | translate }}</a
+  >
+  <a routerLink="/offers" routerLinkActive="active"
+    ><span class="tab-icon"><ams-icon name="gift" /></span>{{ 'nav.give' | translate }}</a
+  >
+  <a routerLink="/distribution-points" routerLinkActive="active"
+    ><span class="tab-icon"><ams-icon name="pin" /></span>{{ 'nav.points' | translate }}</a
+  >
+  <a routerLink="/my-activity" routerLinkActive="active"
+    ><span class="tab-icon"><ams-icon name="list" /></span>{{ 'nav.activity' | translate }}</a
+  >
 </nav>
 
 <ams-toasts />

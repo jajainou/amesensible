@@ -4,7 +4,7 @@ import { mockBackend } from '../support/api-mocks.ts';
 import { AmeSensibleWorld } from '../support/world.ts';
 
 Given('I open the home page', async function (this: AmeSensibleWorld) {
-  await mockBackend(this.page, this.distributionPoints);
+  await mockBackend(this.page, this.distributionPoints, () => this.apiDown);
   await this.page.goto('/');
 });
 

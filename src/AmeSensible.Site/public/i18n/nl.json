@@ -22,7 +22,9 @@
     "save": "Opslaan",
     "edit": "Wijzigen",
     "add": "Toevoegen",
-    "choose": "Kiezen…"
+    "choose": "Kiezen…",
+    "continue": "Verder",
+    "retry": "Opnieuw proberen"
   },
   "category": {
     "Food": "Voedsel",
@@ -37,7 +39,10 @@
   },
   "search": {
     "radius": "Afstand",
-    "category": "Soort hulp"
+    "category": "Soort hulp",
+    "all": "Alles",
+    "map": "Kaart tonen",
+    "hide-map": "Kaart verbergen"
   },
   "position": {
     "use-mine": "Mijn locatie gebruiken",
@@ -55,40 +60,35 @@
     "two-fingers": "Gebruik twee vingers om de kaart te verplaatsen"
   },
   "home": {
-    "title": "Welkom bij ÂmeSensible",
-    "lead": "Help een mens in nood, al is het maar één keer. Hier kan iedereen in de buurt melden, geven, herverdelen of hulp vinden.",
-    "chain-label": "Een gevoelige ziel geeft, een tussenpersoon verdeelt, een mens in nood ontvangt.",
-    "chain": {
-      "as": "U",
-      "int": "een vereniging",
-      "ab": "een mens in nood"
-    },
-    "situations": {
-      "title": "Wat is uw situatie?",
-      "see": "Ik zie iemand in nood",
-      "see-action": "Meld het aan het netwerk",
-      "surplus": "Ik heb thuis overschot",
-      "surplus-action": "Voedsel, kleding… geven",
-      "skills": "Ik heb nuttige vaardigheden",
-      "skills-action": "Mijn hulp aanbieden",
-      "help": "Ik wil gewoon helpen",
-      "help-action": "Noden in mijn buurt bekijken",
-      "need": "Ik heb hulp nodig",
-      "need-action": "Vind een hulppunt in de buurt, zonder account"
-    },
     "impact": {
       "title": "Wat het netwerk al deed",
       "text": "{{souls}} mensen geholpen, {{offers}} giften overhandigd, {{points}} hulppunten open."
     },
     "intermediary": "Vertegenwoordigt u een vereniging of bedrijf, of verdeelt u regelmatig?",
-    "intermediary-link": "Tussenpersoon worden"
+    "intermediary-link": "Tussenpersoon worden",
+    "title": "Hulp geven of krijgen in uw buurt",
+    "lead": "Kies wat bij u past. Eén keer helpen betekent al veel.",
+    "doors": {
+      "need": "Ik heb hulp nodig",
+      "need-action": "Maaltijden, onderdak, zorg in de buurt. Zonder account.",
+      "see": "Ik zie iemand in nood",
+      "see-action": "Meld het aan het netwerk in 3 stappen.",
+      "give": "Ik heb iets te geven",
+      "give-action": "Voedsel, kleding, vaardigheden…"
+    },
+    "around": "De noden in mijn buurt bekijken"
   },
   "souls": {
     "nearby": {
       "title": "Mensen in nood in uw buurt",
       "intro": "Neem een nood op u: dan ziet u de exacte locatie van de persoon.",
       "map": "Kaart van mensen in nood",
-      "empty": "Niemand gemeld in deze zone. Ziet u iemand in nood, meld het dan."
+      "empty": "Niemand gemeld in deze zone. Ziet u iemand in nood, meld het dan.",
+      "count": {
+        "one": "1 persoon heeft hulp nodig in uw buurt",
+        "other": "{{count}} personen hebben hulp nodig in uw buurt"
+      },
+      "help": "Bekijken en helpen"
     },
     "no-description": "Mens in nood",
     "open-needs": "{{count}} openstaande nood/noden",
@@ -106,19 +106,26 @@
     "report": {
       "action": "Een mens in nood melden",
       "title": "Een mens in nood melden",
-      "intro": "Geef aan waar de persoon is en wat die nodig heeft. Het netwerk neemt het over.",
       "where": "Waar is de persoon?",
       "where-hint": "Alleen u en de helpers zien de exacte locatie.",
       "needs": "Wat heeft deze persoon nodig?",
       "need-detail": "Detail voor “{{category}}” (optioneel)",
-      "description": "Hoe herkent u deze persoon? (optioneel)",
+      "description": "Beschrijving (optioneel)",
       "description-hint": "Nooit een naam of foto: bijvoorbeeld “man, rode rugzak, voor het station”.",
-      "submit": "Melden",
-      "done": "Melding naar het netwerk verstuurd.",
+      "submit": "Naar het netwerk sturen",
       "existing-title": "Hier is al iemand gemeld",
       "existing-text": "Is het dezelfde persoon? U kunt de noden aanvullen in plaats van een dubbele melding.",
       "same-person": "Het is deze persoon",
-      "another-person": "Het is iemand anders: melden"
+      "another-person": "Het is iemand anders: melden",
+      "step": "Stap {{step}} van {{total}}",
+      "urgent": "Wat is dringend? (kou, gezondheid, honger…)",
+      "details": "Details toevoegen",
+      "summary": "U meldt",
+      "sent-title": "Bedankt, het netwerk is op de hoogte",
+      "sent-text": "Iedereen in de buurt die wil helpen, kan het nu op zich nemen. Volg het verloop in \"Mijn activiteit\".",
+      "see-report": "De melding bekijken",
+      "find-point": "Een hulppunt in de buurt vinden",
+      "recognise": "Hoe herkennen we deze persoon?"
     },
     "detail": {
       "reported": "Gemeld op {{date}}",
@@ -138,7 +145,14 @@
       "absence-reported": "U meldde dat u deze persoon niet vond. Ziet u hem of haar terug, bevestig dan de aanwezigheid.",
       "move": "De persoon is verplaatst",
       "move-where": "Waar bevindt de persoon zich nu?",
-      "move-done": "Locatie bijgewerkt."
+      "move-done": "Locatie bijgewerkt.",
+      "how": "Hoe het verloopt",
+      "how-reported": "Gemeld aan het netwerk",
+      "how-helper": "Iemand neemt het op zich",
+      "how-helper-hint": "Misschien bent u dat.",
+      "how-done": "Noden vervuld",
+      "how-done-hint": "De helper tikt op de knop om te bevestigen.",
+      "on-site": "Bent u ter plaatse?"
     },
     "need": {
       "status": {
@@ -162,13 +176,15 @@
       "urgent-check": "Dringend (kou, gezondheid, honger…)",
       "taken-by-me-until": "U neemt het op zich tot {{date}}",
       "extend": "Met 3 dagen verlengen",
-      "extend-done": "Bedankt, uw engagement is met 3 dagen verlengd."
-    }
+      "extend-done": "Bedankt, uw engagement is met 3 dagen verlengd.",
+      "take-hint": "U krijgt 3 dagen om te helpen en ziet dan de exacte locatie.",
+      "more": "Andere acties"
+    },
+    "last-news": "laatste nieuws {{when}}"
   },
   "offers": {
     "nearby": {
       "title": "Giften in uw buurt",
-      "intro": "Giften worden opgehaald door tussenpersonen die ze herverdelen. U kunt de uwe ook rechtstreeks aan iemand geven.",
       "intro-intermediary": "Reserveer de giften om op te halen en geef ze aan wie ze nodig heeft.",
       "map": "Kaart van giften",
       "empty": "Geen giften beschikbaar in deze zone."
@@ -223,11 +239,25 @@
       "exact": "Exacte locatie, enkel zichtbaar voor de houder en de reserverende tussenpersoon.",
       "blurred": "Locatie bij benadering (≈ 100 m): het exacte adres volgt bij reservering."
     },
-    "not-found": "Deze gift bestaat niet of is niet meer zichtbaar."
+    "not-found": "Deze gift bestaat niet of is niet meer zichtbaar.",
+    "give-title": "Wat wilt u geven?",
+    "expected": {
+      "title": "Nodig in uw buurt",
+      "count": {
+        "one": "1 aanvraag, op {{distance}}",
+        "other": "{{count}} aanvragen, de dichtstbijzijnde op {{distance}}"
+      },
+      "empty": "Geen openstaande aanvragen in deze zone."
+    },
+    "then": {
+      "title": "Daarna zijn er twee mogelijkheden",
+      "direct": "U geeft het zelf aan iemand die het nodig heeft.",
+      "intermediary": "Een tussenpersoon haalt het op en verdeelt het. Alleen die ziet de exacte locatie."
+    }
   },
   "points": {
     "nearby": {
-      "title": "Hulp in de buurt vinden",
+      "title": "Wat hebt u nodig?",
       "intro": "Voedselbanken, sociale restaurants, buurtkoelkasten, opvang… Geen account nodig.",
       "map": "Kaart van hulppunten",
       "empty": "Geen bekend hulppunt in deze zone. Probeer een grotere afstand."
@@ -260,7 +290,14 @@
     "activate-done": "Hulppunt heropend.",
     "deactivate-done": "Hulppunt gesloten.",
     "saved": "Hulppunt opgeslagen.",
-    "not-found": "Dit hulppunt bestaat niet of is gesloten."
+    "not-found": "Dit hulppunt bestaat niet of is gesloten.",
+    "group": {
+      "Food": "Eten",
+      "Shelter": "Slapen",
+      "Hygiene": "Wassen",
+      "Medicine": "Zorg"
+    },
+    "no-hours": "Openingsuren niet bekend"
   },
   "activity": {
     "title": "Mijn activiteit",
@@ -272,7 +309,21 @@
     "offers": "Mijn giften",
     "no-offers": "U hebt nog niets gegeven.",
     "points": "Mijn hulppunten",
-    "no-points": "U beheert geen hulppunt."
+    "no-points": "U beheert geen hulppunt.",
+    "todo": {
+      "none": "Momenteel niets te doen",
+      "one": "1 ding te doen",
+      "other": "{{count}} dingen te doen"
+    },
+    "bring": "Helpen: {{category}}",
+    "ends": "Uw engagement eindigt {{when}}",
+    "see-where": "Bekijken waar",
+    "hand-over": "Overhandigen: {{title}}",
+    "collect": "Ophalen: {{title}}",
+    "impact": {
+      "one": "U hebt al 1 nood vervuld. Bedankt!",
+      "other": "U hebt al {{count}} noden vervuld. Bedankt!"
+    }
   },
   "intermediary": {
     "title": "Tussenpersoon worden",
@@ -366,5 +417,6 @@
       "already-intermediary": "U bent al tussenpersoon.",
       "already-pending": "Er is al een aanvraag in behandeling."
     }
-  }
+  },
+  "emergency": "Levensgevaar? Bel eerst"
 }

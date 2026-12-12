@@ -9,9 +9,14 @@
       <p>{{ 'intermediary.you-are' | translate }}</p>
       <div class="row">
         <a class="btn btn-gold" routerLink="/offers">{{ 'intermediary.collect' | translate }}</a>
-        <a class="btn btn-moss" routerLink="/distribution-points/new">{{ 'points.declare' | translate }}</a>
+        <a class="btn btn-moss" routerLink="/distribution-points/new">{{
+          'points.declare' | translate
+        }}</a>
       </div>
     </section>
+  } @else if (applications.error()) {
+    <!-- Without the known applications, the form could send a duplicate -->
+    <ams-load-error [resource]="applications" />
   } @else {
     @if (applications.value()?.length) {
       <section class="stack-sm" aria-labelledby="applications-title">
@@ -21,8 +26,12 @@
             <li class="item">
               <span class="item-title">{{ a.organizationName }}</span>
               <div class="row">
-                <span [class]="'status status-' + a.status.toLowerCase()">{{ 'intermediary.status.' + a.status | translate }}</span>
-                <span class="muted small">{{ a.submittedAt | date: 'mediumDate' : undefined : lang() }}</span>
+                <span [class]="'status status-' + a.status.toLowerCase()">{{
+                  'intermediary.status.' + a.status | translate
+                }}</span>
+                <span class="muted small">{{
+                  a.submittedAt | date: 'mediumDate' : undefined : lang()
+                }}</span>
               </div>
               @if (a.reviewNote) {
                 <p class="small">{{ a.reviewNote }}</p>
@@ -32,7 +41,9 @@
         </ul>
         @if (approved()) {
           <div class="row">
-            <button type="button" class="btn btn-primary" (click)="refreshAccess()">{{ 'intermediary.refresh-access' | translate }}</button>
+            <button type="button" class="btn btn-primary" (click)="refreshAccess()">
+              {{ 'intermediary.refresh-access' | translate }}
+            </button>
           </div>
         }
       </section>
@@ -65,7 +76,9 @@
           }
         </div>
         <div class="row">
-          <button type="submit" class="btn btn-primary" [disabled]="submitting()">{{ 'intermediary.submit' | translate }}</button>
+          <button type="submit" class="btn btn-primary" [disabled]="submitting()">
+            {{ 'intermediary.submit' | translate }}
+          </button>
         </div>
       </form>
     }

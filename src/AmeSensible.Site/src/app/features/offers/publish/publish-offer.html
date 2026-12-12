@@ -7,11 +7,20 @@
   <form class="stack" [formGroup]="form" (ngSubmit)="submit()" novalidate>
     <fieldset class="field">
       <legend>{{ 'offers.publish.category' | translate }}</legend>
-      <div class="chips" role="radiogroup">
+      <div
+        class="tiles"
+        role="radiogroup"
+        [attr.aria-label]="'offers.publish.category' | translate"
+      >
         @for (c of categories; track c) {
-          <button type="button" class="chip" role="radio" [attr.aria-checked]="form.controls.category.value === c"
-                  [attr.aria-pressed]="form.controls.category.value === c" (click)="form.controls.category.setValue(c)">
-            {{ 'category.' + c | translate }}
+          <button
+            type="button"
+            class="tile"
+            role="radio"
+            [attr.aria-checked]="form.controls.category.value === c"
+            (click)="form.controls.category.setValue(c)"
+          >
+            <ams-icon [name]="c" />{{ 'category.' + c | translate }}
           </button>
         }
       </div>
@@ -22,7 +31,12 @@
 
     <div class="field">
       <label for="title">{{ 'offers.publish.offer-title' | translate }}</label>
-      <input id="title" formControlName="title" maxlength="120" [attr.aria-invalid]="submitted() && form.controls.title.invalid" />
+      <input
+        id="title"
+        formControlName="title"
+        maxlength="120"
+        [attr.aria-invalid]="submitted() && form.controls.title.invalid"
+      />
       <span class="hint">{{ 'offers.publish.offer-title-hint' | translate }}</span>
       @if (submitted() && form.controls.title.invalid) {
         <span class="error">{{ 'validation.required' | translate }}</span>
@@ -43,7 +57,9 @@
     </fieldset>
 
     <div class="row">
-      <button type="submit" class="btn btn-gold" [disabled]="submitting()">{{ 'offers.publish.submit' | translate }}</button>
+      <button type="submit" class="btn btn-gold" [disabled]="submitting()">
+        {{ 'offers.publish.submit' | translate }}
+      </button>
       <a class="btn btn-quiet" routerLink="/offers">{{ 'common.cancel' | translate }}</a>
     </div>
   </form>

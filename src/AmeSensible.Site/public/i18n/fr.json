@@ -22,7 +22,9 @@
     "save": "Enregistrer",
     "edit": "Modifier",
     "add": "Ajouter",
-    "choose": "Choisir…"
+    "choose": "Choisir…",
+    "continue": "Continuer",
+    "retry": "Réessayer"
   },
   "category": {
     "Food": "Nourriture",
@@ -37,7 +39,10 @@
   },
   "search": {
     "radius": "Distance",
-    "category": "Type d'aide"
+    "category": "Type d'aide",
+    "all": "Tout",
+    "map": "Voir la carte",
+    "hide-map": "Masquer la carte"
   },
   "position": {
     "use-mine": "Utiliser ma position",
@@ -55,40 +60,35 @@
     "two-fingers": "Utilisez deux doigts pour déplacer la carte"
   },
   "home": {
-    "title": "Bienvenue sur ÂmeSensible",
-    "lead": "Aider une âme dans le besoin, ne serait-ce qu'une seule fois. Ici, chacun peut signaler, donner, redistribuer ou trouver de l'aide près de chez lui.",
-    "chain-label": "Une âme sensible donne, un intermédiaire redistribue, une âme dans le besoin reçoit.",
-    "chain": {
-      "as": "Vous",
-      "int": "une association",
-      "ab": "une âme dans le besoin"
-    },
-    "situations": {
-      "title": "Que se passe-t-il pour vous ?",
-      "see": "Je vois une personne dans le besoin",
-      "see-action": "Le signaler au réseau",
-      "surplus": "J'ai du surplus à la maison",
-      "surplus-action": "Donner nourriture, vêtements…",
-      "skills": "J'ai des compétences utiles",
-      "skills-action": "Proposer mon aide",
-      "help": "J'ai simplement envie d'aider",
-      "help-action": "Voir les besoins autour de moi",
-      "need": "J'ai besoin d'aide",
-      "need-action": "Trouver un point d'aide près d'ici, sans compte"
-    },
     "impact": {
       "title": "Ce que le réseau a déjà fait",
       "text": "{{souls}} âmes aidées, {{offers}} dons remis, {{points}} points d'aide ouverts."
     },
     "intermediary": "Vous représentez une association, une entreprise ou redistribuez régulièrement ?",
-    "intermediary-link": "Devenir intermédiaire"
+    "intermediary-link": "Devenir intermédiaire",
+    "title": "Donner ou recevoir de l'aide près de chez vous",
+    "lead": "Choisissez ce qui vous correspond. Aider une seule fois, c'est déjà beaucoup.",
+    "doors": {
+      "need": "J'ai besoin d'aide",
+      "need-action": "Repas, abri, soins près d'ici. Sans compte.",
+      "see": "Je vois quelqu'un dans le besoin",
+      "see-action": "Le signaler au réseau en 3 étapes.",
+      "give": "J'ai quelque chose à donner",
+      "give-action": "Nourriture, vêtements, compétences…"
+    },
+    "around": "Voir les besoins autour de moi"
   },
   "souls": {
     "nearby": {
       "title": "Les âmes dans le besoin autour de vous",
       "intro": "Prenez en charge un besoin : vous verrez alors la position exacte de la personne.",
       "map": "Carte des âmes dans le besoin",
-      "empty": "Personne n'a été signalé dans cette zone. Si vous croisez quelqu'un dans le besoin, signalez-le."
+      "empty": "Personne n'a été signalé dans cette zone. Si vous croisez quelqu'un dans le besoin, signalez-le.",
+      "count": {
+        "one": "1 personne a besoin d'aide près de vous",
+        "other": "{{count}} personnes ont besoin d'aide près de vous"
+      },
+      "help": "Voir et aider"
     },
     "no-description": "Âme dans le besoin",
     "open-needs": "{{count}} besoin(s) en attente",
@@ -106,19 +106,26 @@
     "report": {
       "action": "Signaler une âme dans le besoin",
       "title": "Signaler une âme dans le besoin",
-      "intro": "Indiquez où se trouve la personne et ce dont elle a besoin. Le réseau prendra le relais.",
       "where": "Où se trouve la personne ?",
       "where-hint": "Seuls vous et les personnes qui l'aident verront la position exacte.",
       "needs": "De quoi a-t-elle besoin ?",
       "need-detail": "Précision pour « {{category}} » (facultatif)",
-      "description": "Comment la reconnaître ? (facultatif)",
+      "description": "Description (facultatif)",
       "description-hint": "Jamais de nom ni de photo : par exemple « homme, sac à dos rouge, devant la gare ».",
-      "submit": "Signaler",
-      "done": "Signalement envoyé au réseau.",
+      "submit": "Envoyer au réseau",
       "existing-title": "Quelqu'un a déjà été signalé ici",
       "existing-text": "S'agit-il de la même personne ? Vous pouvez compléter ses besoins plutôt que créer un doublon.",
       "same-person": "C'est cette personne",
-      "another-person": "C'est une autre personne : signaler"
+      "another-person": "C'est une autre personne : signaler",
+      "step": "Étape {{step}} sur {{total}}",
+      "urgent": "Qu'est-ce qui est urgent ? (froid, santé, faim…)",
+      "details": "Ajouter des précisions",
+      "summary": "Vous signalez",
+      "sent-title": "Merci, le réseau est prévenu",
+      "sent-text": "Toute personne prête à aider près d'ici peut maintenant s'en occuper. Vous suivez la suite dans « Mon activité ».",
+      "see-report": "Voir le signalement",
+      "find-point": "Trouver un point d'aide proche",
+      "recognise": "Comment la reconnaître ?"
     },
     "detail": {
       "reported": "Signalé le {{date}}",
@@ -138,7 +145,14 @@
       "absence-reported": "Vous avez signalé ne pas l'avoir trouvée. Si vous la revoyez, confirmez sa présence.",
       "move": "Elle s'est déplacée",
       "move-where": "Où se trouve-t-elle maintenant ?",
-      "move-done": "Position mise à jour."
+      "move-done": "Position mise à jour.",
+      "how": "Comment ça se passe",
+      "how-reported": "Signalé au réseau",
+      "how-helper": "Quelqu'un s'en occupe",
+      "how-helper-hint": "C'est peut-être vous.",
+      "how-done": "Besoins comblés",
+      "how-done-hint": "La personne qui aide touche « C'est fait ».",
+      "on-site": "Vous êtes sur place ?"
     },
     "need": {
       "status": {
@@ -162,13 +176,15 @@
       "urgent-check": "Urgent (froid, santé, faim…)",
       "taken-by-me-until": "Vous vous en occupez jusqu'au {{date}}",
       "extend": "Prolonger de 3 jours",
-      "extend-done": "Merci, votre engagement est prolongé de 3 jours."
-    }
+      "extend-done": "Merci, votre engagement est prolongé de 3 jours.",
+      "take-hint": "Vous aurez 3 jours pour l'apporter et vous verrez la position exacte.",
+      "more": "Autres actions"
+    },
+    "last-news": "dernière nouvelle {{when}}"
   },
   "offers": {
     "nearby": {
       "title": "Les dons autour de vous",
-      "intro": "Les dons sont récupérés par des intermédiaires qui les redistribuent. Vous pouvez aussi donner les vôtres directement à une personne.",
       "intro-intermediary": "Réservez les dons à récupérer, puis remettez-les aux personnes qui en ont besoin.",
       "map": "Carte des dons",
       "empty": "Aucun don disponible dans cette zone."
@@ -223,11 +239,25 @@
       "exact": "Position exacte, visible seulement par le détenteur et l'intermédiaire qui a réservé.",
       "blurred": "Position approximative (≈ 100 m) : l'adresse exacte est donnée à la réservation."
     },
-    "not-found": "Ce don n'existe pas ou n'est plus visible."
+    "not-found": "Ce don n'existe pas ou n'est plus visible.",
+    "give-title": "Que voulez-vous donner ?",
+    "expected": {
+      "title": "Attendu près de vous",
+      "count": {
+        "one": "1 demande, à {{distance}}",
+        "other": "{{count}} demandes, la plus proche à {{distance}}"
+      },
+      "empty": "Aucune demande en attente dans cette zone."
+    },
+    "then": {
+      "title": "Ensuite, deux possibilités",
+      "direct": "Vous le remettez vous-même à une personne qui en a besoin.",
+      "intermediary": "Un intermédiaire vient le chercher et le redistribue. Lui seul voit la position exacte."
+    }
   },
   "points": {
     "nearby": {
-      "title": "Trouver de l'aide près d'ici",
+      "title": "De quoi avez-vous besoin ?",
       "intro": "Banques alimentaires, restaurants solidaires, frigos partagés, abris… Aucun compte n'est nécessaire.",
       "map": "Carte des points d'aide",
       "empty": "Aucun point d'aide connu dans cette zone. Essayez une distance plus grande."
@@ -260,7 +290,14 @@
     "activate-done": "Point d'aide rouvert.",
     "deactivate-done": "Point d'aide fermé.",
     "saved": "Point d'aide enregistré.",
-    "not-found": "Ce point d'aide n'existe pas ou est fermé."
+    "not-found": "Ce point d'aide n'existe pas ou est fermé.",
+    "group": {
+      "Food": "Manger",
+      "Shelter": "Dormir",
+      "Hygiene": "Se laver",
+      "Medicine": "Se soigner"
+    },
+    "no-hours": "Horaires non communiqués"
   },
   "activity": {
     "title": "Mon activité",
@@ -272,7 +309,21 @@
     "offers": "Mes dons",
     "no-offers": "Vous n'avez encore rien donné.",
     "points": "Mes points d'aide",
-    "no-points": "Vous ne gérez aucun point d'aide."
+    "no-points": "Vous ne gérez aucun point d'aide.",
+    "todo": {
+      "none": "Rien à faire pour l'instant",
+      "one": "1 chose à faire",
+      "other": "{{count}} choses à faire"
+    },
+    "bring": "Aider : {{category}}",
+    "ends": "Votre engagement se termine {{when}}",
+    "see-where": "Voir où aller",
+    "hand-over": "Remettre : {{title}}",
+    "collect": "Récupérer : {{title}}",
+    "impact": {
+      "one": "Vous avez déjà comblé 1 besoin. Merci !",
+      "other": "Vous avez déjà comblé {{count}} besoins. Merci !"
+    }
   },
   "intermediary": {
     "title": "Devenir intermédiaire",
@@ -366,5 +417,6 @@
       "already-intermediary": "Vous êtes déjà intermédiaire.",
       "already-pending": "Une demande est déjà en cours d'examen."
     }
-  }
+  },
+  "emergency": "Vie en danger ? Appelez d'abord le"
 }

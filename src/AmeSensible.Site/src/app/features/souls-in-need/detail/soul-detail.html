@@ -5,9 +5,11 @@
     <header class="page-head">
       <h1>{{ s.description || ('souls.no-description' | translate) }}</h1>
       <div class="row">
-        <span class="status" [class]="'status status-' + s.status.toLowerCase()">{{ 'souls.status.' + s.status | translate }}</span>
+        <span class="status" [class]="'status status-' + s.status.toLowerCase()">{{
+          'souls.status.' + s.status | translate
+        }}</span>
         <span class="muted small">
-          {{ 'souls.detail.reported' | translate: { date: (s.reportedAt | date: 'medium' : undefined : lang()) } }}
+          {{ 'souls.last-news' | translate: { when: (s.lastActivityAt | relativeTime: lang()) } }}
         </span>
       </div>
     </header>
@@ -17,21 +19,39 @@
         <h2 id="needs-title">{{ 'souls.detail.needs' | translate }}</h2>
         <ul class="items">
           @for (need of s.needs; track need.id) {
-            <li class="item item-soul">
-              <div class="row">
-                <span class="item-title">{{ 'category.' + need.category | translate }}</span>
-                @if (need.isUrgent && isPending(need)) {
-                  <span class="tag tag-urgent">{{ 'souls.need.urgent' | translate }}</span>
-                }
-                <span [class]="'status status-' + need.status.toLowerCase()">{{ 'souls.need.status.' + need.status | translate }}</span>
+            <li
+              class="item"
+              [class.item-priority]="
+                s.status === 'Active' && need.status === 'Open' && need.isUrgent
+              "
+            >
+              <div class="item-head">
+                <span class="icon-badge" [class.icon-badge-red]="need.isUrgent && isPending(need)"
+                  ><ams-icon [name]="need.category"
+                /></span>
+                <div class="item-text">
+                  <h3 class="item-title">{{ 'category.' + need.category | translate }}</h3>
+                  @if (need.description) {
+                    <span class="muted">{{ need.description }}</span>
+                  }
+                </div>
+                <div class="item-tags">
+                  @if (need.isUrgent && isPending(need)) {
+                    <span class="tag tag-urgent">{{ 'souls.need.urgent' | translate }}</span>
+                  }
+                  <span [class]="'status status-' + need.status.toLowerCase()">{{
+                    'souls.need.status.' + need.status | translate
+                  }}</span>
+                </div>
               </div>
-              @if (need.description) {
-                <p>{{ need.description }}</p>
-              }
               @if (need.status === 'TakenCharge') {
                 <span class="muted small">
                   @if (need.takenChargeByMe) {
-                    {{ 'souls.need.taken-by-me-until' | translate: { date: (need.takenChargeUntil | date: 'short' : undefined : lang()) } }}
+                    {{
+                      'souls.need.taken-by-me-until'
+                        | translate
+                          : { date: (need.takenChargeUntil | date: 'short' : undefined : lang()) }
+                    }}
                   } @else {
                     {{ 'souls.need.taken-by' | translate: { name: need.takenChargeBy } }}
                   }
@@ -39,51 +59,98 @@
               }
 
               @if (s.status === 'Active' && isPending(need)) {
-                <div class="row">
-                  @if (need.status === 'Open') {
-                    <button type="button" class="btn btn-primary btn-small" [disabled]="busy()" (click)="needAction(need, 'take-charge')">
-                      {{ 'souls.need.take-charge' | translate }}
-                    </button>
-                  }
-                  @if (need.takenChargeByMe) {
-                    <button type="button" class="btn btn-moss btn-small" [disabled]="busy()" (click)="needAction(need, 'fulfil')">
-                      {{ 'souls.need.fulfil' | translate }}
-                    </button>
-                    <button type="button" class="btn btn-quiet btn-small" [disabled]="busy()" (click)="extend(need)">
+                @if (need.status === 'Open') {
+                  <button
+                    type="button"
+                    class="btn btn-primary"
+                    [disabled]="busy()"
+                    (click)="needAction(need, 'take-charge')"
+                  >
+                    {{ 'souls.need.take-charge' | translate }}
+                  </button>
+                  <p class="muted small">{{ 'souls.need.take-hint' | translate }}</p>
+                }
+                @if (need.takenChargeByMe) {
+                  <button
+                    type="button"
+                    class="btn btn-moss"
+                    [disabled]="busy()"
+                    (click)="needAction(need, 'fulfil')"
+                  >
+                    <ams-icon name="check" />{{ 'souls.need.fulfil' | translate }}
+                  </button>
+                  <div class="row">
+                    <button
+                      type="button"
+                      class="btn btn-quiet btn-small"
+                      [disabled]="busy()"
+                      (click)="extend(need)"
+                    >
                       {{ 'souls.need.extend' | translate }}
                     </button>
-                    <button type="button" class="btn btn-quiet btn-small" [disabled]="busy()" (click)="needAction(need, 'release')">
+                    <button
+                      type="button"
+                      class="btn btn-quiet btn-small"
+                      [disabled]="busy()"
+                      (click)="needAction(need, 'release')"
+                    >
                       {{ 'souls.need.release' | translate }}
                     </button>
-                  }
-                  <button type="button" class="btn btn-quiet btn-small" (click)="matchingFor.set(matchingFor() === need.id ? null : need.id)"
-                          [attr.aria-expanded]="matchingFor() === need.id">
-                    {{ 'souls.need.matching-offers' | translate }}
-                  </button>
-                  @if (canModerate()) {
-                    <button type="button" class="btn btn-quiet btn-small" [disabled]="busy()" (click)="needAction(need, 'cancel')">
-                      {{ 'souls.need.cancel' | translate }}
+                  </div>
+                }
+                <details class="more">
+                  <summary>{{ 'souls.need.more' | translate }}</summary>
+                  <div class="row">
+                    <button
+                      type="button"
+                      class="btn btn-quiet btn-small"
+                      (click)="matchingFor.set(matchingFor() === need.id ? null : need.id)"
+                      [attr.aria-expanded]="matchingFor() === need.id"
+                    >
+                      {{ 'souls.need.matching-offers' | translate }}
                     </button>
-                  }
-                </div>
+                    @if (canModerate()) {
+                      <button
+                        type="button"
+                        class="btn btn-quiet btn-small"
+                        [disabled]="busy()"
+                        (click)="needAction(need, 'cancel')"
+                      >
+                        {{ 'souls.need.cancel' | translate }}
+                      </button>
+                    }
+                  </div>
+                </details>
 
                 @if (matchingFor() === need.id) {
                   <div class="stack-sm">
                     @if (matchingOffers.isLoading()) {
                       <p class="muted small">{{ 'common.loading' | translate }}</p>
+                    } @else if (matchingOffers.error()) {
+                      <ams-load-error [resource]="matchingOffers" />
                     } @else if (matchingOffers.value()?.length) {
                       <ul class="items">
                         @for (offer of matchingOffers.value(); track offer.id) {
-                          <li class="item item-offer">
-                            <a class="item-title" [routerLink]="['/offers', offer.id]">{{ offer.title }}</a>
+                          <li class="item">
+                            <a class="item-title" [routerLink]="['/offers', offer.id]">{{
+                              offer.title
+                            }}</a>
                             <span class="muted small">
-                              {{ (offer.heldByMe ? 'offers.held-by-me' : 'offers.held-by') | translate: { name: offer.holderName } }}
+                              {{
+                                (offer.heldByMe ? 'offers.held-by-me' : 'offers.held-by')
+                                  | translate: { name: offer.holderName }
+                              }}
                               @if (offer.distanceInMeters !== null) {
                                 · {{ offer.distanceInMeters | distance: lang() }}
                               }
                             </span>
                             @if (offer.heldByMe) {
-                              <button type="button" class="btn btn-gold btn-small" [disabled]="busy()" (click)="give(offer, need)">
+                              <button
+                                type="button"
+                                class="btn btn-gold btn-small"
+                                [disabled]="busy()"
+                                (click)="give(offer, need)"
+                              >
                                 {{ 'offers.give-to-this-soul' | translate }}
                               </button>
                             }
@@ -104,65 +171,170 @@
           <div class="field">
             <label for="new-need">{{ 'souls.detail.add-need' | translate }}</label>
             <div class="row">
-              <select id="new-need" [value]="newNeed() ?? ''" (change)="newNeed.set($any($event.target).value || null)">
+              <select
+                id="new-need"
+                [value]="newNeed() ?? ''"
+                (change)="newNeed.set($any($event.target).value || null)"
+              >
                 <option value="">{{ 'common.choose' | translate }}</option>
                 @for (c of categories; track c) {
                   <option [value]="c">{{ 'category.' + c | translate }}</option>
                 }
               </select>
-              <button type="button" class="btn btn-quiet" [disabled]="!newNeed() || busy()" (click)="addNeed()">{{ 'common.add' | translate }}</button>
+              <button
+                type="button"
+                class="btn btn-quiet"
+                [disabled]="!newNeed() || busy()"
+                (click)="addNeed()"
+              >
+                {{ 'common.add' | translate }}
+              </button>
             </div>
             <label class="check">
-              <input type="checkbox" [checked]="newNeedUrgent()" (change)="newNeedUrgent.set($any($event.target).checked)" />
+              <input
+                type="checkbox"
+                [checked]="newNeedUrgent()"
+                (change)="newNeedUrgent.set($any($event.target).checked)"
+              />
               {{ 'souls.need.urgent-check' | translate }}
             </label>
           </div>
         }
       </section>
 
-      <section class="stack-sm" aria-labelledby="where-title">
-        <h2 id="where-title">{{ 'souls.detail.where' | translate }}</h2>
-        <ams-map [center]="{ latitude: s.latitude, longitude: s.longitude }" [markers]="markers()" [zoom]="s.isExactPosition ? 17 : 15"
-                 [radius]="s.isExactPosition ? null : 100" [label]="'souls.detail.where' | translate" />
-        <p class="privacy-note">
-          {{ (s.isExactPosition ? 'souls.privacy.exact' : 'souls.privacy.blurred-detail') | translate }}
-        </p>
+      <div class="stack">
         @if (s.status === 'Active') {
-          <p class="muted small">{{ 'souls.detail.expires' | translate: { date: (s.expiresAt | date: 'mediumDate' : undefined : lang()) } }}</p>
-          @if (s.absenceReportsCount > 0) {
-            <p class="absence-note small">{{ 'souls.detail.absences' | translate: { count: s.absenceReportsCount } }}</p>
-          }
-          <div class="row">
-            <button type="button" class="btn btn-quiet" [disabled]="busy()" (click)="confirmPresence()">{{ 'souls.detail.confirm' | translate }}</button>
-            @if (!s.absenceReportedByMe) {
-              <button type="button" class="btn btn-quiet" [disabled]="busy()" (click)="reportAbsence()">{{ 'souls.detail.absence' | translate }}</button>
-            }
-            @if (canMove() && !moving()) {
-              <button type="button" class="btn btn-quiet" [disabled]="busy()" (click)="startMoving()">{{ 'souls.detail.move' | translate }}</button>
-            }
-            @if (canModerate()) {
-              <button type="button" class="btn btn-quiet" [disabled]="busy()" (click)="close()">{{ 'souls.detail.close' | translate }}</button>
-            }
-          </div>
-          @if (s.absenceReportedByMe) {
-            <p class="muted small">{{ 'souls.detail.absence-reported' | translate }}</p>
-          }
-          @if (moving()) {
-            <fieldset class="field panel">
-              <legend>{{ 'souls.detail.move-where' | translate }}</legend>
-              <ams-position-picker [(position)]="newPosition" hint="souls.report.where-hint" />
-              <div class="row">
-                <button type="button" class="btn btn-primary" [disabled]="!newPosition() || busy()" (click)="move()">{{ 'common.save' | translate }}</button>
-                <button type="button" class="btn btn-quiet" (click)="moving.set(false)">{{ 'common.cancel' | translate }}</button>
-              </div>
-            </fieldset>
-          }
+          <section class="stack-sm" aria-labelledby="how-title">
+            <h2 id="how-title">{{ 'souls.detail.how' | translate }}</h2>
+            <ol class="steps">
+              <li class="done">
+                <span class="step-mark"><ams-icon name="check" /></span>
+                <div>
+                  <strong>{{ 'souls.detail.how-reported' | translate }}</strong>
+                  <div class="muted small">
+                    {{
+                      'souls.detail.reported'
+                        | translate: { date: (s.reportedAt | date: 'medium' : undefined : lang()) }
+                    }}
+                  </div>
+                </div>
+              </li>
+              <li [class]="progress()">
+                <span class="step-mark">
+                  @if (progress() === 'done') {
+                    <ams-icon name="check" />
+                  }
+                </span>
+                <div>
+                  <strong>{{ 'souls.detail.how-helper' | translate }}</strong>
+                  @if (progress() === 'current') {
+                    <div class="muted small">{{ 'souls.detail.how-helper-hint' | translate }}</div>
+                  }
+                </div>
+              </li>
+              <li [class.current]="progress() === 'done'">
+                <span class="step-mark"></span>
+                <div>
+                  <strong>{{ 'souls.detail.how-done' | translate }}</strong>
+                  <div class="muted small">{{ 'souls.detail.how-done-hint' | translate }}</div>
+                </div>
+              </li>
+            </ol>
+          </section>
         }
-      </section>
+
+        <section class="stack-sm" aria-labelledby="where-title">
+          <h2 id="where-title">{{ 'souls.detail.where' | translate }}</h2>
+          <ams-map
+            [center]="{ latitude: s.latitude, longitude: s.longitude }"
+            [markers]="markers()"
+            [zoom]="s.isExactPosition ? 17 : 15"
+            [radius]="s.isExactPosition ? null : 100"
+            [label]="'souls.detail.where' | translate"
+          />
+          <p class="privacy-note">
+            {{
+              (s.isExactPosition ? 'souls.privacy.exact' : 'souls.privacy.blurred-detail')
+                | translate
+            }}
+          </p>
+          @if (s.status === 'Active') {
+            <p class="muted small">
+              {{
+                'souls.detail.expires'
+                  | translate: { date: (s.expiresAt | date: 'mediumDate' : undefined : lang()) }
+              }}
+            </p>
+            @if (s.absenceReportsCount > 0) {
+              <p class="absence-note small">
+                {{ 'souls.detail.absences' | translate: { count: s.absenceReportsCount } }}
+              </p>
+            }
+            <h3>{{ 'souls.detail.on-site' | translate }}</h3>
+            <div class="row">
+              <button
+                type="button"
+                class="btn btn-quiet"
+                [disabled]="busy()"
+                (click)="confirmPresence()"
+              >
+                <ams-icon name="check" />{{ 'souls.detail.confirm' | translate }}
+              </button>
+              @if (!s.absenceReportedByMe) {
+                <button
+                  type="button"
+                  class="btn btn-quiet"
+                  [disabled]="busy()"
+                  (click)="reportAbsence()"
+                >
+                  {{ 'souls.detail.absence' | translate }}
+                </button>
+              }
+              @if (canMove() && !moving()) {
+                <button
+                  type="button"
+                  class="btn btn-quiet"
+                  [disabled]="busy()"
+                  (click)="startMoving()"
+                >
+                  {{ 'souls.detail.move' | translate }}
+                </button>
+              }
+              @if (canModerate()) {
+                <button type="button" class="btn btn-quiet" [disabled]="busy()" (click)="close()">
+                  {{ 'souls.detail.close' | translate }}
+                </button>
+              }
+            </div>
+            @if (s.absenceReportedByMe) {
+              <p class="muted small">{{ 'souls.detail.absence-reported' | translate }}</p>
+            }
+            @if (moving()) {
+              <fieldset class="field panel">
+                <legend>{{ 'souls.detail.move-where' | translate }}</legend>
+                <ams-position-picker [(position)]="newPosition" hint="souls.report.where-hint" />
+                <div class="row">
+                  <button
+                    type="button"
+                    class="btn btn-primary"
+                    [disabled]="!newPosition() || busy()"
+                    (click)="move()"
+                  >
+                    {{ 'common.save' | translate }}
+                  </button>
+                  <button type="button" class="btn btn-quiet" (click)="moving.set(false)">
+                    {{ 'common.cancel' | translate }}
+                  </button>
+                </div>
+              </fieldset>
+            }
+          }
+        </section>
+      </div>
     </div>
   } @else if (soul.isLoading()) {
     <p class="muted">{{ 'common.loading' | translate }}</p>
   } @else if (soul.error()) {
-    <div class="empty"><p>{{ 'souls.detail.not-found' | translate }}</p></div>
+    <ams-load-error [resource]="soul" notFound="souls.detail.not-found" />
   }
 </div>

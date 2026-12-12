@@ -18,7 +18,9 @@ let browser: Browser;
 export class AmeSensibleWorld extends World {
   context!: BrowserContext;
   page!: Page;
-  distributionPoints: unknown[] = [];
+  /** The API does not answer. */
+  apiDown = false;
+  distributionPoints: { categories: string[]; [key: string]: unknown }[] = [];
 
   /** Opens a new browser window, replacing the current one if any. */
   async openBrowser(options: BrowserContextOptions = {}): Promise<void> {

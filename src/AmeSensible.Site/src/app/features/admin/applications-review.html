@@ -5,7 +5,12 @@
 
   <div class="chips" role="group" [attr.aria-label]="'admin.filter' | translate">
     @for (s of statuses; track s) {
-      <button type="button" class="chip" [attr.aria-pressed]="status() === s" (click)="status.set(s)">
+      <button
+        type="button"
+        class="chip"
+        [attr.aria-pressed]="status() === s"
+        (click)="status.set(s)"
+      >
         {{ 'intermediary.status.' + s | translate }}
       </button>
     }
@@ -17,17 +22,36 @@
         <li class="item">
           <span class="item-title">{{ a.organizationName }}</span>
           <span class="muted small">
-            {{ 'intermediary.kind.' + a.kind | translate }} · {{ a.applicantName }} · {{ a.submittedAt | date: 'mediumDate' : undefined : lang() }}
+            {{ 'intermediary.kind.' + a.kind | translate }} · {{ a.applicantName }} ·
+            {{ a.submittedAt | date: 'mediumDate' : undefined : lang() }}
           </span>
           <p class="pre">{{ a.motivation }}</p>
           @if (a.status === 'Pending') {
             <div class="field">
               <label [for]="'note-' + a.id">{{ 'admin.note' | translate }}</label>
-              <textarea [id]="'note-' + a.id" maxlength="1000" (input)="setNote(a.id, $any($event.target).value)"></textarea>
+              <textarea
+                [id]="'note-' + a.id"
+                maxlength="1000"
+                (input)="setNote(a.id, $any($event.target).value)"
+              ></textarea>
             </div>
             <div class="row">
-              <button type="button" class="btn btn-moss btn-small" [disabled]="busy()" (click)="review(a, true)">{{ 'admin.approve' | translate }}</button>
-              <button type="button" class="btn btn-quiet btn-small" [disabled]="busy()" (click)="review(a, false)">{{ 'admin.reject' | translate }}</button>
+              <button
+                type="button"
+                class="btn btn-moss btn-small"
+                [disabled]="busy()"
+                (click)="review(a, true)"
+              >
+                {{ 'admin.approve' | translate }}
+              </button>
+              <button
+                type="button"
+                class="btn btn-quiet btn-small"
+                [disabled]="busy()"
+                (click)="review(a, false)"
+              >
+                {{ 'admin.reject' | translate }}
+              </button>
             </div>
           } @else {
             <span class="small">{{ a.reviewedByName }} · {{ a.reviewNote }}</span>
@@ -35,7 +59,11 @@
         </li>
       }
     </ul>
+  } @else if (applications.error()) {
+    <ams-load-error [resource]="applications" />
   } @else if (!applications.isLoading()) {
-    <div class="empty"><p>{{ 'admin.empty' | translate }}</p></div>
+    <div class="empty">
+      <p>{{ 'admin.empty' | translate }}</p>
+    </div>
   }
 </div>

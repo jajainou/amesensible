@@ -27,14 +27,8 @@
   pointer-events: none;
 }
 
-/* Search pages on small screens: leave room for the results */
-:host(.compact) .map {
-  height: 10rem;
-}
-
 @media (min-width: 900px) {
-  .map,
-  :host(.compact) .map {
+  .map {
     height: 18rem;
   }
 }

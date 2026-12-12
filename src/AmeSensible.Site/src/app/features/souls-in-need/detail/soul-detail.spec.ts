@@ -87,6 +87,19 @@ describe('SoulDetail', () => {
     return [...element.querySelectorAll('button')].find((b) => b.textContent?.trim() === label);
   }
 
+  it.each([
+    [404, 'souls.detail.not-found'],
+    [500, 'errors.network'],
+  ])('explains why the report cannot be shown (%i)', async (status, message) => {
+    fixture.detectChanges();
+    backend.expectOne('/api/souls-in-need/1').flush({}, { status, statusText: 'Error' });
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain(message);
+    expect((fixture.nativeElement as HTMLElement).textContent).not.toContain('common.loading');
+  });
+
   it('flags the urgent needs', async () => {
     const element = await show(soul({ hasUrgentNeed: true, needs: [need({ isUrgent: true })] }));
 

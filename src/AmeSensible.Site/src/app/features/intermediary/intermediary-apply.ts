@@ -1,20 +1,21 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
+import { apiResource } from '../../core/api/api-resource';
 import { IntermediariesApi } from '../../core/api/intermediaries.api';
 import { INTERMEDIARY_KINDS, IntermediaryKind } from '../../core/api/models';
 import { AuthService } from '../../core/auth/auth.service';
 import { LanguageService } from '../../core/i18n/language.service';
 import { NotificationService } from '../../core/notifications/notification.service';
+import { LoadError } from '../../shared/load-error/load-error';
 
 /** A Sensitive Soul applies to become an intermediary (validated by an administrator). */
 @Component({
   selector: 'ams-intermediary-apply',
-  imports: [ReactiveFormsModule, RouterLink, TranslatePipe, DatePipe],
+  imports: [ReactiveFormsModule, RouterLink, TranslatePipe, DatePipe, LoadError],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './intermediary-apply.html',
 })
@@ -28,7 +29,7 @@ export class IntermediaryApply {
   protected readonly submitted = signal(false);
   protected readonly submitting = signal(false);
 
-  protected readonly applications = rxResource({ stream: () => this.api.mine() });
+  protected readonly applications = apiResource({ stream: () => this.api.mine() });
   protected readonly pending = computed(
     () => this.applications.value()?.some((a) => a.status === 'Pending') ?? false,
   );

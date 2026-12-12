@@ -1,23 +1,36 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, input, signal, ChangeDetectionStrategy } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { firstValueFrom, Observable } from 'rxjs';
 import { HELP_CATEGORIES, HelpCategory, Need, Offer, SoulInNeed } from '../../../core/api/models';
+import { apiResource } from '../../../core/api/api-resource';
 import { OffersApi } from '../../../core/api/offers.api';
 import { SoulsInNeedApi } from '../../../core/api/souls-in-need.api';
 import { AuthService } from '../../../core/auth/auth.service';
 import { Position } from '../../../core/geo/geolocation.service';
 import { LanguageService } from '../../../core/i18n/language.service';
 import { NotificationService } from '../../../core/notifications/notification.service';
+import { Icon } from '../../../shared/icon/icon';
 import { MapMarker, MapView } from '../../../shared/map/map-view';
 import { DistancePipe } from '../../../shared/pipes/distance.pipe';
+import { RelativeTimePipe } from '../../../shared/pipes/relative-time.pipe';
 import { PositionPicker } from '../../../shared/position-picker/position-picker';
+import { LoadError } from '../../../shared/load-error/load-error';
 
 @Component({
   selector: 'ams-soul-detail',
-  imports: [RouterLink, TranslatePipe, DatePipe, MapView, DistancePipe, PositionPicker],
+  imports: [
+    RouterLink,
+    TranslatePipe,
+    DatePipe,
+    MapView,
+    DistancePipe,
+    RelativeTimePipe,
+    PositionPicker,
+    Icon,
+    LoadError,
+  ],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './soul-detail.html',
 })
@@ -41,12 +54,12 @@ export class SoulDetail {
   /** Need whose matching offers are displayed. */
   protected readonly matchingFor = signal<number | null>(null);
 
-  protected readonly soul = rxResource({
+  protected readonly soul = apiResource({
     params: () => Number(this.id()),
     stream: ({ params }) => this.api.get(params),
   });
 
-  protected readonly matchingOffers = rxResource({
+  protected readonly matchingOffers = apiResource({
     params: () => {
       const needId = this.matchingFor();
       return needId ? { soulId: Number(this.id()), needId } : undefined;
@@ -68,6 +81,11 @@ export class SoulDetail {
         ]
       : [];
   });
+
+  /** "Someone takes care of it": done once no need waits for a helper any more. */
+  protected readonly progress = computed<'current' | 'done'>(() =>
+    this.soul.value()?.needs.some((n) => n.status === 'Open') ? 'current' : 'done',
+  );
 
   protected readonly canModerate = computed(
     () => !!this.soul.value()?.reportedByMe || this.auth.isAdmin(),

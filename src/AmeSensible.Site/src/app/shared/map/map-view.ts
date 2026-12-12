@@ -64,6 +64,7 @@ export class MapView implements AfterViewInit, OnDestroy {
   private readonly touchScreen = window.matchMedia?.('(pointer: coarse)').matches ?? false;
 
   protected readonly gestureHint = signal(false);
+  private resizeObserver?: ResizeObserver;
   private gestureHintTimer?: ReturnType<typeof setTimeout>;
 
   constructor() {
@@ -86,6 +87,9 @@ export class MapView implements AfterViewInit, OnDestroy {
       this.picked.emit({ latitude: event.latlng.lat, longitude: event.latlng.lng }),
     );
     this.render(center, this.markers(), this.radius());
+    // The map may be hidden at first: Leaflet must know when it gets its size.
+    this.resizeObserver = new ResizeObserver(() => this.map?.invalidateSize());
+    this.resizeObserver.observe(this.container().nativeElement);
   }
 
   protected onTouchMove(event: TouchEvent): void {
@@ -99,6 +103,7 @@ export class MapView implements AfterViewInit, OnDestroy {
 
   ngOnDestroy(): void {
     clearTimeout(this.gestureHintTimer);
+    this.resizeObserver?.disconnect();
     this.map?.remove();
   }
 

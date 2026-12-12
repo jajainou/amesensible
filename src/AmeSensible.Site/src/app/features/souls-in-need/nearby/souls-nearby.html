@@ -1,8 +1,23 @@
 <div class="stack">
   <header class="page-head">
-    <h1>{{ 'souls.nearby.title' | translate }}</h1>
+    <h1>
+      @if (count(); as n) {
+        {{ 'souls.nearby.count' | plural: n | translate: { count: n } }}
+      } @else {
+        {{ 'souls.nearby.title' | translate }}
+      }
+    </h1>
     <p class="muted">{{ 'souls.nearby.intro' | translate }}</p>
     <div class="row">
+      <button
+        type="button"
+        class="btn btn-quiet map-toggle"
+        aria-controls="souls-map"
+        [attr.aria-expanded]="mapOpen()"
+        (click)="mapOpen.set(!mapOpen())"
+      >
+        <ams-icon name="map" />{{ (mapOpen() ? 'search.hide-map' : 'search.map') | translate }}
+      </button>
       <a class="btn btn-primary" routerLink="report">{{ 'souls.report.action' | translate }}</a>
     </div>
   </header>
@@ -10,51 +25,75 @@
   <div class="split">
     <div class="stack-sm">
       <ams-search-filters [(category)]="category" [(radius)]="radius" />
-      <ams-map
-        class="compact"
-        [center]="geolocation.position()"
-        [markers]="markers()"
-        [radius]="radius()"
-        [zoom]="13"
-        [label]="'souls.nearby.map' | translate"
-        (markerSelected)="open($event)"
-      />
-      <p class="privacy-note">{{ 'souls.privacy.blurred' | translate }}</p>
+      <div id="souls-map" class="map-panel" [class.open]="mapOpen()">
+        <ams-map
+          [center]="geolocation.position()"
+          [markers]="markers()"
+          [radius]="radius()"
+          [zoom]="13"
+          [label]="'souls.nearby.map' | translate"
+          (markerSelected)="open($event)"
+        />
+      </div>
+      <p class="privacy-note with-icon">
+        <ams-icon name="lock" /><span>{{ 'souls.privacy.blurred' | translate }}</span>
+      </p>
     </div>
 
     <section aria-live="polite" class="stack-sm">
       @if (souls.isLoading()) {
         <p class="muted">{{ 'common.loading' | translate }}</p>
+      } @else if (souls.error()) {
+        <ams-load-error [resource]="souls" />
       } @else if (souls.value()?.length) {
         <ul class="items">
           @for (soul of souls.value(); track soul.id) {
-            <li class="item item-soul">
-              <a class="item-title" [routerLink]="[soul.id]">
-                {{ soul.description || ('souls.no-description' | translate) }}
-              </a>
-              <span class="muted small">
-                {{ soul.distanceInMeters | distance: lang() }} ·
-                {{ 'souls.open-needs' | translate: { count: openNeeds(soul.needs) } }}
-              </span>
-              <div class="chips">
+            <li class="item">
+              <div class="item-head">
+                <span class="item-text muted small"
+                  ><span>
+                    {{ soul.distanceInMeters | distance: lang() }},
+                    {{
+                      'souls.last-news'
+                        | translate: { when: (soul.lastActivityAt | relativeTime: lang()) }
+                    }}
+                  </span></span
+                >
+                @if (soul.hasUrgentNeed) {
+                  <span class="tag tag-urgent">{{ 'souls.need.urgent' | translate }}</span>
+                }
+              </div>
+              <a class="item-title" [routerLink]="[soul.id]">{{
+                soul.description || ('souls.no-description' | translate)
+              }}</a>
+              <div class="needs">
                 @for (need of soul.needs; track need.id) {
                   @if (need.status === 'Open' || need.status === 'TakenCharge') {
-                    <span class="tag" [class.tag-urgent]="need.isUrgent">
-                      {{ 'category.' + need.category | translate }}
-                      @if (need.isUrgent) {
-                        · {{ 'souls.need.urgent' | translate }}
+                    <span [class.urgent]="need.isUrgent">
+                      <ams-icon [name]="need.category" />{{
+                        'category.' + need.category | translate
+                      }}
+                      @if (need.status === 'TakenCharge') {
+                        <span class="status status-takencharge">{{
+                          'souls.need.status.TakenCharge' | translate
+                        }}</span>
                       }
                     </span>
                   }
                 }
               </div>
+              <span
+                class="btn btn-decor"
+                [class]="soul.hasUrgentNeed ? 'btn-primary' : 'btn-quiet'"
+                aria-hidden="true"
+                >{{ 'souls.nearby.help' | translate }}</span
+              >
             </li>
           }
         </ul>
       } @else {
         <div class="empty">
           <p>{{ 'souls.nearby.empty' | translate }}</p>
-          <a class="btn btn-quiet" routerLink="report">{{ 'souls.report.action' | translate }}</a>
         </div>
       }
     </section>

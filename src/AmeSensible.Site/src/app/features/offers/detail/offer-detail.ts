@@ -1,9 +1,9 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, input, signal, ChangeDetectionStrategy } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { firstValueFrom, Observable } from 'rxjs';
+import { apiResource } from '../../../core/api/api-resource';
 import { Need, Offer, SoulInNeed } from '../../../core/api/models';
 import { OfferAction, OffersApi } from '../../../core/api/offers.api';
 import { AuthService } from '../../../core/auth/auth.service';
@@ -13,6 +13,7 @@ import { NotificationService } from '../../../core/notifications/notification.se
 import { MapMarker, MapView } from '../../../shared/map/map-view';
 import { DistancePipe } from '../../../shared/pipes/distance.pipe';
 import { PositionPicker } from '../../../shared/position-picker/position-picker';
+import { LoadError } from '../../../shared/load-error/load-error';
 
 /**
  * An offer and its journey: AS → INT (→ INT) → AB.
@@ -20,7 +21,7 @@ import { PositionPicker } from '../../../shared/position-picker/position-picker'
  */
 @Component({
   selector: 'ams-offer-detail',
-  imports: [RouterLink, TranslatePipe, DatePipe, MapView, PositionPicker, DistancePipe],
+  imports: [RouterLink, TranslatePipe, DatePipe, MapView, PositionPicker, DistancePipe, LoadError],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './offer-detail.html',
 })
@@ -39,12 +40,12 @@ export class OfferDetail {
   /** Position around which the matching needs are searched (null = hidden). */
   protected readonly matchingAround = signal<Position | null>(null);
 
-  protected readonly offer = rxResource({
+  protected readonly offer = apiResource({
     params: () => Number(this.id()),
     stream: ({ params }) => this.api.get(params),
   });
 
-  protected readonly matchingNeeds = rxResource({
+  protected readonly matchingNeeds = apiResource({
     params: () => {
       const around = this.matchingAround();
       return around ? { id: Number(this.id()), ...around, distanceInMeters: 10000 } : undefined;

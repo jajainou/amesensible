@@ -7,19 +7,20 @@
   --ink: #1d2240;
   --paper: #f5f6fa;
   --surface: #ffffff;
-  --slate: #5b6378;
+  --slate: #545c70;
   --line: #dde0ea;
   --heart-red: #d93a4a;
   --heart-red-dark: #b52a3a;
+  --heart-red-light: #fbdfe3;
   --heart-gold: #f2b705;
   --moss: #2f7d5b;
   --moss-light: #6cc79a;
 
   --radius-sm: 6px;
   --radius-md: 10px;
-  --radius-lg: 16px;
+  --radius-lg: 18px;
   /* Fixed bottom navigation, including the home indicator of the phone */
-  --tabbar-height: calc(3.75rem + env(safe-area-inset-bottom));
+  --tabbar-height: calc(4.1rem + env(safe-area-inset-bottom));
   /* Page margins, never under a notch in landscape */
   --gutter: clamp(1rem, 4vw, 2rem);
   --gutter-start: max(var(--gutter), env(safe-area-inset-left));
@@ -205,7 +206,7 @@ a {
   align-items: center;
   justify-content: center;
   gap: 0.4rem;
-  min-height: 2.75rem; /* touch target */
+  min-height: 3rem; /* touch target */
   padding: 0.5rem 1.1rem;
   border-radius: 999px;
   border: 2px solid transparent;
@@ -223,6 +224,7 @@ a {
 }
 
 .btn-small {
+  min-height: 2.75rem;
   padding: 0.25rem 0.85rem;
   font-size: 0.9rem;
 }
@@ -359,7 +361,11 @@ fieldset {
 
 .chip {
   font: inherit;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
   font-size: 0.9rem;
+  font-weight: 700;
   min-height: 2.75rem;
   padding: 0.35rem 0.9rem;
   border-radius: 999px;
@@ -375,7 +381,7 @@ fieldset {
   }
 }
 
-/* Lists of items: one block per item, with a left rule colored by the kind of item */
+/* Lists of items: one block per item */
 .items {
   list-style: none;
   margin: 0;
@@ -388,28 +394,22 @@ fieldset {
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 0.35rem;
-  padding: 0.9rem 1rem;
+  gap: 0.6rem;
+  padding: 1rem;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-inline-start: 5px solid var(--line);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
 }
 
-.item-soul {
-  border-inline-start-color: var(--heart-red);
-}
-
-.item-offer {
-  border-inline-start-color: var(--heart-gold);
-}
-
-.item-point {
-  border-inline-start-color: var(--moss);
+/* The item that waits for someone */
+.item-priority {
+  border: 2px solid var(--heart-red);
 }
 
 .item-title {
-  font-weight: 700;
+  font-size: 1.15rem;
+  line-height: 1.25;
+  font-weight: 800;
   text-decoration: none;
 
   &:hover {
@@ -425,9 +425,239 @@ a.item-title::after {
   border-radius: inherit;
 }
 
-.item .btn {
+.item .btn,
+.item .btn-link {
   z-index: 1;
   position: relative;
+}
+
+/* Shows that the block can be touched: the link of the title does the work */
+.item .btn-decor {
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Head of an item: icon, text, status */
+.item-head {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.item-head > .item-text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 0.1rem;
+}
+
+/* Statuses stacked at the end of the head */
+.item-tags {
+  display: grid;
+  justify-items: end;
+  gap: 0.25rem;
+}
+
+.icon-badge {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 14px;
+  background: #eceef4;
+}
+
+.icon-badge-red {
+  background: var(--heart-red-light);
+  color: var(--heart-red-dark);
+}
+
+.icon-badge-gold {
+  background: #fdf2cc;
+}
+
+.icon-badge-moss {
+  background: #dcf1e6;
+  color: #1f5a40;
+}
+
+.with-icon {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.emergency-icon {
+  color: var(--heart-red-dark);
+}
+
+.emergency-number {
+  font-weight: 800;
+  color: var(--heart-red-dark);
+  padding: 0.6rem 0.4rem;
+}
+
+/* The kinds of help of an item */
+.needs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.1rem;
+  font-weight: 700;
+
+  > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .urgent {
+    color: var(--heart-red-dark);
+  }
+}
+
+/* Choice among the kinds of help: one tile each, icon above its name */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.tiles-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 5.4rem;
+  padding: 0.5rem 0;
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: clamp(0.7rem, 3.7vw, 0.9rem);
+  font-weight: 700;
+  hyphens: auto;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+
+  ams-icon {
+    font-size: 1.15rem;
+  }
+
+  &[aria-pressed='true'],
+  &[aria-checked='true'] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: #fff;
+  }
+}
+
+@media (min-width: 600px) {
+  .tiles:not(.tiles-4) {
+    grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
+  }
+}
+
+/* Rows that lead elsewhere */
+.link-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.link-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  min-height: 3.5rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--line);
+  text-decoration: none;
+
+  .item-text {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+  }
+}
+
+.btn-link {
+  min-height: 2.75rem;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  cursor: pointer;
+}
+
+/* Search pages on small screens: the list first, the map on demand */
+@media (max-width: 899.98px) {
+  .map-panel:not(.open) {
+    display: none;
+  }
+}
+
+@media (min-width: 900px) {
+  .map-toggle {
+    display: none;
+  }
+}
+
+/* Secondary actions, folded */
+.more > summary {
+  min-height: 2.75rem;
+  display: list-item;
+  align-content: center;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* What happens next: done, current and coming steps */
+.steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.9rem;
+
+  li {
+    display: flex;
+    gap: 0.75rem;
+  }
+
+  .step-mark {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 1.7rem;
+    height: 1.7rem;
+    border-radius: 50%;
+    border: 2px solid var(--line);
+    background: var(--surface);
+    color: #fff;
+    font-size: 0.75rem;
+  }
+
+  .done .step-mark {
+    background: var(--moss);
+    border-color: var(--moss);
+  }
+
+  .current .step-mark {
+    background: var(--heart-red);
+    border-color: var(--heart-red);
+  }
 }
 
 .panel {

@@ -13,12 +13,13 @@ import {
   GeolocationService,
   Position,
 } from '../../core/geo/geolocation.service';
+import { Icon } from '../icon/icon';
 import { MapMarker, MapView } from '../map/map-view';
 
 /** Chooses a position: the user's current position, or a point clicked on the map. */
 @Component({
   selector: 'ams-position-picker',
-  imports: [MapView, TranslatePipe],
+  imports: [MapView, TranslatePipe, Icon],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './position-picker.html',
 })

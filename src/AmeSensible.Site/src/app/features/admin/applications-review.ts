@@ -1,17 +1,18 @@
 import { DatePipe } from '@angular/common';
 import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
 import { TranslatePipe } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
+import { apiResource } from '../../core/api/api-resource';
 import { IntermediariesApi } from '../../core/api/intermediaries.api';
 import { IntermediaryApplication, IntermediaryApplicationStatus } from '../../core/api/models';
 import { LanguageService } from '../../core/i18n/language.service';
 import { NotificationService } from '../../core/notifications/notification.service';
+import { LoadError } from '../../shared/load-error/load-error';
 
 /** Administrators review the applications to become an intermediary. */
 @Component({
   selector: 'ams-applications-review',
-  imports: [TranslatePipe, DatePipe],
+  imports: [TranslatePipe, DatePipe, LoadError],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './applications-review.html',
 })
@@ -29,7 +30,7 @@ export class ApplicationsReview {
   protected readonly notes = signal<Record<number, string>>({});
   protected readonly busy = signal(false);
 
-  protected readonly applications = rxResource({
+  protected readonly applications = apiResource({
     params: () => this.status(),
     stream: ({ params }) => this.api.list(params),
   });

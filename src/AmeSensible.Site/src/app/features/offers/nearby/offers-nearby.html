@@ -1,40 +1,136 @@
 <div class="stack">
+  <!-- Intermediaries come here to collect, the others to give -->
+  @if (auth.isIntermediary()) {
+    <ng-container [ngTemplateOutlet]="available" />
+    <ng-container [ngTemplateOutlet]="give" />
+  } @else {
+    <ng-container [ngTemplateOutlet]="give" />
+    <ng-container [ngTemplateOutlet]="available" />
+  }
+</div>
+
+<ng-template #give>
+  <section class="give-panel" aria-labelledby="give-title">
+    <h1 id="give-title">{{ 'offers.give-title' | translate }}</h1>
+    <div class="tiles">
+      @for (c of categories; track c) {
+        <a class="tile" routerLink="new" [queryParams]="{ category: c }"
+          ><ams-icon [name]="c" />{{ 'category.' + c | translate }}</a
+        >
+      }
+    </div>
+  </section>
+
+  <div class="split">
+    <section class="stack-sm" aria-labelledby="expected-title">
+      <h2 id="expected-title">{{ 'offers.expected.title' | translate }}</h2>
+      @if (expected().length) {
+        <ul class="link-rows">
+          @for (e of expected(); track e.category) {
+            <li>
+              <a
+                class="link-row"
+                routerLink="/souls-in-need"
+                [queryParams]="{ category: e.category }"
+              >
+                <span class="icon-badge icon-badge-gold"><ams-icon [name]="e.category" /></span>
+                <span class="item-text">
+                  <strong>{{ 'category.' + e.category | translate }}</strong>
+                  <span class="muted small">{{
+                    'offers.expected.count'
+                      | plural: e.count
+                      | translate: { count: e.count, distance: (e.distance | distance: lang()) }
+                  }}</span>
+                </span>
+                @if (e.urgent) {
+                  <span class="tag tag-urgent">{{ 'souls.need.urgent' | translate }}</span>
+                }
+                <ams-icon name="next" />
+              </a>
+            </li>
+          }
+        </ul>
+      } @else if (souls.error()) {
+        <ams-load-error [resource]="souls" />
+      } @else if (!souls.isLoading()) {
+        <p class="muted">{{ 'offers.expected.empty' | translate }}</p>
+      }
+    </section>
+
+    <section class="then-panel" aria-labelledby="then-title">
+      <h2 id="then-title">{{ 'offers.then.title' | translate }}</h2>
+      <p>{{ 'offers.then.direct' | translate }}</p>
+      <p>{{ 'offers.then.intermediary' | translate }}</p>
+    </section>
+  </div>
+</ng-template>
+
+<ng-template #available>
   <header class="page-head">
-    <h1>{{ 'offers.nearby.title' | translate }}</h1>
-    <p class="muted">{{ (auth.isIntermediary() ? 'offers.nearby.intro-intermediary' : 'offers.nearby.intro') | translate }}</p>
-    <div class="row">
-      <a class="btn btn-gold" routerLink="new">{{ 'offers.publish.action' | translate }}</a>
+    <h2>{{ 'offers.nearby.title' | translate }}</h2>
+    @if (auth.isIntermediary()) {
+      <p class="muted">{{ 'offers.nearby.intro-intermediary' | translate }}</p>
+    }
+    <div class="row map-toggle">
+      <button
+        type="button"
+        class="btn btn-quiet"
+        aria-controls="offers-map"
+        [attr.aria-expanded]="mapOpen()"
+        (click)="mapOpen.set(!mapOpen())"
+      >
+        <ams-icon name="map" />{{ (mapOpen() ? 'search.hide-map' : 'search.map') | translate }}
+      </button>
     </div>
   </header>
 
   <div class="split">
     <div class="stack-sm">
+      <div id="offers-map" class="map-panel" [class.open]="mapOpen()">
+        <ams-map
+          [center]="geolocation.position()"
+          [markers]="markers()"
+          [radius]="radius()"
+          [zoom]="13"
+          [label]="'offers.nearby.map' | translate"
+          (markerSelected)="open($event)"
+        />
+      </div>
       <ams-search-filters [(category)]="category" [(radius)]="radius" />
-      <ams-map class="compact" [center]="geolocation.position()" [markers]="markers()" [radius]="radius()" [zoom]="13"
-               [label]="'offers.nearby.map' | translate" (markerSelected)="open($event)" />
     </div>
 
     <section aria-live="polite">
       @if (offers.isLoading()) {
         <p class="muted">{{ 'common.loading' | translate }}</p>
+      } @else if (offers.error()) {
+        <ams-load-error [resource]="offers" />
       } @else if (offers.value()?.length) {
         <ul class="items">
           @for (offer of offers.value(); track offer.id) {
-            <li class="item item-offer">
-              <a class="item-title" [routerLink]="[offer.id]">{{ offer.title }}</a>
-              <span class="muted small">
-                {{ 'category.' + offer.category | translate }} · {{ offer.distanceInMeters | distance: lang() }} ·
-                {{ (offer.heldByMe ? 'offers.held-by-me' : 'offers.held-by') | translate: { name: offer.holderName } }}
-              </span>
+            <li class="item">
+              <div class="item-head">
+                <span class="icon-badge icon-badge-gold"><ams-icon [name]="offer.category" /></span>
+                <div class="item-text">
+                  <a class="item-title" [routerLink]="[offer.id]">{{ offer.title }}</a>
+                  <span class="muted small">
+                    {{ 'category.' + offer.category | translate }},
+                    {{ offer.distanceInMeters | distance: lang() }},
+                    {{
+                      (offer.heldByMe ? 'offers.held-by-me' : 'offers.held-by')
+                        | translate: { name: offer.holderName }
+                    }}
+                  </span>
+                </div>
+                <ams-icon name="next" />
+              </div>
             </li>
           }
         </ul>
       } @else {
         <div class="empty">
           <p>{{ 'offers.nearby.empty' | translate }}</p>
-          <a class="btn btn-quiet" routerLink="new">{{ 'offers.publish.action' | translate }}</a>
         </div>
       }
     </section>
   </div>
-</div>
+</ng-template>

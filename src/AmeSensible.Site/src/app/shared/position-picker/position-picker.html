@@ -1,4 +1,12 @@
 <div class="stack-sm">
+  <ams-map
+    [center]="center()"
+    [markers]="markers()"
+    [zoom]="16"
+    [draggable]="true"
+    [label]="'position.map' | translate"
+    (picked)="pick($event)"
+  />
   <div class="row">
     <button
       type="button"
@@ -6,7 +14,9 @@
       (click)="useMyPosition()"
       [disabled]="geolocation.locating()"
     >
-      {{ (geolocation.locating() ? 'position.locating' : 'position.use-mine') | translate }}
+      <ams-icon name="pin" />{{
+        (geolocation.locating() ? 'position.locating' : 'position.use-mine') | translate
+      }}
     </button>
     @if (position(); as p) {
       <span class="muted">{{ 'position.selected' | translate }}</span>
@@ -16,12 +26,4 @@
     <p class="error" role="alert">{{ 'position.failed.' + reason | translate }}</p>
   }
   <p class="muted small">{{ hint() | translate }}</p>
-  <ams-map
-    [center]="center()"
-    [markers]="markers()"
-    [zoom]="16"
-    [draggable]="true"
-    [label]="'position.map' | translate"
-    (picked)="pick($event)"
-  />
 </div>

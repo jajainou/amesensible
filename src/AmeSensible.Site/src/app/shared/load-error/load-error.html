@@ -1,0 +1,10 @@
+<div class="empty" role="alert">
+  @if (missing()) {
+    <p>{{ notFound()! | translate }}</p>
+  } @else {
+    <p>{{ 'errors.network' | translate }}</p>
+    <button type="button" class="btn btn-quiet" (click)="resource().reload()">
+      {{ 'common.retry' | translate }}
+    </button>
+  }
+</div>

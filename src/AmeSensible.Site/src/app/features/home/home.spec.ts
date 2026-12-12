@@ -6,24 +6,32 @@ import { provideTranslateService } from '@ngx-translate/core';
 import { Home } from './home';
 
 describe('Home', () => {
-  beforeEach(() => {
+  it('opens on the help points first, gives the emergency number and the impact figures', async () => {
     TestBed.configureTestingModule({
       imports: [Home],
-      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting(), provideTranslateService()],
+      providers: [
+        provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideTranslateService(),
+      ],
     });
-  });
-
-  it('shows the chain of solidarity and the impact figures', async () => {
     const fixture = TestBed.createComponent(Home);
     fixture.detectChanges();
 
-    TestBed.inject(HttpTestingController)
-      .expectOne('/api/stats')
-      .flush({ soulsHelped: 3, needsFulfilled: 4, offersDistributed: 5, activeDistributionPoints: 6 });
+    TestBed.inject(HttpTestingController).expectOne('/api/stats').flush({
+      soulsHelped: 3,
+      needsFulfilled: 4,
+      offersDistributed: 5,
+      activeDistributionPoints: 6,
+    });
     await fixture.whenStable();
 
     const element = fixture.nativeElement as HTMLElement;
-    expect(element.querySelectorAll('.chain-node').length).toBe(3);
+    expect([...element.querySelectorAll('.door')].map((door) => door.getAttribute('href'))).toEqual(
+      ['/distribution-points', '/souls-in-need/report', '/offers'],
+    );
+    expect(element.querySelector('a[href="tel:112"]')).not.toBeNull();
     expect(element.querySelector('.impact')).not.toBeNull();
   });
 });

@@ -1,16 +1,19 @@
 import { Component, computed, inject, input, signal, ChangeDetectionStrategy } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
+import { apiResource } from '../../../core/api/api-resource';
 import { DistributionPointsApi } from '../../../core/api/distribution-points.api';
 import { AuthService } from '../../../core/auth/auth.service';
 import { NotificationService } from '../../../core/notifications/notification.service';
+import { Icon } from '../../../shared/icon/icon';
 import { MapMarker, MapView } from '../../../shared/map/map-view';
+import { DirectionsUrlPipe } from '../../../shared/pipes/directions-url.pipe';
+import { LoadError } from '../../../shared/load-error/load-error';
 
 @Component({
   selector: 'ams-point-detail',
-  imports: [RouterLink, TranslatePipe, MapView],
+  imports: [RouterLink, TranslatePipe, MapView, DirectionsUrlPipe, Icon, LoadError],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './point-detail.html',
 })
@@ -23,7 +26,7 @@ export class PointDetail {
 
   protected readonly busy = signal(false);
 
-  protected readonly point = rxResource({
+  protected readonly point = apiResource({
     params: () => Number(this.id()),
     stream: ({ params }) => this.api.get(params),
   });
@@ -38,10 +41,6 @@ export class PointDetail {
   protected readonly canManage = computed(
     () => !!this.point.value()?.managedByMe || this.auth.isAdmin(),
   );
-
-  protected directionsUrl(latitude: number, longitude: number): string {
-    return `https://www.openstreetmap.org/directions?to=${latitude}%2C${longitude}`;
-  }
 
   protected async setActive(active: boolean): Promise<void> {
     this.busy.set(true);

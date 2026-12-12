@@ -21,7 +21,7 @@ When(
 
 When('I open the help points from the bottom navigation', async function (this: AmeSensibleWorld) {
   await this.page.locator('.tabbar a[href="/distribution-points"]').tap();
-  await this.page.locator('ams-map').waitFor();
+  await this.page.locator('#points-map').waitFor({ state: 'attached' });
 });
 
 When('I touch the address {string}', async function (this: AmeSensibleWorld, address: string) {
@@ -34,6 +34,14 @@ Then('the page fits the width of the screen', async function (this: AmeSensibleW
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );
   assert.equal(overflow, 0);
+});
+
+When('I ask for the map', async function (this: AmeSensibleWorld) {
+  await this.page.getByRole('button', { name: 'Voir la carte' }).tap();
+});
+
+Then('the map is {word}', async function (this: AmeSensibleWorld, state: 'visible' | 'hidden') {
+  await this.page.locator('ams-map').waitFor({ state });
 });
 
 Then('the language choice is visible', async function (this: AmeSensibleWorld) {

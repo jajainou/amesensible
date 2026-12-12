@@ -1,0 +1,27 @@
+.give-panel,
+.then-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.9rem;
+  padding: 1.25rem 1rem;
+  border-radius: 22px;
+}
+
+.give-panel {
+  background: var(--heart-gold);
+
+  .tile {
+    border-color: transparent;
+  }
+}
+
+@media (min-width: 900px) {
+  .give-panel .tiles {
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+  }
+}
+
+.then-panel {
+  background: var(--ink);
+  color: #fff;
+}

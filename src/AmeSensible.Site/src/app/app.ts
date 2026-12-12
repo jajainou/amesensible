@@ -18,11 +18,12 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { filter } from 'rxjs';
 import { AuthService } from './core/auth/auth.service';
 import { LanguageCode, LANGUAGES, LanguageService } from './core/i18n/language.service';
+import { Icon } from './shared/icon/icon';
 import { Toasts } from './shared/toasts/toasts';
 
 @Component({
   selector: 'ams-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, TranslatePipe, Toasts],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, TranslatePipe, Icon, Toasts],
   templateUrl: './app.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './app.scss',

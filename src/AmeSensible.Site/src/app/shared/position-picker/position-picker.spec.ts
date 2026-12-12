@@ -21,6 +21,13 @@ describe('PositionPicker', () => {
 
   beforeEach(() => {
     getCurrentPosition.mockReset();
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe = vi.fn();
+        disconnect = vi.fn();
+      },
+    );
     vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     vi.stubGlobal(
       'navigator',

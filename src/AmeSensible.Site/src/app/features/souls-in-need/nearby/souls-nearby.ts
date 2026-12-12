@@ -2,25 +2,41 @@ import {
   Component,
   computed,
   inject,
+  input,
+  linkedSignal,
   OnInit,
   signal,
   ChangeDetectionStrategy,
 } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { HelpCategory } from '../../../core/api/models';
+import { HELP_CATEGORIES, HelpCategory } from '../../../core/api/models';
+import { apiResource } from '../../../core/api/api-resource';
 import { SoulsInNeedApi } from '../../../core/api/souls-in-need.api';
 import { GeolocationService } from '../../../core/geo/geolocation.service';
 import { LanguageService } from '../../../core/i18n/language.service';
+import { Icon } from '../../../shared/icon/icon';
 import { MapMarker, MapView } from '../../../shared/map/map-view';
 import { DistancePipe } from '../../../shared/pipes/distance.pipe';
+import { PluralPipe } from '../../../shared/pipes/plural.pipe';
+import { RelativeTimePipe } from '../../../shared/pipes/relative-time.pipe';
 import { SearchFilters } from '../../../shared/search-filters/search-filters';
+import { LoadError } from '../../../shared/load-error/load-error';
 
 /** Scenario AS → AB: the Souls In Need around me. */
 @Component({
   selector: 'ams-souls-nearby',
-  imports: [RouterLink, TranslatePipe, MapView, SearchFilters, DistancePipe],
+  imports: [
+    RouterLink,
+    TranslatePipe,
+    MapView,
+    SearchFilters,
+    DistancePipe,
+    PluralPipe,
+    RelativeTimePipe,
+    Icon,
+    LoadError,
+  ],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './souls-nearby.html',
 })
@@ -30,10 +46,16 @@ export class SoulsNearby implements OnInit {
   protected readonly geolocation = inject(GeolocationService);
   protected readonly lang = inject(LanguageService).current;
 
-  protected readonly category = signal<HelpCategory | null>(null);
+  /** Query parameter: category searched first (e.g. Food). */
+  readonly requested = input<string>(undefined, { alias: 'category' });
+  protected readonly category = linkedSignal<HelpCategory | null>(
+    () => HELP_CATEGORIES.find((c) => c === this.requested()) ?? null,
+  );
   protected readonly radius = signal(5000);
+  /** Small screens: the list comes first, the map on demand. */
+  protected readonly mapOpen = signal(false);
 
-  protected readonly souls = rxResource({
+  protected readonly souls = apiResource({
     params: () => ({
       ...this.geolocation.position(),
       distanceInMeters: this.radius(),
@@ -41,6 +63,8 @@ export class SoulsNearby implements OnInit {
     }),
     stream: ({ params }) => this.api.nearby(params),
   });
+
+  protected readonly count = computed(() => this.souls.value()?.length ?? 0);
 
   protected readonly markers = computed<MapMarker[]>(() => [
     { id: 'me', kind: 'me', label: '', ...this.geolocation.position() },
@@ -61,9 +85,5 @@ export class SoulsNearby implements OnInit {
     if (marker.kind === 'soul') {
       void this.router.navigate(['/souls-in-need', marker.id]);
     }
-  }
-
-  protected openNeeds(needs: { status: string }[]): number {
-    return needs.filter((n) => n.status === 'Open' || n.status === 'TakenCharge').length;
   }
 }

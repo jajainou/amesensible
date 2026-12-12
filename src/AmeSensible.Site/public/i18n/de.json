@@ -22,7 +22,9 @@
     "save": "Speichern",
     "edit": "Bearbeiten",
     "add": "Hinzufügen",
-    "choose": "Auswählen…"
+    "choose": "Auswählen…",
+    "continue": "Weiter",
+    "retry": "Erneut versuchen"
   },
   "category": {
     "Food": "Essen",
@@ -37,7 +39,10 @@
   },
   "search": {
     "radius": "Entfernung",
-    "category": "Art der Hilfe"
+    "category": "Art der Hilfe",
+    "all": "Alle",
+    "map": "Karte anzeigen",
+    "hide-map": "Karte ausblenden"
   },
   "position": {
     "use-mine": "Meinen Standort verwenden",
@@ -55,40 +60,35 @@
     "two-fingers": "Karte mit zwei Fingern verschieben"
   },
   "home": {
-    "title": "Willkommen bei ÂmeSensible",
-    "lead": "Einem Menschen in Not helfen, und sei es nur einmal. Hier kann jeder in seiner Nähe melden, spenden, weiterverteilen oder Hilfe finden.",
-    "chain-label": "Eine mitfühlende Seele gibt, ein Vermittler verteilt, ein Mensch in Not empfängt.",
-    "chain": {
-      "as": "Sie",
-      "int": "ein Verein",
-      "ab": "ein Mensch in Not"
-    },
-    "situations": {
-      "title": "Was ist Ihre Situation?",
-      "see": "Ich sehe einen Menschen in Not",
-      "see-action": "Dem Netzwerk melden",
-      "surplus": "Ich habe zu Hause etwas übrig",
-      "surplus-action": "Essen, Kleidung… spenden",
-      "skills": "Ich habe nützliche Fähigkeiten",
-      "skills-action": "Meine Hilfe anbieten",
-      "help": "Ich möchte einfach helfen",
-      "help-action": "Bedarf in meiner Nähe ansehen",
-      "need": "Ich brauche Hilfe",
-      "need-action": "Eine Hilfestelle in der Nähe finden, ohne Konto"
-    },
     "impact": {
       "title": "Was das Netzwerk schon bewirkt hat",
       "text": "{{souls}} Menschen geholfen, {{offers}} Spenden übergeben, {{points}} Hilfestellen geöffnet."
     },
     "intermediary": "Vertreten Sie einen Verein, ein Unternehmen oder verteilen Sie regelmäßig?",
-    "intermediary-link": "Vermittler werden"
+    "intermediary-link": "Vermittler werden",
+    "title": "Hilfe geben oder bekommen, in Ihrer Nähe",
+    "lead": "Wählen Sie, was auf Sie zutrifft. Schon einmal zu helfen bewirkt viel.",
+    "doors": {
+      "need": "Ich brauche Hilfe",
+      "need-action": "Essen, Unterkunft, medizinische Hilfe in der Nähe. Ohne Konto.",
+      "see": "Ich sehe jemanden in Not",
+      "see-action": "Dem Netzwerk in 3 Schritten melden.",
+      "give": "Ich habe etwas zu geben",
+      "give-action": "Lebensmittel, Kleidung, Fähigkeiten…"
+    },
+    "around": "Bedarf in meiner Nähe ansehen"
   },
   "souls": {
     "nearby": {
       "title": "Menschen in Not in Ihrer Nähe",
       "intro": "Übernehmen Sie einen Bedarf: dann sehen Sie den genauen Standort der Person.",
       "map": "Karte der Menschen in Not",
-      "empty": "In diesem Gebiet wurde niemand gemeldet. Wenn Sie jemandem in Not begegnen, melden Sie ihn."
+      "empty": "In diesem Gebiet wurde niemand gemeldet. Wenn Sie jemandem in Not begegnen, melden Sie ihn.",
+      "count": {
+        "one": "1 Person braucht Hilfe in Ihrer Nähe",
+        "other": "{{count}} Personen brauchen Hilfe in Ihrer Nähe"
+      },
+      "help": "Ansehen und helfen"
     },
     "no-description": "Mensch in Not",
     "open-needs": "{{count}} offene(r) Bedarf",
@@ -106,19 +106,26 @@
     "report": {
       "action": "Einen Menschen in Not melden",
       "title": "Einen Menschen in Not melden",
-      "intro": "Geben Sie an, wo die Person ist und was sie braucht. Das Netzwerk übernimmt.",
       "where": "Wo ist die Person?",
       "where-hint": "Nur Sie und die Helfenden sehen den genauen Standort.",
       "needs": "Was braucht sie?",
       "need-detail": "Detail zu „{{category}}“ (optional)",
-      "description": "Wie erkennt man sie? (optional)",
+      "description": "Beschreibung (optional)",
       "description-hint": "Nie Name oder Foto: zum Beispiel „Mann, roter Rucksack, vor dem Bahnhof“.",
-      "submit": "Melden",
-      "done": "Meldung an das Netzwerk gesendet.",
+      "submit": "An das Netzwerk senden",
       "existing-title": "Hier wurde bereits jemand gemeldet",
       "existing-text": "Ist es dieselbe Person? Sie können ihren Bedarf ergänzen, statt eine Doppelmeldung zu erstellen.",
       "same-person": "Es ist diese Person",
-      "another-person": "Es ist jemand anderes: melden"
+      "another-person": "Es ist jemand anderes: melden",
+      "step": "Schritt {{step}} von {{total}}",
+      "urgent": "Was ist dringend? (Kälte, Gesundheit, Hunger …)",
+      "details": "Einzelheiten hinzufügen",
+      "summary": "Sie melden",
+      "sent-title": "Danke, das Netzwerk ist informiert",
+      "sent-text": "Alle hilfsbereiten Menschen in der Nähe können sich jetzt darum kümmern. Den weiteren Verlauf sehen Sie unter „Meine Aktivität“.",
+      "see-report": "Meldung ansehen",
+      "find-point": "Hilfsstelle in der Nähe finden",
+      "recognise": "Woran erkennt man die Person?"
     },
     "detail": {
       "reported": "Gemeldet am {{date}}",
@@ -138,7 +145,14 @@
       "absence-reported": "Sie haben gemeldet, die Person nicht gefunden zu haben. Sehen Sie sie wieder, bestätigen Sie ihre Anwesenheit.",
       "move": "Die Person ist jetzt woanders",
       "move-where": "Wo ist die Person jetzt?",
-      "move-done": "Standort aktualisiert."
+      "move-done": "Standort aktualisiert.",
+      "how": "So läuft es ab",
+      "how-reported": "Dem Netzwerk gemeldet",
+      "how-helper": "Jemand kümmert sich darum",
+      "how-helper-hint": "Vielleicht sind Sie es.",
+      "how-done": "Bedarf gedeckt",
+      "how-done-hint": "Die helfende Person bestätigt es in der App.",
+      "on-site": "Sind Sie vor Ort?"
     },
     "need": {
       "status": {
@@ -162,13 +176,15 @@
       "urgent-check": "Dringend (Kälte, Gesundheit, Hunger…)",
       "taken-by-me-until": "Sie kümmern sich darum bis {{date}}",
       "extend": "Um 3 Tage verlängern",
-      "extend-done": "Danke, Ihre Zusage ist um 3 Tage verlängert."
-    }
+      "extend-done": "Danke, Ihre Zusage ist um 3 Tage verlängert.",
+      "take-hint": "Sie haben dann 3 Tage Zeit zu helfen und sehen den genauen Standort.",
+      "more": "Weitere Aktionen"
+    },
+    "last-news": "letzte Nachricht {{when}}"
   },
   "offers": {
     "nearby": {
       "title": "Spenden in Ihrer Nähe",
-      "intro": "Spenden werden von Vermittlern abgeholt und weiterverteilt. Sie können Ihre auch direkt einer Person geben.",
       "intro-intermediary": "Reservieren Sie Spenden zum Abholen und geben Sie sie an Bedürftige weiter.",
       "map": "Karte der Spenden",
       "empty": "Keine Spenden in diesem Gebiet."
@@ -223,11 +239,25 @@
       "exact": "Genauer Standort, nur für den Besitzer und den reservierenden Vermittler sichtbar.",
       "blurred": "Ungefährer Standort (≈ 100 m): die genaue Adresse folgt bei Reservierung."
     },
-    "not-found": "Diese Spende existiert nicht oder ist nicht mehr sichtbar."
+    "not-found": "Diese Spende existiert nicht oder ist nicht mehr sichtbar.",
+    "give-title": "Was möchten Sie geben?",
+    "expected": {
+      "title": "In Ihrer Nähe gebraucht",
+      "count": {
+        "one": "1 Anfrage, {{distance}} entfernt",
+        "other": "{{count}} Anfragen, die nächste {{distance}} entfernt"
+      },
+      "empty": "Keine offenen Anfragen in diesem Gebiet."
+    },
+    "then": {
+      "title": "Danach gibt es zwei Möglichkeiten",
+      "direct": "Sie übergeben es selbst einer Person, die es braucht.",
+      "intermediary": "Eine Vermittlungsperson holt es ab und verteilt es weiter. Nur sie sieht den genauen Standort."
+    }
   },
   "points": {
     "nearby": {
-      "title": "Hilfe in der Nähe finden",
+      "title": "Was brauchen Sie?",
       "intro": "Tafeln, Suppenküchen, Gemeinschaftskühlschränke, Unterkünfte… Kein Konto nötig.",
       "map": "Karte der Hilfestellen",
       "empty": "Keine bekannte Hilfestelle in diesem Gebiet. Versuchen Sie eine größere Entfernung."
@@ -260,7 +290,14 @@
     "activate-done": "Hilfestelle wieder geöffnet.",
     "deactivate-done": "Hilfestelle geschlossen.",
     "saved": "Hilfestelle gespeichert.",
-    "not-found": "Diese Hilfestelle existiert nicht oder ist geschlossen."
+    "not-found": "Diese Hilfestelle existiert nicht oder ist geschlossen.",
+    "group": {
+      "Food": "Essen",
+      "Shelter": "Schlafen",
+      "Hygiene": "Waschen",
+      "Medicine": "Gesundheit"
+    },
+    "no-hours": "Öffnungszeiten nicht bekannt"
   },
   "activity": {
     "title": "Meine Aktivität",
@@ -272,7 +309,21 @@
     "offers": "Meine Spenden",
     "no-offers": "Sie haben noch nichts gespendet.",
     "points": "Meine Hilfestellen",
-    "no-points": "Sie verwalten keine Hilfestelle."
+    "no-points": "Sie verwalten keine Hilfestelle.",
+    "todo": {
+      "none": "Im Moment nichts zu tun",
+      "one": "1 Sache zu tun",
+      "other": "{{count}} Dinge zu tun"
+    },
+    "bring": "Helfen: {{category}}",
+    "ends": "Ihre Zusage endet {{when}}",
+    "see-where": "Ort ansehen",
+    "hand-over": "Übergeben: {{title}}",
+    "collect": "Abholen: {{title}}",
+    "impact": {
+      "one": "Sie haben bereits 1 Bedarf gedeckt. Danke!",
+      "other": "Sie haben bereits {{count}} Mal geholfen. Danke!"
+    }
   },
   "intermediary": {
     "title": "Vermittler werden",
@@ -366,5 +417,6 @@
       "already-intermediary": "Sie sind bereits Vermittler.",
       "already-pending": "Ein Antrag ist bereits in Prüfung."
     }
-  }
+  },
+  "emergency": "Lebensgefahr? Rufen Sie zuerst an:"
 }

@@ -7,12 +7,13 @@ import { HELP_CATEGORIES, HelpCategory } from '../../../core/api/models';
 import { OffersApi } from '../../../core/api/offers.api';
 import { Position } from '../../../core/geo/geolocation.service';
 import { NotificationService } from '../../../core/notifications/notification.service';
+import { Icon } from '../../../shared/icon/icon';
 import { PositionPicker } from '../../../shared/position-picker/position-picker';
 
 /** A Sensitive Soul gives a surplus, an item or a skill. */
 @Component({
   selector: 'ams-publish-offer',
-  imports: [ReactiveFormsModule, RouterLink, TranslatePipe, PositionPicker],
+  imports: [ReactiveFormsModule, RouterLink, TranslatePipe, PositionPicker, Icon],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './publish-offer.html',
 })

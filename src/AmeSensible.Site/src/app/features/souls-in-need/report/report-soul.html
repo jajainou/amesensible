@@ -1,80 +1,180 @@
 <div class="stack">
-  <header class="page-head">
-    <h1>{{ 'souls.report.title' | translate }}</h1>
-    <p class="muted">{{ 'souls.report.intro' | translate }}</p>
-  </header>
-
-  @if (existing().length) {
+  @if (created(); as soul) {
+    <span class="sent-mark"><ams-icon name="check" /></span>
+    <header class="page-head" role="status">
+      <h1 #heading tabindex="-1">{{ 'souls.report.sent-title' | translate }}</h1>
+      <p class="muted">{{ 'souls.report.sent-text' | translate }}</p>
+    </header>
+    <div class="stack-sm">
+      <a class="btn btn-primary" [routerLink]="['/souls-in-need', soul.id]">{{
+        'souls.report.see-report' | translate
+      }}</a>
+      <a class="btn btn-quiet" routerLink="/distribution-points">{{
+        'souls.report.find-point' | translate
+      }}</a>
+    </div>
+  } @else if (existing().length) {
     <section class="panel" role="alert">
-      <h2>{{ 'souls.report.existing-title' | translate }}</h2>
+      <h1 #heading tabindex="-1">{{ 'souls.report.existing-title' | translate }}</h1>
       <p>{{ 'souls.report.existing-text' | translate }}</p>
       <ul class="items">
         @for (soul of existing(); track soul.id) {
-          <li class="item item-soul">
-            <span class="item-title">{{ soul.description || ('souls.no-description' | translate) }}</span>
-            <div class="chips">
+          <li class="item">
+            <span class="item-title">{{
+              soul.description || ('souls.no-description' | translate)
+            }}</span>
+            <div class="needs">
               @for (need of soul.needs; track need.id) {
-                <span class="tag">{{ 'category.' + need.category | translate }}</span>
+                <span
+                  ><ams-icon [name]="need.category" />{{
+                    'category.' + need.category | translate
+                  }}</span
+                >
               }
             </div>
-            <a class="btn btn-quiet btn-small" [routerLink]="['/souls-in-need', soul.id]">{{ 'souls.report.same-person' | translate }}</a>
+            <a class="btn btn-quiet" [routerLink]="['/souls-in-need', soul.id]">{{
+              'souls.report.same-person' | translate
+            }}</a>
           </li>
         }
       </ul>
-      <div class="row">
-        <button type="button" class="btn btn-primary" (click)="submit(true)" [disabled]="submitting()">
-          {{ 'souls.report.another-person' | translate }}
-        </button>
-      </div>
+      <button
+        type="button"
+        class="btn btn-primary"
+        (click)="submit(true)"
+        [disabled]="submitting()"
+      >
+        {{ 'souls.report.another-person' | translate }}
+      </button>
     </section>
   } @else {
-    <form class="stack" [formGroup]="form" (ngSubmit)="submit()" novalidate>
-      <fieldset class="field">
-        <legend>{{ 'souls.report.where' | translate }}</legend>
-        <ams-position-picker [(position)]="position" hint="souls.report.where-hint" />
-        @if (submitted() && !position()) {
-          <span class="error">{{ 'validation.position-required' | translate }}</span>
+    <div class="stack-sm">
+      <span class="muted small">
+        <strong>{{ 'souls.report.step' | translate: { step: step(), total: 3 } }}</strong>
+      </span>
+      <div class="progress" aria-hidden="true">
+        @for (s of [1, 2, 3]; track s) {
+          <span [class.reached]="s <= step()"></span>
         }
-      </fieldset>
+      </div>
+    </div>
 
-      <fieldset class="field">
-        <legend>{{ 'souls.report.needs' | translate }}</legend>
-        <div class="chips" role="group">
-          @for (c of categories; track c) {
-            <button type="button" class="chip" [attr.aria-pressed]="isSelected(c)" (click)="toggle(c)">
-              {{ 'category.' + c | translate }}
-            </button>
-          }
-        </div>
-        @if (submitted() && form.controls.needs.length === 0) {
-          <span class="error">{{ 'validation.need-required' | translate }}</span>
+    <form class="stack-sm" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      @switch (step()) {
+        @case (1) {
+          <h1 #heading tabindex="-1">{{ 'souls.report.where' | translate }}</h1>
+          <div class="field">
+            <ams-position-picker [(position)]="position" hint="souls.report.where-hint" />
+            @if (attempted() && !position()) {
+              <span class="error" role="alert">{{
+                'validation.position-required' | translate
+              }}</span>
+            }
+          </div>
+          <button type="button" class="btn btn-primary" (click)="next()">
+            {{ 'common.continue' | translate }}
+          </button>
+          <a class="btn btn-quiet" routerLink="/souls-in-need">{{ 'common.cancel' | translate }}</a>
         }
-        <div formArrayName="needs" class="stack-sm">
-          @for (need of form.controls.needs.controls; track need.controls.category.value; let i = $index) {
-            <div class="field" [formGroupName]="i">
-              <label [for]="'need-' + i">
-                {{ 'souls.report.need-detail' | translate: { category: ('category.' + need.controls.category.value | translate) } }}
-              </label>
-              <input [id]="'need-' + i" formControlName="description" maxlength="500" />
-              <label class="check">
-                <input type="checkbox" formControlName="isUrgent" />
-                {{ 'souls.need.urgent-check' | translate }}
-              </label>
+        @case (2) {
+          <h1 #heading tabindex="-1">{{ 'souls.report.needs' | translate }}</h1>
+          <div class="field">
+            <div class="tiles" role="group" [attr.aria-label]="'souls.report.needs' | translate">
+              @for (c of categories; track c) {
+                <button
+                  type="button"
+                  class="tile"
+                  [attr.aria-pressed]="isSelected(c)"
+                  (click)="toggle(c)"
+                >
+                  <ams-icon [name]="c" />{{ 'category.' + c | translate }}
+                </button>
+              }
             </div>
+            @if (attempted() && form.controls.needs.length === 0) {
+              <span class="error" role="alert">{{ 'validation.need-required' | translate }}</span>
+            }
+          </div>
+          @if (form.controls.needs.length) {
+            <fieldset class="field urgent-panel" formArrayName="needs">
+              <legend>{{ 'souls.report.urgent' | translate }}</legend>
+              @for (
+                need of form.controls.needs.controls;
+                track need.controls.category.value;
+                let i = $index
+              ) {
+                <label class="check" [formGroupName]="i">
+                  <input type="checkbox" formControlName="isUrgent" />
+                  {{ 'category.' + need.controls.category.value | translate }}
+                </label>
+              }
+            </fieldset>
           }
-        </div>
-      </fieldset>
-
-      <div class="field">
-        <label for="description">{{ 'souls.report.description' | translate }}</label>
-        <textarea id="description" formControlName="description" maxlength="280"></textarea>
-        <span class="hint">{{ 'souls.report.description-hint' | translate }}</span>
-      </div>
-
-      <div class="row">
-        <button type="submit" class="btn btn-primary" [disabled]="submitting()">{{ 'souls.report.submit' | translate }}</button>
-        <a class="btn btn-quiet" routerLink="/souls-in-need">{{ 'common.cancel' | translate }}</a>
-      </div>
+          <button type="button" class="btn btn-primary" (click)="next()">
+            {{ 'common.continue' | translate }}
+          </button>
+          <button type="button" class="btn btn-quiet" (click)="goTo(1)">
+            {{ 'common.back' | translate }}
+          </button>
+        }
+        @case (3) {
+          <h1 #heading tabindex="-1">{{ 'souls.report.recognise' | translate }}</h1>
+          <div class="field">
+            <label for="description">{{ 'souls.report.description' | translate }}</label>
+            <textarea
+              id="description"
+              formControlName="description"
+              maxlength="280"
+              aria-describedby="description-hint"
+            ></textarea>
+            <span id="description-hint" class="hint">{{
+              'souls.report.description-hint' | translate
+            }}</span>
+          </div>
+          <details class="more">
+            <summary>{{ 'souls.report.details' | translate }}</summary>
+            <div formArrayName="needs" class="stack-sm">
+              @for (
+                need of form.controls.needs.controls;
+                track need.controls.category.value;
+                let i = $index
+              ) {
+                <div class="field" [formGroupName]="i">
+                  <label [for]="'need-' + i">
+                    {{
+                      'souls.report.need-detail'
+                        | translate
+                          : { category: ('category.' + need.controls.category.value | translate) }
+                    }}
+                  </label>
+                  <input [id]="'need-' + i" formControlName="description" maxlength="500" />
+                </div>
+              }
+            </div>
+          </details>
+          <div class="item">
+            <span class="muted small">{{ 'souls.report.summary' | translate }}</span>
+            <div class="needs">
+              @for (need of form.controls.needs.controls; track need.controls.category.value) {
+                <span [class.urgent]="need.controls.isUrgent.value">
+                  <ams-icon [name]="need.controls.category.value" />{{
+                    'category.' + need.controls.category.value | translate
+                  }}
+                  @if (need.controls.isUrgent.value) {
+                    <span class="tag tag-urgent">{{ 'souls.need.urgent' | translate }}</span>
+                  }
+                </span>
+              }
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary" [disabled]="submitting()">
+            {{ 'souls.report.submit' | translate }}
+          </button>
+          <button type="button" class="btn btn-quiet" (click)="goTo(2)">
+            {{ 'common.back' | translate }}
+          </button>
+        }
+      }
     </form>
   }
 </div>

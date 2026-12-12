@@ -137,7 +137,7 @@
     place-items: center;
     align-content: center;
     gap: 0.1rem;
-    font-size: 0.75rem;
+    font-size: 0.78rem;
     line-height: 1.15;
     text-align: center;
     color: var(--slate);
@@ -151,7 +151,15 @@
 }
 
 .tab-icon {
-  font-size: 1.2rem;
+  display: inline-flex;
+  padding: 0.15rem 0.8rem;
+  border-radius: 999px;
+  font-size: 0.95rem;
+
+  .active & {
+    background: var(--heart-red-light);
+    color: var(--heart-red-dark);
+  }
 }
 
 /* Phone in landscape: keep the height for the content */

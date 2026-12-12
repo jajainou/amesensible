@@ -1,0 +1,51 @@
+:host {
+  display: block;
+  max-width: 36rem;
+  margin-inline: auto;
+}
+
+h1:focus {
+  outline: none;
+}
+
+form {
+  gap: 1rem;
+}
+
+.progress {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.4rem;
+
+  span {
+    height: 6px;
+    border-radius: 3px;
+    background: var(--line);
+  }
+
+  .reached {
+    background: var(--heart-red);
+  }
+}
+
+.urgent-panel {
+  padding: 0.75rem 1rem;
+  border-radius: 16px;
+  background: var(--heart-red-light);
+
+  legend {
+    float: left; /* inside the coloured block */
+    padding: 0;
+  }
+}
+
+.sent-mark {
+  display: grid;
+  place-items: center;
+  width: 4.25rem;
+  height: 4.25rem;
+  border-radius: 50%;
+  background: var(--moss);
+  color: #fff;
+  font-size: 1.6rem;
+}

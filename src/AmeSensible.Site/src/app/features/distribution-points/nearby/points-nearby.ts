@@ -6,22 +6,39 @@ import {
   signal,
   ChangeDetectionStrategy,
 } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
+import { apiResource } from '../../../core/api/api-resource';
 import { DistributionPointsApi } from '../../../core/api/distribution-points.api';
-import { HelpCategory } from '../../../core/api/models';
+import { HELP_CATEGORIES, HelpCategory } from '../../../core/api/models';
 import { AuthService } from '../../../core/auth/auth.service';
 import { GeolocationService } from '../../../core/geo/geolocation.service';
 import { LanguageService } from '../../../core/i18n/language.service';
+import { Emergency } from '../../../shared/emergency/emergency';
+import { Icon } from '../../../shared/icon/icon';
 import { MapMarker, MapView } from '../../../shared/map/map-view';
+import { DirectionsUrlPipe } from '../../../shared/pipes/directions-url.pipe';
 import { DistancePipe } from '../../../shared/pipes/distance.pipe';
 import { SearchFilters } from '../../../shared/search-filters/search-filters';
+import { LoadError } from '../../../shared/load-error/load-error';
+
+/** The most vital needs, offered first as large tiles. */
+const MAIN_CATEGORIES: readonly HelpCategory[] = ['Food', 'Shelter', 'Hygiene', 'Medicine'];
 
 /** Scenario AB → PDD: public, no account needed. */
 @Component({
   selector: 'ams-points-nearby',
-  imports: [RouterLink, TranslatePipe, MapView, SearchFilters, DistancePipe],
+  imports: [
+    RouterLink,
+    TranslatePipe,
+    MapView,
+    SearchFilters,
+    DistancePipe,
+    DirectionsUrlPipe,
+    Icon,
+    Emergency,
+    LoadError,
+  ],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './points-nearby.html',
 })
@@ -34,8 +51,12 @@ export class PointsNearby implements OnInit {
 
   protected readonly category = signal<HelpCategory | null>(null);
   protected readonly radius = signal(5000);
+  /** Small screens: the list comes first, the map on demand. */
+  protected readonly mapOpen = signal(false);
+  protected readonly mainCategories = MAIN_CATEGORIES;
+  protected readonly otherCategories = HELP_CATEGORIES.filter((c) => !MAIN_CATEGORIES.includes(c));
 
-  protected readonly points = rxResource({
+  protected readonly points = apiResource({
     params: () => ({
       ...this.geolocation.position(),
       distanceInMeters: this.radius(),

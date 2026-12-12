@@ -22,7 +22,9 @@
     "save": "Save",
     "edit": "Edit",
     "add": "Add",
-    "choose": "Choose…"
+    "choose": "Choose…",
+    "continue": "Continue",
+    "retry": "Try again"
   },
   "category": {
     "Food": "Food",
@@ -37,7 +39,10 @@
   },
   "search": {
     "radius": "Distance",
-    "category": "Kind of help"
+    "category": "Kind of help",
+    "all": "All",
+    "map": "Show the map",
+    "hide-map": "Hide the map"
   },
   "position": {
     "use-mine": "Use my position",
@@ -55,40 +60,35 @@
     "two-fingers": "Use two fingers to move the map"
   },
   "home": {
-    "title": "Welcome to ÂmeSensible",
-    "lead": "Help a soul in need, even just once. Here anyone can report, give, redistribute or find help nearby.",
-    "chain-label": "A sensitive soul gives, an intermediary redistributes, a soul in need receives.",
-    "chain": {
-      "as": "You",
-      "int": "a charity",
-      "ab": "a soul in need"
-    },
-    "situations": {
-      "title": "What's your situation?",
-      "see": "I see a person in need",
-      "see-action": "Report them to the network",
-      "surplus": "I have surplus at home",
-      "surplus-action": "Give food, clothes…",
-      "skills": "I have useful skills",
-      "skills-action": "Offer my help",
-      "help": "I simply want to help",
-      "help-action": "See the needs around me",
-      "need": "I need help",
-      "need-action": "Find a help point nearby, no account needed"
-    },
     "impact": {
       "title": "What the network has done",
       "text": "{{souls}} souls helped, {{offers}} donations handed out, {{points}} help points open."
     },
     "intermediary": "Do you represent a charity, a company or redistribute regularly?",
-    "intermediary-link": "Become an intermediary"
+    "intermediary-link": "Become an intermediary",
+    "title": "Give or receive help near you",
+    "lead": "Choose what fits you. Helping just once already means a lot.",
+    "doors": {
+      "need": "I need help",
+      "need-action": "Meals, shelter, care nearby. No account needed.",
+      "see": "I see someone in need",
+      "see-action": "Report them to the network in 3 steps.",
+      "give": "I have something to give",
+      "give-action": "Food, clothes, skills…"
+    },
+    "around": "See the needs around me"
   },
   "souls": {
     "nearby": {
       "title": "Souls in need around you",
       "intro": "Take charge of a need: you will then see the exact position of the person.",
       "map": "Map of souls in need",
-      "empty": "Nobody has been reported in this area. If you meet someone in need, report them."
+      "empty": "Nobody has been reported in this area. If you meet someone in need, report them.",
+      "count": {
+        "one": "1 person needs help near you",
+        "other": "{{count}} people need help near you"
+      },
+      "help": "See and help"
     },
     "no-description": "Soul in need",
     "open-needs": "{{count}} pending need(s)",
@@ -106,19 +106,26 @@
     "report": {
       "action": "Report a soul in need",
       "title": "Report a soul in need",
-      "intro": "Say where the person is and what they need. The network takes it from there.",
       "where": "Where is the person?",
       "where-hint": "Only you and the people helping will see the exact position.",
       "needs": "What do they need?",
       "need-detail": "Detail for “{{category}}” (optional)",
-      "description": "How to recognise them? (optional)",
+      "description": "Description (optional)",
       "description-hint": "Never a name or a photo: for example “man, red backpack, in front of the station”.",
-      "submit": "Report",
-      "done": "Report sent to the network.",
+      "submit": "Send to the network",
       "existing-title": "Someone was already reported here",
       "existing-text": "Is it the same person? You can add to their needs instead of creating a duplicate.",
       "same-person": "It's this person",
-      "another-person": "It's someone else: report"
+      "another-person": "It's someone else: report",
+      "step": "Step {{step}} of {{total}}",
+      "urgent": "What is urgent? (cold, health, hunger…)",
+      "details": "Add details",
+      "summary": "You are reporting",
+      "sent-title": "Thank you, the network has been told",
+      "sent-text": "Anyone nearby who is ready to help can now step in. Follow what happens in “My activity”.",
+      "see-report": "See the report",
+      "find-point": "Find a help point nearby",
+      "recognise": "How can we recognise them?"
     },
     "detail": {
       "reported": "Reported on {{date}}",
@@ -138,7 +145,14 @@
       "absence-reported": "You reported not finding them. If you see them again, confirm they are still there.",
       "move": "They moved",
       "move-where": "Where are they now?",
-      "move-done": "Position updated."
+      "move-done": "Position updated.",
+      "how": "How it works",
+      "how-reported": "Reported to the network",
+      "how-helper": "Someone takes care of it",
+      "how-helper-hint": "It could be you.",
+      "how-done": "Needs met",
+      "how-done-hint": "The helper taps “Done”.",
+      "on-site": "Are you there?"
     },
     "need": {
       "status": {
@@ -162,13 +176,15 @@
       "urgent-check": "Urgent (cold, health, hunger…)",
       "taken-by-me-until": "You're on it until {{date}}",
       "extend": "Extend by 3 days",
-      "extend-done": "Thank you, your commitment is extended by 3 days."
-    }
+      "extend-done": "Thank you, your commitment is extended by 3 days.",
+      "take-hint": "You will have 3 days to bring it and will see the exact position.",
+      "more": "Other actions"
+    },
+    "last-news": "last news {{when}}"
   },
   "offers": {
     "nearby": {
       "title": "Donations around you",
-      "intro": "Donations are collected by intermediaries who redistribute them. You can also give yours directly to a person.",
       "intro-intermediary": "Reserve the donations to collect, then hand them to the people who need them.",
       "map": "Map of donations",
       "empty": "No donation available in this area."
@@ -223,11 +239,25 @@
       "exact": "Exact position, only visible to the holder and the intermediary who reserved.",
       "blurred": "Approximate position (≈ 100 m): the exact address is given on reservation."
     },
-    "not-found": "This donation does not exist or is no longer visible."
+    "not-found": "This donation does not exist or is no longer visible.",
+    "give-title": "What would you like to give?",
+    "expected": {
+      "title": "Needed near you",
+      "count": {
+        "one": "1 request, {{distance}} away",
+        "other": "{{count}} requests, the closest {{distance}} away"
+      },
+      "empty": "No pending request in this area."
+    },
+    "then": {
+      "title": "Then, two options",
+      "direct": "You hand it yourself to a person who needs it.",
+      "intermediary": "An intermediary collects it and redistributes it. Only they see the exact position."
+    }
   },
   "points": {
     "nearby": {
-      "title": "Find help nearby",
+      "title": "What do you need?",
       "intro": "Food banks, soup kitchens, community fridges, shelters… No account needed.",
       "map": "Map of help points",
       "empty": "No known help point in this area. Try a larger distance."
@@ -260,7 +290,14 @@
     "activate-done": "Help point reopened.",
     "deactivate-done": "Help point closed.",
     "saved": "Help point saved.",
-    "not-found": "This help point does not exist or is closed."
+    "not-found": "This help point does not exist or is closed.",
+    "group": {
+      "Food": "Eat",
+      "Shelter": "Sleep",
+      "Hygiene": "Wash",
+      "Medicine": "Get care"
+    },
+    "no-hours": "Opening hours not given"
   },
   "activity": {
     "title": "My activity",
@@ -272,7 +309,21 @@
     "offers": "My donations",
     "no-offers": "You haven't given anything yet.",
     "points": "My help points",
-    "no-points": "You don't manage any help point."
+    "no-points": "You don't manage any help point.",
+    "todo": {
+      "none": "Nothing to do for now",
+      "one": "1 thing to do",
+      "other": "{{count}} things to do"
+    },
+    "bring": "Help: {{category}}",
+    "ends": "Your commitment ends {{when}}",
+    "see-where": "See where to go",
+    "hand-over": "Hand over: {{title}}",
+    "collect": "Collect: {{title}}",
+    "impact": {
+      "one": "You have already met 1 need. Thank you!",
+      "other": "You have already met {{count}} needs. Thank you!"
+    }
   },
   "intermediary": {
     "title": "Become an intermediary",
@@ -366,5 +417,6 @@
       "already-intermediary": "You already are an intermediary.",
       "already-pending": "An application is already under review."
     }
-  }
+  },
+  "emergency": "Life in danger? First call"
 }
