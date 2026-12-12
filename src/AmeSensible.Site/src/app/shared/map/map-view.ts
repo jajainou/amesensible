@@ -128,11 +128,19 @@ export class MapView implements AfterViewInit, OnDestroy {
         weight: 2,
         fillColor: MARKER_COLORS[marker.kind],
         fillOpacity: 1,
-      })
-        .bindTooltip(marker.label)
-        .addTo(this.layer);
+      }).addTo(this.layer);
+      if (marker.label) {
+        circle.bindTooltip(textElement(marker.label));
+      }
       circle.on('click', () => this.markerSelected.emit(marker));
     }
     this.map.panTo([center.latitude, center.longitude]);
   }
+}
+
+/** Leaflet renders strings as HTML: the labels are written by users, so they are only ever given as text. */
+function textElement(text: string): HTMLElement {
+  const element = document.createElement('span');
+  element.textContent = text;
+  return element;
 }

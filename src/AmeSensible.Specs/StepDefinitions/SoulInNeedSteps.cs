@@ -132,6 +132,20 @@ public sealed class SoulInNeedSteps(AppDriver driver, ScenarioState state)
     public async Task WhenTakesCharge(string actor, string category) =>
         state.SoulInNeed = await driver.Send(actor, new TakeChargeOfNeedCommand(state.SoulInNeed!.Id, state.NeedId(category)));
 
+    [When(@"""(.*)"" tries to take charge of the ""(.*)"" need")]
+    public Task WhenTriesToTakeCharge(string actor, string category) =>
+        driver.TrySend(actor, new TakeChargeOfNeedCommand(state.SoulInNeed!.Id, state.NeedId(category)));
+
+    [Given(@"""(.*)"" took charge of the needs of (\d+) other Souls In Need")]
+    public async Task GivenTookChargeOfOthers(string actor, int count)
+    {
+        for (var i = 0; i < count; i++)
+        {
+            var other = (await driver.Send("Reporter", Report(10 + i, 10, "Food", confirmNew: true))).SoulsInNeed.Single();
+            await driver.Send(actor, new TakeChargeOfNeedCommand(other.Id, other.Needs[0].Id));
+        }
+    }
+
     [When(@"""(.*)"" fulfils the ""(.*)"" need")]
     public Task WhenFulfils(string actor, string category) =>
         driver.TrySend(actor, new FulfilNeedCommand(state.SoulInNeed!.Id, state.NeedId(category)));

@@ -10,7 +10,7 @@ namespace AmeSensible.Application.Commands.SoulsInNeed;
 
 /// <summary>
 /// A Sensitive Soul reports a Soul In Need at a position, with its needs.
-/// Unless <see cref="ConfirmNew"/> is set, the Souls In Need already reported at this position are returned
+/// Unless <see cref="ConfirmNew"/> is set, the Souls In Need already reported around this position are returned
 /// instead, so that the user can add needs to an existing report rather than creating a duplicate.
 /// </summary>
 public sealed record ReportSoulInNeedCommand(
@@ -34,7 +34,7 @@ public sealed class ReportSoulInNeedHandler(
 
         if (!request.ConfirmNew)
         {
-            var existing = await soulInNeedRepository.GetActiveNearExactPositionAsync(
+            var existing = await soulInNeedRepository.GetPossibleDuplicatesAsync(
                 position, SoulInNeed.DuplicateDetectionRadiusInMeters, cancellationToken);
             if (existing.Count > 0)
                 return new ReportSoulInNeedResult(false, existing.Select(s => SoulInNeedDto.From(s, reporter.Id, position)).ToArray());

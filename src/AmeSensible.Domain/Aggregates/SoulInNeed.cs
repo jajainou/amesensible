@@ -24,6 +24,9 @@ public sealed class SoulInNeed : AggregateRoot
 
     public const int DescriptionMaxLength = 280;
 
+    /// <summary>Number of pending needs a report can have.</summary>
+    public const int MaxPendingNeeds = 20;
+
     /// <summary>A report without activity (confirmation, new need, taking charge…) during this period expires.</summary>
     public static readonly TimeSpan InactivityPeriod = TimeSpan.FromDays(30);
 
@@ -94,6 +97,9 @@ public sealed class SoulInNeed : AggregateRoot
         if (_needs.Any(n => n.IsPending && n.Category == category
                             && string.Equals(n.Description, normalized, StringComparison.OrdinalIgnoreCase)))
             throw new DomainException("need.duplicate", "This need is already reported.");
+
+        if (_needs.Count(n => n.IsPending) >= MaxPendingNeeds)
+            throw new DomainException("need.too-many", $"A Soul In Need cannot have more than {MaxPendingNeeds} pending needs.");
 
         var need = new Need(category, description, isUrgent, now);
         _needs.Add(need);

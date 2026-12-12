@@ -1,3 +1,4 @@
+using AmeSensible.Api.Authorization;
 using AmeSensible.Application.Commands.SoulsInNeed;
 using AmeSensible.Application.Common;
 using AmeSensible.Application.DTOs;
@@ -6,6 +7,7 @@ using AmeSensible.Domain.ValueObjects;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace AmeSensible.Api.Controllers;
 
@@ -13,7 +15,7 @@ namespace AmeSensible.Api.Controllers;
 [ApiController]
 [Authorize]
 [Route("api/souls-in-need")]
-public sealed class SoulsInNeedController(ISender sender) : ControllerBase
+public sealed class SoulsInNeedController(ISender sender, ILogger<SoulsInNeedController> logger) : ControllerBase
 {
     /// <summary>Lists the active Souls In Need around a position (blurred positions).</summary>
     [HttpGet("nearby")]
@@ -39,6 +41,7 @@ public sealed class SoulsInNeedController(ISender sender) : ControllerBase
     /// nothing is created and the existing ones are returned (<c>created = false</c>).
     /// </summary>
     [HttpPost]
+    [EnableRateLimiting(RateLimits.Publish)]
     public Task<ReportSoulInNeedResult> Report([FromBody] ReportSoulInNeedCommand command, CancellationToken cancellationToken) =>
         sender.Send(command, cancellationToken);
 
@@ -61,13 +64,20 @@ public sealed class SoulsInNeedController(ISender sender) : ControllerBase
         sender.Send(new MoveSoulInNeedCommand(id, position.Latitude, position.Longitude), cancellationToken);
 
     [HttpPost("{id:long}/needs")]
+    [EnableRateLimiting(RateLimits.Publish)]
     public Task<SoulInNeedDto> AddNeed(long id, [FromBody] NeedInput need, CancellationToken cancellationToken) =>
         sender.Send(new AddNeedCommand(id, need.Category, need.Description, need.IsUrgent), cancellationToken);
 
     /// <summary>Takes charge of a need for a limited time; taking charge again extends the commitment.</summary>
     [HttpPost("{id:long}/needs/{needId:long}/take-charge")]
-    public Task<SoulInNeedDto> TakeCharge(long id, long needId, CancellationToken cancellationToken) =>
-        sender.Send(new TakeChargeOfNeedCommand(id, needId), cancellationToken);
+    [EnableRateLimiting(RateLimits.TakeCharge)]
+    public async Task<SoulInNeedDto> TakeCharge(long id, long needId, CancellationToken cancellationToken)
+    {
+        var soulInNeed = await sender.Send(new TakeChargeOfNeedCommand(id, needId), cancellationToken);
+        // Audit: keeps track of who got an exact position, even when the need is released afterwards.
+        logger.LogInformation("Exact position of Soul In Need {SoulInNeedId} disclosed to user {UserId}.", id, User.FindFirst("sub")?.Value);
+        return soulInNeed;
+    }
 
     [HttpPost("{id:long}/needs/{needId:long}/release")]
     public Task<SoulInNeedDto> Release(long id, long needId, CancellationToken cancellationToken) =>

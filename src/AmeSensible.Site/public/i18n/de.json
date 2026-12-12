@@ -373,6 +373,7 @@
     "forbidden": "Das dürfen Sie nicht.",
     "not-found": "Nicht gefunden: das Element wurde vielleicht entfernt.",
     "too-many-requests": "Zu viele Anfragen. Warten Sie eine Minute.",
+    "action-limit-reached": "Limit für diese Aktion erreicht. Versuchen Sie es später erneut.",
     "unexpected": "Ein unerwarteter Fehler ist aufgetreten. Versuchen Sie es erneut.",
     "concurrency": "Jemand hat dieses Element gerade geändert. Laden Sie die Seite neu.",
     "auth": {
@@ -382,7 +383,9 @@
     },
     "need": {
       "not-open": "Dieser Bedarf ist bereits übernommen.",
-      "not-taken-charge": "Dieser Bedarf ist nicht übernommen.",
+      "not-taken-charge": "Übernehmen Sie diesen Bedarf zuerst („Ich kümmere mich darum“).",
+      "too-many-taken-charge": "Sie kümmern sich bereits um 5 Bedarfe. Schließen Sie zuerst einen ab oder geben Sie ihn frei.",
+      "too-many": "Diese Meldung hat bereits zu viele offene Bedarfe.",
       "not-taker": "Nur wer sich darum kümmert, kann das tun.",
       "not-pending": "Dieser Bedarf ist bereits erfüllt oder storniert.",
       "taken-by-someone-else": "Jemand anderes kümmert sich bereits darum.",

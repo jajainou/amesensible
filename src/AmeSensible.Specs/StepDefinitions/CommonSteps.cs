@@ -21,6 +21,9 @@ public sealed class CommonSteps(AppDriver driver)
     [Given(@"(\d+) days have passed")]
     public void GivenDaysHavePassed(int days) => driver.Clock.Advance(TimeSpan.FromDays(days));
 
+    [Then("the request is accepted")]
+    public void ThenAccepted() => Assert.IsNull(driver.LastError, driver.LastError?.Message);
+
     [Then("the request is rejected as invalid")]
     public void ThenRejectedAsInvalid() => AssertError<ValidationException>();
 

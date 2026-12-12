@@ -373,6 +373,7 @@
     "forbidden": "U mag dit niet doen.",
     "not-found": "Niet gevonden: het item is mogelijk verwijderd.",
     "too-many-requests": "Te veel verzoeken. Wacht een minuut.",
+    "action-limit-reached": "Limiet bereikt voor deze actie. Probeer het later opnieuw.",
     "unexpected": "Er is een onverwachte fout opgetreden. Probeer opnieuw.",
     "concurrency": "Iemand heeft dit item net gewijzigd. Herlaad de pagina.",
     "auth": {
@@ -382,7 +383,9 @@
     },
     "need": {
       "not-open": "Deze nood is al opgenomen.",
-      "not-taken-charge": "Deze nood is niet opgenomen.",
+      "not-taken-charge": "Neem deze nood eerst op u (“Ik neem het op mij”).",
+      "too-many-taken-charge": "U neemt al 5 noden op u. Rond er eerst een af of geef er een vrij.",
+      "too-many": "Deze melding heeft al te veel openstaande noden.",
       "not-taker": "Enkel wie het opnam kan dit doen.",
       "not-pending": "Deze nood is al vervuld of geannuleerd.",
       "taken-by-someone-else": "Iemand anders neemt deze nood al op.",

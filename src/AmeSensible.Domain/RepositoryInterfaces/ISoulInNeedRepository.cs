@@ -11,8 +11,11 @@ public interface ISoulInNeedRepository
 {
     Task<SoulInNeed?> GetByIdAsync(long id, CancellationToken cancellationToken = default);
 
-    /// <summary>Active reports whose <b>exact</b> position is within the distance (duplicate detection).</summary>
-    Task<IReadOnlyList<SoulInNeed>> GetActiveNearExactPositionAsync(GpsCoordinate position, double distanceInMeters, CancellationToken cancellationToken = default);
+    /// <summary>
+    /// Active reports that may be within the distance, according to their <b>public</b> (blurred) position only:
+    /// the answer must not let anyone deduce an exact position. The closest first.
+    /// </summary>
+    Task<IReadOnlyList<SoulInNeed>> GetPossibleDuplicatesAsync(GpsCoordinate position, double distanceInMeters, CancellationToken cancellationToken = default);
 
     /// <summary>Active reports whose <b>public</b> (blurred) position is within the distance.</summary>
     Task<IReadOnlyList<SoulInNeed>> GetActiveNearbyAsync(GpsCoordinate position, double distanceInMeters, CancellationToken cancellationToken = default);
@@ -24,6 +27,9 @@ public interface ISoulInNeedRepository
 
     /// <summary>Active reports having a need taken charge of at or before the threshold.</summary>
     Task<IReadOnlyList<SoulInNeed>> GetActiveWithNeedTakenChargeSinceAsync(DateTimeOffset threshold, int maxCount, CancellationToken cancellationToken = default);
+
+    /// <summary>Number of needs currently taken charge of by the user, on active reports.</summary>
+    Task<int> CountNeedsTakenChargeByAsync(string userId, CancellationToken cancellationToken = default);
 
     Task<int> CountHelpedAsync(CancellationToken cancellationToken = default);
 

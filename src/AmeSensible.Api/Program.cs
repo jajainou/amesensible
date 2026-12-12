@@ -1,5 +1,4 @@
 using System.Text.Json.Serialization;
-using System.Threading.RateLimiting;
 using AmeSensible.Api.Authorization;
 using AmeSensible.Api.Middlewares;
 using AmeSensible.Api.Services;
@@ -9,6 +8,21 @@ using AmeSensible.Infrastructure;
 using AmeSensible.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.HttpOverrides;
+
+// Docker HEALTHCHECK: the image has no curl, so the application checks the running instance itself.
+if (args.Contains("--healthcheck"))
+{
+    using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(4) };
+    try
+    {
+        var port = Environment.GetEnvironmentVariable("ASPNETCORE_HTTP_PORTS") ?? "8080";
+        return (await http.GetAsync($"http://localhost:{port}/health")).IsSuccessStatusCode ? 0 : 1;
+    }
+    catch (Exception)
+    {
+        return 1;
+    }
+}
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -45,15 +59,7 @@ builder.Services
     });
 builder.Services.AddAmeSensibleAuthorization();
 
-builder.Services.AddRateLimiter(options =>
-{
-    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-    // Per user (or per IP when anonymous) protection of the API.
-    options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context =>
-        RateLimitPartition.GetFixedWindowLimiter(
-            context.User.FindFirst("sub")?.Value ?? context.Connection.RemoteIpAddress?.ToString() ?? "anonymous",
-            _ => new FixedWindowRateLimiterOptions { PermitLimit = 300, Window = TimeSpan.FromMinutes(1) }));
-});
+builder.Services.AddAmeSensibleRateLimits();
 
 builder.Services.AddOutputCache();
 builder.Services.AddHealthChecks().AddDbContextCheck<AmeSensibleDbContext>("database");
@@ -96,5 +102,6 @@ app.MapControllers();
 app.MapHealthChecks("/health").AllowAnonymous().DisableRateLimiting();
 
 app.Run();
+return 0;
 
 public partial class Program;

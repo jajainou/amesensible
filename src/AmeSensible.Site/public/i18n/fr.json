@@ -373,6 +373,7 @@
     "forbidden": "Vous n'avez pas le droit de faire cela.",
     "not-found": "Introuvable : l'élément a peut-être été supprimé.",
     "too-many-requests": "Trop de demandes. Patientez une minute.",
+    "action-limit-reached": "Limite atteinte pour cette action. Réessayez plus tard.",
     "unexpected": "Une erreur inattendue s'est produite. Réessayez.",
     "concurrency": "Quelqu'un vient de modifier cet élément. Rechargez la page.",
     "auth": {
@@ -382,7 +383,9 @@
     },
     "need": {
       "not-open": "Ce besoin est déjà pris en charge.",
-      "not-taken-charge": "Ce besoin n'est pas pris en charge.",
+      "not-taken-charge": "Prenez d'abord ce besoin en charge (« Je m'en occupe »).",
+      "too-many-taken-charge": "Vous vous occupez déjà de 5 besoins. Terminez-en un ou libérez-le d'abord.",
+      "too-many": "Ce signalement a déjà trop de besoins en attente.",
       "not-taker": "Seule la personne qui s'en occupe peut faire cela.",
       "not-pending": "Ce besoin est déjà comblé ou annulé.",
       "taken-by-someone-else": "Quelqu'un d'autre s'occupe déjà de ce besoin.",

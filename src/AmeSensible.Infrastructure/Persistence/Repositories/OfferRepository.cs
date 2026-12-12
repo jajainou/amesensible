@@ -15,6 +15,9 @@ internal sealed class OfferRepository(AmeSensibleDbContext context) : IOfferRepo
     public async Task<IReadOnlyList<Offer>> GetAvailableNearbyAsync(GpsCoordinate position, double distanceInMeters, HelpCategory? category, CancellationToken cancellationToken = default)
     {
         var (minLat, maxLat, minLon, maxLon) = position.GetBoundingBox(distanceInMeters);
+        // The closest first, so that distant (or fake) entries never push the closest ones out of the results.
+        var (latitude, longitude) = (position.Latitude, position.Longitude);
+        var longitudeScale = Math.Pow(Math.Cos(latitude * Math.PI / 180), 2);
 
         var query = context.Offers
             .AsSplitQuery()
@@ -24,7 +27,11 @@ internal sealed class OfferRepository(AmeSensibleDbContext context) : IOfferRepo
         if (category is not null)
             query = query.Where(o => o.Category == category);
 
-        var candidates = await query.Take(MaxResults).ToListAsync(cancellationToken);
+        var candidates = await query
+            .OrderBy(o => (o.PublicPosition!.Latitude - latitude) * (o.PublicPosition!.Latitude - latitude)
+                          + (o.PublicPosition!.Longitude - longitude) * (o.PublicPosition!.Longitude - longitude) * longitudeScale)
+            .ThenBy(o => o.Id)
+            .Take(MaxResults).ToListAsync(cancellationToken);
         return candidates.Where(o => o.PublicPosition!.DistanceTo(position) <= distanceInMeters).ToList();
     }
 

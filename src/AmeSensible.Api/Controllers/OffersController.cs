@@ -7,6 +7,7 @@ using AmeSensible.Domain.ValueObjects;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace AmeSensible.Api.Controllers;
 
@@ -34,6 +35,7 @@ public sealed class OffersController(ISender sender) : ControllerBase
         sender.Send(new GetOfferQuery(id), cancellationToken);
 
     [HttpPost]
+    [EnableRateLimiting(RateLimits.Publish)]
     public Task<OfferDto> Publish([FromBody] PublishOfferCommand command, CancellationToken cancellationToken) =>
         sender.Send(command, cancellationToken);
 

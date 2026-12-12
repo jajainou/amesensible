@@ -10,7 +10,7 @@ services:
       POSTGRES_USER: amesensible
       POSTGRES_PASSWORD: amesensible
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - postgres-data:/var/lib/postgresql
 
@@ -21,7 +21,7 @@ services:
       KC_BOOTSTRAP_ADMIN_USERNAME: admin
       KC_BOOTSTRAP_ADMIN_PASSWORD: admin
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
     volumes:
       - ./infra/keycloak/realm-amesensible.json:/opt/keycloak/data/import/realm-amesensible.json:ro
 

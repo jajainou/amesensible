@@ -57,7 +57,7 @@ sequenceDiagram
 
     AS->>API: POST /souls-in-need<br/>(position, besoins, description)
     API->>SoulInNeed: SoulInNeed.Report(position, needs, reporter, now)
-    Note over SoulInNeed: Vérifie doublon (rayon 10 m)
+    Note over SoulInNeed: Vérifie doublon (position floutée)
     alt Doublon détecté
         SoulInNeed-->>API: 409 Conflict — retourne le signalement existant
     else Nouveau signalement
@@ -68,7 +68,7 @@ sequenceDiagram
 
 **Règles :**
 - Au moins un besoin requis
-- Si une AB est déjà signalée à moins de 10 m, retourner celle-ci (anti-doublon)
+- Si une AB est peut-être déjà signalée à moins de 10 m, la retourner (anti-doublon). La recherche se fait sur la position **floutée** : la réponse ne permet pas de déduire une position exacte
 - L'AS peut forcer un nouveau signalement malgré un doublon potentiel
 - Position floutée (~100 m) pour tous sauf le signaleur
 
@@ -97,6 +97,8 @@ sequenceDiagram
 - Un besoin `Open` → `TakenCharge` : l'AS voit désormais la position exacte
 - Engagement de 72 h : passé ce délai sans aide, le besoin repasse `Open` automatiquement
 - Reprendre en charge le même besoin prolonge l'engagement (sans changer de statut)
+- Une AS s'occupe d'au plus **5 besoins à la fois** (422 `need.too-many-taken-charge`) ; prolonger reste toujours possible
+- Au plus 20 prises en charge par jour et par AS (429 `action-limit-reached`), et chaque position exacte révélée est journalisée
 
 ---
 
@@ -120,7 +122,8 @@ sequenceDiagram
 
 **Règles :**
 - Seule l'AS qui a pris en charge le besoin peut le marquer accompli
-- Un besoin `Open` peut aussi être accompli directement (prise en charge implicite)
+- Un besoin `Open` doit d'abord être pris en charge (422 `need.not-taken-charge`)
+- Exception : remettre un don (`distribute`) comble directement un besoin `Open`
 - La position exacte est perdue dès qu'aucun besoin n'est plus en `TakenCharge`
 
 ---
@@ -160,7 +163,7 @@ stateDiagram-v2
     Open --> TakenCharge : TakeCharge()
     TakenCharge --> Open : Release() ou ReleaseOverdue() (72h, worker)
     TakenCharge --> Fulfilled : Fulfil()
-    Open --> Fulfilled : Fulfil() direct
+    Open --> Fulfilled : remise d'un don
     Open --> Cancelled : Cancel() — reporter ou admin
     TakenCharge --> Cancelled : Cancel() — reporter ou admin
     Fulfilled --> [*]

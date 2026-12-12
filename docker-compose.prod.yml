@@ -55,7 +55,8 @@ services:
       context: .
       dockerfile: src/AmeSensible.Api/Dockerfile
       target: migrations
-    command: ["--connection", "Host=postgres;Port=5432;Database=amesensible;Username=amesensible;Password=${POSTGRES_PASSWORD}"]
+    environment:
+      ConnectionStrings__AmeSensible: Host=postgres;Port=5432;Database=amesensible;Username=amesensible;Password=${POSTGRES_PASSWORD}
     restart: "no"
     depends_on:
       postgres:
@@ -93,7 +94,7 @@ services:
       DEFAULT_LATITUDE: ${DEFAULT_LATITUDE:-50.8466}
       DEFAULT_LONGITUDE: ${DEFAULT_LONGITUDE:-4.3528}
     ports:
-      - "${WEB_PORT:-8081}:80"
+      - "${WEB_BIND:-0.0.0.0}:${WEB_PORT:-8081}:80"
     depends_on:
       - api
       - keycloak

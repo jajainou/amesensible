@@ -2,6 +2,8 @@ using AmeSensible.Application.Common;
 using AmeSensible.Application.DTOs;
 using AmeSensible.Application.ServiceInterfaces;
 using AmeSensible.Domain.Aggregates;
+using AmeSensible.Domain.Entities;
+using AmeSensible.Domain.Exceptions;
 using AmeSensible.Domain.RepositoryInterfaces;
 using AmeSensible.Domain.ValueObjects;
 using MediatR;
@@ -49,8 +51,22 @@ public sealed class SoulInNeedActionsHandler(
     public Task<SoulInNeedDto> Handle(ConfirmPresenceCommand request, CancellationToken cancellationToken) =>
         Execute(request.SoulInNeedId, (s, _, now) => s.ConfirmPresence(now), cancellationToken);
 
-    public Task<SoulInNeedDto> Handle(TakeChargeOfNeedCommand request, CancellationToken cancellationToken) =>
-        Execute(request.SoulInNeedId, (s, user, now) => s.TakeChargeOfNeed(request.NeedId, user, now), cancellationToken);
+    public async Task<SoulInNeedDto> Handle(TakeChargeOfNeedCommand request, CancellationToken cancellationToken)
+    {
+        var helper = currentUser.AsSensitiveSoul();
+        var takenCharge = await soulInNeedRepository.CountNeedsTakenChargeByAsync(helper.Id, cancellationToken);
+
+        return await Execute(request.SoulInNeedId, (s, user, now) =>
+        {
+            // Extending a commitment is always allowed.
+            var extends = s.GetNeed(request.NeedId) is { Status: NeedStatus.TakenCharge } need && need.TakenChargeBy!.Is(user.Id);
+            if (!extends && takenCharge >= Need.MaxTakenChargePerHelper)
+                throw new DomainException("need.too-many-taken-charge",
+                    $"A Sensitive Soul cannot take charge of more than {Need.MaxTakenChargePerHelper} needs at the same time.");
+
+            s.TakeChargeOfNeed(request.NeedId, user, now);
+        }, cancellationToken);
+    }
 
     public Task<SoulInNeedDto> Handle(ReleaseNeedCommand request, CancellationToken cancellationToken) =>
         Execute(request.SoulInNeedId, (s, user, now) => s.ReleaseNeed(request.NeedId, user, now), cancellationToken);

@@ -15,11 +15,17 @@ internal sealed class DistributionPointRepository(AmeSensibleDbContext context) 
     public async Task<IReadOnlyList<DistributionPoint>> GetActiveNearbyAsync(GpsCoordinate position, double distanceInMeters, HelpCategory? category, CancellationToken cancellationToken = default)
     {
         var (minLat, maxLat, minLon, maxLon) = position.GetBoundingBox(distanceInMeters);
+        // The closest first, so that distant (or fake) entries never push the closest ones out of the results.
+        var (latitude, longitude) = (position.Latitude, position.Longitude);
+        var longitudeScale = Math.Pow(Math.Cos(latitude * Math.PI / 180), 2);
 
         var candidates = await context.DistributionPoints
             .Where(p => p.IsActive
                         && p.Position.Latitude >= minLat && p.Position.Latitude <= maxLat
                         && p.Position.Longitude >= minLon && p.Position.Longitude <= maxLon)
+            .OrderBy(p => (p.Position.Latitude - latitude) * (p.Position.Latitude - latitude)
+                          + (p.Position.Longitude - longitude) * (p.Position.Longitude - longitude) * longitudeScale)
+            .ThenBy(p => p.Id)
             .Take(MaxResults)
             .ToListAsync(cancellationToken);
 

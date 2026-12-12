@@ -373,6 +373,7 @@
     "forbidden": "You are not allowed to do this.",
     "not-found": "Not found: the item may have been removed.",
     "too-many-requests": "Too many requests. Wait a minute.",
+    "action-limit-reached": "Limit reached for this action. Try again later.",
     "unexpected": "An unexpected error occurred. Try again.",
     "concurrency": "Someone just changed this item. Reload the page.",
     "auth": {
@@ -382,7 +383,9 @@
     },
     "need": {
       "not-open": "This need is already taken charge of.",
-      "not-taken-charge": "This need is not taken charge of.",
+      "not-taken-charge": "Take charge of this need first (“I'll take care of it”).",
+      "too-many-taken-charge": "You are already taking care of 5 needs. Complete or release one first.",
+      "too-many": "This report already has too many pending needs.",
       "not-taker": "Only the person taking care of it can do this.",
       "not-pending": "This need is already fulfilled or cancelled.",
       "taken-by-someone-else": "Someone else is already taking care of this need.",

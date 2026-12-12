@@ -45,7 +45,7 @@ Un signalement n'est utile que s'il reste à jour. ÂmeSensible aide le réseau 
 
 - **Pas de doublon** : si quelqu'un a déjà été signalé au même endroit, l'AS est invitée à compléter ses besoins plutôt qu'à créer un nouveau signalement.
 - **Besoins urgents** : un besoin peut être marqué **urgent** (froid, santé, faim…). Les AB ayant un besoin urgent apparaissent en premier dans la liste.
-- **Prise en charge limitée dans le temps** : l'AS qui prend en charge un besoin s'engage pour **3 jours**. Elle peut **prolonger** son engagement ; sinon, le besoin redevient disponible pour quelqu'un d'autre, afin que personne n'attende une aide qui ne viendra pas.
+- **Prise en charge limitée dans le temps** : l'AS qui prend en charge un besoin s'engage pour **3 jours**. Elle peut **prolonger** son engagement ; sinon, le besoin redevient disponible pour quelqu'un d'autre, afin que personne n'attende une aide qui ne viendra pas. Une AS s'occupe de **5 besoins à la fois** au maximum, et un besoin doit être pris en charge avant d'être marqué comblé (sauf remise d'un don).
 - **Toujours là ?** : toute AS peut **confirmer la présence** de l'AB, ce qui prolonge le signalement. Si elle ne la trouve pas, elle le **signale** : quand **deux AS différentes** ne la trouvent pas (sans confirmation de présence entre-temps), le signalement est clôturé comme « introuvable ».
 - **Déplacement** : quand l'AB a changé d'endroit, la personne qui l'a signalée ou celles qui l'aident **déplacent** le signalement.
 - **Expiration** : un signalement sans aucune activité pendant **30 jours** expire.

@@ -28,3 +28,9 @@ Scenario: A Sensitive Soul gives one of its offers directly to a Soul In Need
 	When "Bob" distributes the offer "Winter coat" to the "Clothing" need
 	Then the offer "Winter coat" is "Distributed"
 	And the Soul In Need has a "Fulfilled" "Clothing" need
+
+Scenario: A need must be taken charge of before being fulfilled
+	Given "Alice" reported a Soul In Need at latitude 3.139003 and longitude 101.686855 needing "Food"
+	When "Bob" fulfils the "Food" need
+	Then the request is rejected by a business rule
+	And the Soul In Need has an "Open" "Food" need

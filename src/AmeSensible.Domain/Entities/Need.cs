@@ -17,6 +17,12 @@ public sealed class Need : Entity
     /// </summary>
     public static readonly TimeSpan TakeChargeDuration = TimeSpan.FromHours(72);
 
+    /// <summary>
+    /// Number of needs a Sensitive Soul can take charge of at the same time: taking charge discloses the exact position
+    /// of the Soul In Need, so nobody can collect the positions of everyone.
+    /// </summary>
+    public const int MaxTakenChargePerHelper = 5;
+
     // Required by EF Core
     private Need()
     {
@@ -109,6 +115,10 @@ public sealed class Need : Entity
 
         if (Status == NeedStatus.Open)
         {
+            // Only giving an offer fulfils an open need directly: otherwise anybody could make the needs disappear.
+            if (offerId is null)
+                throw new DomainException("need.not-taken-charge", "A need must be taken charge of before being fulfilled.");
+
             TakenChargeBy = helper;
             TakenChargeAt = now;
         }

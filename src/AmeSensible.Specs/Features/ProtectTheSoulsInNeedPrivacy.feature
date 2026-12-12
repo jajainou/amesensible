@@ -32,3 +32,21 @@ Scenario: Confirming the presence of a Soul In Need postpones its expiry
 	And 20 days have passed
 	When the inactive reports are expired
 	Then the Soul In Need is "Active"
+
+Scenario: A Sensitive Soul cannot take charge of too many needs at the same time
+	Given "Bob" took charge of the needs of 5 other Souls In Need
+	When "Bob" tries to take charge of the "Food" need
+	Then the request is rejected by a business rule
+	And "Bob" no longer sees the exact position of the Soul In Need
+
+Scenario: A commitment can be extended when the limit is reached
+	Given "Bob" took charge of the needs of 4 other Souls In Need
+	And "Bob" took charge of the "Food" need
+	When "Bob" tries to take charge of the "Food" need
+	Then the request is accepted
+
+Scenario: The duplicate detection does not disclose the exact position
+	# About 75 m away, but the same blurred position: the answer only depends on what is public.
+	When "Bob" reports a Soul In Need at latitude 48.857300 and longitude 2.352222 needing "Clothing"
+	Then no Soul In Need is created
+	And the Soul In Need already reported is returned
