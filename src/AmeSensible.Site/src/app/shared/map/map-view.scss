@@ -1,10 +1,40 @@
 :host {
   display: block;
+  position: relative;
 }
 
 .map {
-  height: var(--map-height, 18rem);
+  /* Never fills the screen of a phone: there is always room left to scroll the page */
+  height: clamp(11rem, 38svh, 18rem);
   border-radius: var(--radius-lg);
   border: 1px solid var(--line);
   z-index: 0;
+}
+
+.gesture-hint {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  max-width: none;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  border-radius: var(--radius-lg);
+  background: rgb(29 34 64 / 0.6);
+  color: #fff;
+  font-weight: 700;
+  text-align: center;
+  pointer-events: none;
+}
+
+/* Search pages on small screens: leave room for the results */
+:host(.compact) .map {
+  height: 10rem;
+}
+
+@media (min-width: 900px) {
+  .map,
+  :host(.compact) .map {
+    height: 18rem;
+  }
 }

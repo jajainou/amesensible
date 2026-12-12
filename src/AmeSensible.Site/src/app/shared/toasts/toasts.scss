@@ -30,12 +30,16 @@
   background: none;
   border: 0;
   color: inherit;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: -0.5rem -0.75rem -0.5rem auto;
   font-size: 1.4rem;
   line-height: 1;
   cursor: pointer;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1000px) {
   .toasts {
     bottom: 1.5rem;
   }

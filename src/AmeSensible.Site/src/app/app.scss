@@ -8,7 +8,9 @@
   display: flex;
   align-items: center;
   gap: 1rem;
-  padding: 0.75rem clamp(1rem, 4vw, 2rem);
+  position: relative;
+  z-index: 600; /* the dropdown menu covers the page and the maps */
+  padding: calc(0.4rem + env(safe-area-inset-top)) var(--gutter-end) 0.4rem var(--gutter-start);
   background: var(--ink);
   color: var(--paper);
 }
@@ -16,6 +18,9 @@
 .app-title {
   font-weight: 700;
   font-size: 1.25rem;
+  min-height: 2.75rem;
+  display: inline-flex;
+  align-items: center;
   color: inherit;
   text-decoration: none;
   white-space: nowrap;
@@ -42,11 +47,46 @@
   }
 }
 
+.menu-toggle {
+  margin-inline: auto -0.6rem;
+  width: 2.75rem;
+  height: 2.75rem;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+
+  path {
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+}
+
 .app-tools {
-  margin-inline-start: auto;
+  position: absolute;
+  inset-inline: 0;
+  top: 100%;
+  display: none;
+  gap: 0.75rem;
+  padding: 0.75rem var(--gutter-end) 1.25rem var(--gutter-start);
+  background: var(--ink);
+  box-shadow: 0 0.75rem 1.5rem rgb(29 34 64 / 0.3);
+
+  &.open {
+    display: grid;
+  }
+}
+
+.menu-link {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  min-height: 2.75rem;
+  color: inherit;
+  font-weight: 700;
 }
 
 .language {
@@ -54,7 +94,9 @@
   color: var(--paper);
   border: 1px solid rgb(255 255 255 / 0.35);
   border-radius: var(--radius-sm);
-  padding: 0.3rem 0.4rem;
+  font: inherit;
+  min-height: 2.75rem;
+  padding: 0.3rem 0.6rem;
 
   option {
     color: var(--ink);
@@ -62,7 +104,8 @@
 }
 
 .user-name {
-  display: none;
+  font-weight: 700;
+  overflow-wrap: anywhere;
 }
 
 .app-header .btn-quiet {
@@ -73,7 +116,7 @@
 .app-content {
   max-width: 64rem;
   margin: 0 auto;
-  padding: 1.5rem clamp(1rem, 4vw, 2rem) 3rem;
+  padding: 1.25rem var(--gutter-end) 2rem var(--gutter-start);
   outline: none;
 }
 
@@ -82,8 +125,9 @@
   inset-inline: 0;
   bottom: 0;
   height: var(--tabbar-height);
+  padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   background: var(--surface);
   border-top: 1px solid var(--line);
   z-index: 500;
@@ -93,7 +137,9 @@
     place-items: center;
     align-content: center;
     gap: 0.1rem;
-    font-size: 0.8rem;
+    font-size: 0.75rem;
+    line-height: 1.15;
+    text-align: center;
     color: var(--slate);
     text-decoration: none;
 
@@ -108,17 +154,63 @@
   font-size: 1.2rem;
 }
 
-@media (min-width: 900px) {
+/* Phone in landscape: keep the height for the content */
+@media (max-height: 30rem) {
+  .tabbar a {
+    grid-auto-flow: column;
+    justify-content: center;
+    gap: 0.4rem;
+  }
+}
+
+@media (min-width: 1000px) {
   :host {
     padding-bottom: 0;
   }
 
-  .app-nav,
-  .user-name {
-    display: flex;
+  .app-header {
+    padding-block: 0.75rem;
   }
 
+  .app-nav {
+    display: flex;
+    white-space: nowrap;
+  }
+
+  .app-content {
+    padding-block: 1.5rem 3rem;
+  }
+
+  .app-tools,
+  .app-tools.open {
+    position: static;
+    margin-inline-start: auto;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0;
+    box-shadow: none;
+  }
+
+  .user-name {
+    display: none;
+    max-width: 10rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 400;
+  }
+
+  .menu-toggle,
+  .menu-link,
   .tabbar {
     display: none;
+  }
+}
+
+/* The longest labels (German, administrator) leave no room for the name before */
+@media (min-width: 1100px) {
+  .user-name {
+    display: block;
   }
 }

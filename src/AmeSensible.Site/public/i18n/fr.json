@@ -3,6 +3,7 @@
     "skip": "Aller au contenu",
     "home": "ÂmeSensible, accueil",
     "main": "Navigation principale",
+    "menu": "Menu",
     "help": "Aider",
     "give": "Donner",
     "points": "Points d'aide",
@@ -44,6 +45,9 @@
     "selected": "Position choisie ✓",
     "pick-hint": "Ou touchez la carte à l'endroit exact.",
     "map": "Carte pour choisir une position"
+  },
+  "map": {
+    "two-fingers": "Utilisez deux doigts pour déplacer la carte"
   },
   "home": {
     "title": "Bienvenue sur ÂmeSensible",

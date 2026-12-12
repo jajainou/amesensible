@@ -1,1 +1,10 @@
-<div #map class="map" role="region" [attr.aria-label]="label()"></div>
+<div
+  #map
+  class="map"
+  (touchmove)="onTouchMove($event)"
+  role="region"
+  [attr.aria-label]="label()"
+></div>
+@if (gestureHint()) {
+  <p class="gesture-hint" aria-hidden="true">{{ 'map.two-fingers' | translate }}</p>
+}

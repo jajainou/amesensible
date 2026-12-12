@@ -3,6 +3,7 @@
     "skip": "Naar de inhoud",
     "home": "ÂmeSensible, start",
     "main": "Hoofdnavigatie",
+    "menu": "Menu",
     "help": "Helpen",
     "give": "Geven",
     "points": "Hulppunten",
@@ -44,6 +45,9 @@
     "selected": "Locatie gekozen ✓",
     "pick-hint": "Of tik op de kaart op de juiste plek.",
     "map": "Kaart om een locatie te kiezen"
+  },
+  "map": {
+    "two-fingers": "Gebruik twee vingers om de kaart te verplaatsen"
   },
   "home": {
     "title": "Welkom bij ÂmeSensible",

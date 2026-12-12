@@ -3,6 +3,7 @@
     "skip": "Zum Inhalt",
     "home": "ÂmeSensible, Startseite",
     "main": "Hauptnavigation",
+    "menu": "Menü",
     "help": "Helfen",
     "give": "Geben",
     "points": "Hilfestellen",
@@ -44,6 +45,9 @@
     "selected": "Standort gewählt ✓",
     "pick-hint": "Oder tippen Sie auf die genaue Stelle der Karte.",
     "map": "Karte zur Standortwahl"
+  },
+  "map": {
+    "two-fingers": "Karte mit zwei Fingern verschieben"
   },
   "home": {
     "title": "Willkommen bei ÂmeSensible",

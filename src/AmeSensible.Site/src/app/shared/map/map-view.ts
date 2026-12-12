@@ -6,9 +6,11 @@ import {
   input,
   OnDestroy,
   output,
+  signal,
   viewChild,
   ChangeDetectionStrategy,
 } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import * as L from 'leaflet';
 import { Position } from '../../core/geo/geolocation.service';
 
@@ -35,6 +37,7 @@ const MARKER_COLORS: Record<MarkerKind, string> = {
  */
 @Component({
   selector: 'ams-map',
+  imports: [TranslatePipe],
   templateUrl: './map-view.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './map-view.scss',
@@ -46,6 +49,11 @@ export class MapView implements AfterViewInit, OnDestroy {
   readonly radius = input<number | null>(null);
   readonly zoom = input(14);
   readonly label = input('');
+  /**
+   * Touch screens: lets one finger move the map, to pick a position. By default one finger scrolls the page
+   * and two fingers move the map, so that the map never traps the reader.
+   */
+  readonly draggable = input(false);
 
   readonly picked = output<Position>();
   readonly markerSelected = output<MapMarker>();
@@ -53,6 +61,10 @@ export class MapView implements AfterViewInit, OnDestroy {
   private readonly container = viewChild.required<ElementRef<HTMLDivElement>>('map');
   private map?: L.Map;
   private readonly layer = L.layerGroup();
+  private readonly touchScreen = window.matchMedia?.('(pointer: coarse)').matches ?? false;
+
+  protected readonly gestureHint = signal(false);
+  private gestureHintTimer?: ReturnType<typeof setTimeout>;
 
   constructor() {
     effect(() => this.render(this.center(), this.markers(), this.radius()));
@@ -63,6 +75,7 @@ export class MapView implements AfterViewInit, OnDestroy {
     this.map = L.map(this.container().nativeElement, {
       zoomControl: true,
       attributionControl: true,
+      dragging: this.draggable() || !this.touchScreen,
     }).setView([center.latitude, center.longitude], this.zoom());
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
@@ -75,7 +88,17 @@ export class MapView implements AfterViewInit, OnDestroy {
     this.render(center, this.markers(), this.radius());
   }
 
+  protected onTouchMove(event: TouchEvent): void {
+    if (this.draggable() || !this.touchScreen) {
+      return;
+    }
+    clearTimeout(this.gestureHintTimer);
+    this.gestureHint.set(event.touches.length === 1);
+    this.gestureHintTimer = setTimeout(() => this.gestureHint.set(false), 1000);
+  }
+
   ngOnDestroy(): void {
+    clearTimeout(this.gestureHintTimer);
     this.map?.remove();
   }
 

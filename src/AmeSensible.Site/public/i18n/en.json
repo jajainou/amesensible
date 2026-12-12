@@ -3,6 +3,7 @@
     "skip": "Skip to content",
     "home": "ÂmeSensible, home",
     "main": "Main navigation",
+    "menu": "Menu",
     "help": "Help",
     "give": "Give",
     "points": "Help points",
@@ -44,6 +45,9 @@
     "selected": "Position selected ✓",
     "pick-hint": "Or tap the map at the exact spot.",
     "map": "Map to choose a position"
+  },
+  "map": {
+    "two-fingers": "Use two fingers to move the map"
   },
   "home": {
     "title": "Welcome to ÂmeSensible",

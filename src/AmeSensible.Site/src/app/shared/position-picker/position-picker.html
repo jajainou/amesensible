@@ -8,5 +8,5 @@
     }
   </div>
   <p class="muted small">{{ hint() | translate }}</p>
-  <ams-map [center]="center()" [markers]="markers()" [zoom]="16" [label]="'position.map' | translate" (picked)="position.set($event)" />
+  <ams-map [center]="center()" [markers]="markers()" [zoom]="16" [draggable]="true" [label]="'position.map' | translate" (picked)="position.set($event)" />
 </div>

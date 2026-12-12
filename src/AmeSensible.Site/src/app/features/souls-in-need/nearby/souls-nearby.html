@@ -11,6 +11,7 @@
     <div class="stack-sm">
       <ams-search-filters [(category)]="category" [(radius)]="radius" />
       <ams-map
+        class="compact"
         [center]="geolocation.position()"
         [markers]="markers()"
         [radius]="radius()"

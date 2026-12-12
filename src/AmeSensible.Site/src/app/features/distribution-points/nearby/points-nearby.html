@@ -12,7 +12,7 @@
   <div class="split">
     <div class="stack-sm">
       <ams-search-filters [(category)]="category" [(radius)]="radius" />
-      <ams-map [center]="geolocation.position()" [markers]="markers()" [radius]="radius()" [zoom]="13"
+      <ams-map class="compact" [center]="geolocation.position()" [markers]="markers()" [radius]="radius()" [zoom]="13"
                [label]="'points.nearby.map' | translate" (markerSelected)="open($event)" />
     </div>
 

@@ -1,5 +1,5 @@
 <div class="stack-sm">
-  <div class="field">
+  <div class="field field-inline">
     <label for="radius">{{ 'search.radius' | translate }}</label>
     <select id="radius" (change)="radius.set(+$any($event.target).value)">
       @for (r of radii; track r) {
@@ -7,7 +7,7 @@
       }
     </select>
   </div>
-  <div class="chips" role="group" [attr.aria-label]="'search.category' | translate">
+  <div class="chips chips-scroll" role="group" [attr.aria-label]="'search.category' | translate">
     @for (c of categories; track c) {
       <button type="button" class="chip" [attr.aria-pressed]="category() === c" (click)="toggle(c)">
         {{ 'category.' + c | translate }}

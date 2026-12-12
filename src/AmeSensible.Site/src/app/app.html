@@ -1,6 +1,6 @@
 <a class="skip-link" href="#main">{{ 'nav.skip' | translate }}</a>
 
-<header class="app-header">
+<header #header class="app-header">
   <a routerLink="/" class="app-title" [attr.aria-label]="'nav.home' | translate">
     <span class="app-mark" aria-hidden="true">♥</span>ÂmeSensible
   </a>
@@ -17,7 +17,24 @@
     }
   </nav>
 
-  <div class="app-tools">
+  <button
+    type="button"
+    class="menu-toggle"
+    aria-controls="app-tools"
+    [attr.aria-expanded]="menuOpen()"
+    [attr.aria-label]="'nav.menu' | translate"
+    (click)="menuOpen.set(!menuOpen())"
+  >
+    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+      <path [attr.d]="menuOpen() ? 'M5 5l14 14M19 5L5 19' : 'M3 6h18M3 12h18M3 18h18'" />
+    </svg>
+  </button>
+
+  <!-- Dropdown menu on small screens, inline from 1000px -->
+  <div id="app-tools" class="app-tools" [class.open]="menuOpen()">
+    @if (auth.isAdmin()) {
+      <a class="menu-link" routerLink="/admin/applications" routerLinkActive="active">{{ 'nav.admin' | translate }}</a>
+    }
     <label class="visually-hidden" for="language">{{ 'nav.language' | translate }}</label>
     <select id="language" class="language" (change)="changeLanguage($any($event.target).value)">
       @for (l of languages; track l.code) {
