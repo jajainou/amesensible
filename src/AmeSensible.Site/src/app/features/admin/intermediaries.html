@@ -27,6 +27,30 @@
                   }
           }}</span>
 
+          @if (i.alerts.length) {
+            <ul class="small">
+              @for (alert of i.alerts; track alert) {
+                <li>
+                  {{
+                    'admin.alert.' + alert
+                      | translate
+                        : {
+                            dormant: i.dormant,
+                            lost: i.lost,
+                            received: i.lost + i.distributed,
+                            selfReported: i.toSelfReportedSouls,
+                            distributed: i.distributed,
+                            reports: i.abuseReports,
+                          }
+                  }}
+                  @if (alert === 'AbuseReports') {
+                    <a routerLink="/admin/abuse-reports">{{ 'admin.see-reports' | translate }}</a>
+                  }
+                </li>
+              }
+            </ul>
+          }
+
           @if (managed() === i.userId) {
             <div class="field">
               <label [for]="'allowance-' + i.userId">{{

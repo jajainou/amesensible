@@ -8,12 +8,13 @@ import { IntermediaryApplication, IntermediaryApplicationStatus } from '../../co
 import { LanguageService } from '../../core/i18n/language.service';
 import { NotificationService } from '../../core/notifications/notification.service';
 import { LoadError } from '../../shared/load-error/load-error';
+import { RegistryUrlPipe } from '../../shared/pipes/registry-url.pipe';
 import { AdminNav } from './admin-nav';
 
 /** Administrators review the applications to become an intermediary. */
 @Component({
   selector: 'ams-applications-review',
-  imports: [TranslatePipe, DatePipe, LoadError, AdminNav],
+  imports: [TranslatePipe, DatePipe, LoadError, AdminNav, RegistryUrlPipe],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './applications-review.html',
 })

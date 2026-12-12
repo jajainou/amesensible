@@ -105,6 +105,34 @@
           </div>
         </li>
       }
+      @for (o of newsExpected(); track o.id) {
+        <li class="item">
+          <div class="item-head">
+            <span class="icon-badge icon-badge-gold"><ams-icon [name]="o.category" /></span>
+            <div class="item-text">
+              <a class="item-title" [routerLink]="['/offers', o.id]">{{
+                'activity.tell-news' | translate: { title: o.title }
+              }}</a>
+              <span class="muted">{{
+                'activity.received' | translate: { when: (o.receivedAt | relativeTime: lang()) }
+              }}</span>
+            </div>
+            <ams-icon name="next" />
+          </div>
+        </li>
+      }
+      @for (t of adminTasks(); track t.link) {
+        <li class="item">
+          <div class="item-head">
+            <div class="item-text">
+              <a class="item-title" [routerLink]="t.link">{{
+                t.key | plural: t.count | translate: { count: t.count }
+              }}</a>
+            </div>
+            <ams-icon name="next" />
+          </div>
+        </li>
+      }
     </ul>
   }
 
@@ -160,6 +188,16 @@
               }}</span>
               <span class="muted small">{{ 'category.' + o.category | translate }}</span>
             </div>
+            @if (o.donatedByMe && o.handovers.length) {
+              <span class="small">{{
+                newsKey(o)
+                  | translate
+                    : {
+                        name: o.holderName,
+                        when: (newsDate(o) | date: 'longDate' : undefined : lang()),
+                      }
+              }}</span>
+            }
           </li>
         }
       </ul>

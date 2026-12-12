@@ -273,7 +273,13 @@
       "Missing": "Perdu ou volé",
       "Other": "Autre raison"
     },
-    "journey-holder": "a reçu"
+    "journey-holder": "a reçu",
+    "news": {
+      "received": "{{name}} a reçu votre don le {{when}} et cherche à qui le remettre.",
+      "distributed": "Votre don a été distribué par {{name}} le {{when}}. Merci !",
+      "lost": "{{name}} a reçu votre don le {{when}} mais n'a pas pu le distribuer.",
+      "overdue": "Nous avons demandé des nouvelles à l'intermédiaire. Si quelque chose vous semble anormal, signalez-le."
+    }
   },
   "points": {
     "nearby": {
@@ -343,6 +349,22 @@
     "impact": {
       "one": "Vous avez déjà comblé 1 besoin. Merci !",
       "other": "Vous avez déjà comblé {{count}} besoins. Merci !"
+    },
+    "tell-news": "Qu'est devenu ce don ? {{title}}",
+    "received": "Reçu {{when}}",
+    "admin": {
+      "reports": {
+        "one": "1 abus signalé à examiner",
+        "other": "{{count}} abus signalés à examiner"
+      },
+      "applications": {
+        "one": "1 demande d'intermédiaire à examiner",
+        "other": "{{count}} demandes d'intermédiaire à examiner"
+      },
+      "intermediaries": {
+        "one": "1 intermédiaire à vérifier",
+        "other": "{{count}} intermédiaires à vérifier"
+      }
     }
   },
   "intermediary": {
@@ -372,7 +394,9 @@
     "submitted": "Demande envoyée. Vous serez prévenu après examen.",
     "allowance": "Dons en cours : {{count}} sur {{max}} possibles.",
     "allowance-hint": "Ce nombre augmente à mesure que vous distribuez les dons.",
-    "suspended": "Votre accès aux dons est suspendu :"
+    "suspended": "Votre accès aux dons est suspendu :",
+    "registration-number": "Numéro officiel",
+    "registration-number-hint": "BCE, SIRET, RNA… Pas de numéro ? Choisissez « Un particulier »."
   },
   "admin": {
     "title": "Demandes d'intermédiaire",
@@ -417,6 +441,18 @@
       "dismiss": "Classer sans suite",
       "done": "Signalement traité.",
       "empty": "Aucun signalement."
+    },
+    "number": "Numéro : {{number}}",
+    "check-number": "Vérifier au registre officiel",
+    "unknown-number": "format non reconnu, à vérifier à la main",
+    "no-number": "Aucun numéro officiel fourni.",
+    "same-number": "Attention : numéro déjà utilisé par {{names}}.",
+    "see-reports": "Voir les signalements",
+    "alert": {
+      "DormantStock": "Dons sans nouvelles depuis longtemps : {{dormant}}.",
+      "ManyLosses": "Beaucoup de dons non distribués : {{lost}} sur {{received}}.",
+      "SelfReportedSouls": "Dons remis à des personnes qu'il a lui-même signalées : {{selfReported}} sur {{distributed}}. C'est normal pour une maraude.",
+      "AbuseReports": "Abus signalés, en attente ou confirmés : {{reports}}."
     }
   },
   "validation": {
@@ -481,7 +517,9 @@
       "self-review": "Vous ne pouvez pas examiner votre propre demande.",
       "rejection-note-required": "Expliquez le refus dans la note.",
       "already-intermediary": "Vous êtes déjà intermédiaire.",
-      "already-pending": "Une demande est déjà en cours d'examen."
+      "already-pending": "Une demande est déjà en cours d'examen.",
+      "registration-number-required": "Indiquez le numéro officiel de la structure.",
+      "registration-number-invalid": "Ce numéro officiel n'est pas valide."
     },
     "intermediary": {
       "suspended": "Votre accès aux dons est suspendu. Voyez le motif dans l'espace intermédiaire.",

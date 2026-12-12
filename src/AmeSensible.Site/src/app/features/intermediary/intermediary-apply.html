@@ -82,6 +82,23 @@
             <span class="error">{{ 'validation.required' | translate }}</span>
           }
         </div>
+        @if (form.controls.kind.value !== 'Individual') {
+          <div class="field">
+            <label for="registrationNumber">{{
+              'intermediary.registration-number' | translate
+            }}</label>
+            <input
+              id="registrationNumber"
+              formControlName="registrationNumber"
+              maxlength="40"
+              autocomplete="off"
+            />
+            <span class="hint">{{ 'intermediary.registration-number-hint' | translate }}</span>
+            @if (submitted() && numberMissing()) {
+              <span class="error">{{ 'validation.required' | translate }}</span>
+            }
+          </div>
+        }
         <div class="field">
           <label for="motivation">{{ 'intermediary.motivation' | translate }}</label>
           <textarea id="motivation" formControlName="motivation" maxlength="2000"></textarea>

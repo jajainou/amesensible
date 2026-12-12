@@ -273,7 +273,13 @@
       "Missing": "Verloren oder gestohlen",
       "Other": "Anderer Grund"
     },
-    "journey-holder": "hat erhalten"
+    "journey-holder": "hat erhalten",
+    "news": {
+      "received": "{{name}} hat Ihre Spende am {{when}} erhalten und sucht jemanden, dem sie hilft.",
+      "distributed": "Ihre Spende wurde von {{name}} am {{when}} verteilt. Danke!",
+      "lost": "{{name}} hat Ihre Spende am {{when}} erhalten, konnte sie aber nicht verteilen.",
+      "overdue": "Wir haben beim Vermittler nachgefragt. Wenn Ihnen etwas ungewöhnlich vorkommt, melden Sie es."
+    }
   },
   "points": {
     "nearby": {
@@ -343,6 +349,22 @@
     "impact": {
       "one": "Sie haben bereits 1 Bedarf gedeckt. Danke!",
       "other": "Sie haben bereits {{count}} Mal geholfen. Danke!"
+    },
+    "tell-news": "Was wurde aus dieser Spende? {{title}}",
+    "received": "Erhalten {{when}}",
+    "admin": {
+      "reports": {
+        "one": "1 gemeldeter Missbrauch zu prüfen",
+        "other": "{{count}} gemeldete Missbräuche zu prüfen"
+      },
+      "applications": {
+        "one": "1 Vermittlerantrag zu prüfen",
+        "other": "{{count}} Vermittleranträge zu prüfen"
+      },
+      "intermediaries": {
+        "one": "1 Vermittler zu überprüfen",
+        "other": "{{count}} Vermittler zu überprüfen"
+      }
     }
   },
   "intermediary": {
@@ -372,7 +394,9 @@
     "submitted": "Antrag gesendet. Sie werden nach der Prüfung informiert.",
     "allowance": "Laufende Spenden: {{count}} von {{max}} möglich.",
     "allowance-hint": "Diese Zahl steigt, je mehr Spenden Sie verteilen.",
-    "suspended": "Ihr Zugang zu Spenden ist gesperrt:"
+    "suspended": "Ihr Zugang zu Spenden ist gesperrt:",
+    "registration-number": "Offizielle Nummer",
+    "registration-number-hint": "Handels- oder Vereinsregisternummer. Keine Nummer? Wählen Sie „Eine Privatperson“."
   },
   "admin": {
     "title": "Vermittleranträge",
@@ -417,6 +441,18 @@
       "dismiss": "Ohne Folge schließen",
       "done": "Meldung bearbeitet.",
       "empty": "Keine Meldungen."
+    },
+    "number": "Nummer: {{number}}",
+    "check-number": "Im amtlichen Register prüfen",
+    "unknown-number": "unbekanntes Format, bitte von Hand prüfen",
+    "no-number": "Keine offizielle Nummer angegeben.",
+    "same-number": "Achtung: Nummer bereits verwendet von {{names}}.",
+    "see-reports": "Meldungen ansehen",
+    "alert": {
+      "DormantStock": "Spenden seit Langem ohne Nachricht: {{dormant}}.",
+      "ManyLosses": "Viele Spenden nicht verteilt: {{lost}} von {{received}}.",
+      "SelfReportedSouls": "Spenden an selbst gemeldete Personen: {{selfReported}} von {{distributed}}. Bei Straßensozialarbeit ist das normal.",
+      "AbuseReports": "Gemeldeter Missbrauch, offen oder bestätigt: {{reports}}."
     }
   },
   "validation": {
@@ -481,7 +517,9 @@
       "self-review": "Sie können Ihren eigenen Antrag nicht prüfen.",
       "rejection-note-required": "Begründen Sie die Ablehnung in der Notiz.",
       "already-intermediary": "Sie sind bereits Vermittler.",
-      "already-pending": "Ein Antrag ist bereits in Prüfung."
+      "already-pending": "Ein Antrag ist bereits in Prüfung.",
+      "registration-number-required": "Geben Sie die offizielle Nummer der Organisation an.",
+      "registration-number-invalid": "Diese offizielle Nummer ist ungültig."
     },
     "intermediary": {
       "suspended": "Ihr Zugang zu Spenden ist gesperrt. Den Grund finden Sie im Vermittlerbereich.",

@@ -9,7 +9,7 @@ using MediatR;
 namespace AmeSensible.Application.Commands.Intermediaries;
 
 /// <summary>A Sensitive Soul applies to become an INT.</summary>
-public sealed record SubmitIntermediaryApplicationCommand(IntermediaryKind Kind, string OrganizationName, string Motivation)
+public sealed record SubmitIntermediaryApplicationCommand(IntermediaryKind Kind, string OrganizationName, string? RegistrationNumber, string Motivation)
     : IRequest<IntermediaryApplicationDto>;
 
 /// <summary>An administrator approves an application: the intermediary role is granted in the IDP.</summary>
@@ -39,7 +39,7 @@ public sealed class IntermediaryApplicationCommandsHandler(
             throw new ConflictException("intermediary-application.already-pending", "An application is already pending.");
 
         var application = IntermediaryApplication.Submit(
-            applicant, request.Kind, request.OrganizationName, request.Motivation, timeProvider.GetUtcNow());
+            applicant, request.Kind, request.OrganizationName, request.RegistrationNumber, request.Motivation, timeProvider.GetUtcNow());
         repository.Add(application);
         await unitOfWork.SaveChangesAsync(cancellationToken);
 

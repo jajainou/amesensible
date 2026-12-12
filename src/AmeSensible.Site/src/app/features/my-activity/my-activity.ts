@@ -3,9 +3,11 @@ import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@a
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { firstValueFrom, Observable, of } from 'rxjs';
+import { AbuseReportsApi } from '../../core/api/abuse-reports.api';
 import { apiResource } from '../../core/api/api-resource';
 import { DistributionPointsApi } from '../../core/api/distribution-points.api';
-import { Need, Offer, SoulInNeed } from '../../core/api/models';
+import { IntermediariesApi } from '../../core/api/intermediaries.api';
+import { IntermediaryAlert, Need, Offer, SoulInNeed } from '../../core/api/models';
 import { OffersApi } from '../../core/api/offers.api';
 import { SoulsInNeedApi } from '../../core/api/souls-in-need.api';
 import { AuthService } from '../../core/auth/auth.service';
@@ -15,6 +17,13 @@ import { Icon } from '../../shared/icon/icon';
 import { PluralPipe } from '../../shared/pipes/plural.pipe';
 import { RelativeTimePipe } from '../../shared/pipes/relative-time.pipe';
 import { LoadError } from '../../shared/load-error/load-error';
+import { isNewsOverdue, newsDate, newsKey } from '../offers/donation-news';
+
+/**
+ * The other alerts can last although there is nothing to do (an outreach patrol helps the people it reports),
+ * and the pending abuse reports have their own task.
+ */
+const TASK_ALERTS: IntermediaryAlert[] = ['DormantStock', 'ManyLosses'];
 
 /** A need I took charge of, with the person who waits for it. */
 interface Commitment {
@@ -36,6 +45,8 @@ export class MyActivity {
   private readonly soulsApi = inject(SoulsInNeedApi);
   private readonly offersApi = inject(OffersApi);
   private readonly pointsApi = inject(DistributionPointsApi);
+  private readonly intermediariesApi = inject(IntermediariesApi);
+  private readonly abuseReportsApi = inject(AbuseReportsApi);
 
   private readonly notifications = inject(NotificationService);
 
@@ -46,6 +57,43 @@ export class MyActivity {
     params: () => this.auth.isIntermediary(),
     stream: ({ params }) => (params ? this.pointsApi.mine() : of([])),
   });
+
+  // Nothing is sent by e-mail: this is where the administrators learn that something waits for them.
+  private readonly applications = apiResource({
+    params: () => this.auth.isAdmin() || undefined,
+    stream: () => this.intermediariesApi.list('Pending'),
+  });
+  private readonly abuseReports = apiResource({
+    params: () => this.auth.isAdmin() || undefined,
+    stream: () => this.abuseReportsApi.list('Pending'),
+  });
+  private readonly intermediaries = apiResource({
+    params: () => this.auth.isAdmin() || undefined,
+    stream: () => this.intermediariesApi.all(),
+  });
+  protected readonly adminTasks = computed(() =>
+    [
+      {
+        key: 'activity.admin.reports',
+        link: '/admin/abuse-reports',
+        count: this.abuseReports.value()?.length ?? 0,
+      },
+      {
+        key: 'activity.admin.applications',
+        link: '/admin/applications',
+        count: this.applications.value()?.length ?? 0,
+      },
+      {
+        key: 'activity.admin.intermediaries',
+        link: '/admin/intermediaries',
+        count:
+          this.intermediaries
+            .value()
+            ?.filter((i) => !i.isSuspended && i.alerts.some((a) => TASK_ALERTS.includes(a)))
+            .length ?? 0,
+      },
+    ].filter((task) => task.count),
+  );
 
   protected readonly loading = computed(() => !this.souls.value() || !this.offers.value());
 
@@ -69,8 +117,22 @@ export class MyActivity {
     this.reserved().filter((o) => o.reservedByMe && !o.heldByMe),
   );
 
+  /** Received long ago: the one who holds it must tell what became of it. */
+  protected readonly newsExpected = computed(() =>
+    (this.offers.value() ?? []).filter(
+      (o) => o.heldByMe && o.status !== 'Reserved' && isNewsOverdue(o),
+    ),
+  );
+  protected readonly newsKey = newsKey;
+  protected readonly newsDate = newsDate;
+
   protected readonly todoCount = computed(
-    () => this.commitments().length + this.toHandOver().length + this.toCollect().length,
+    () =>
+      this.commitments().length +
+      this.toHandOver().length +
+      this.toCollect().length +
+      this.newsExpected().length +
+      this.adminTasks().length,
   );
 
   protected readonly fulfilledCount = computed(

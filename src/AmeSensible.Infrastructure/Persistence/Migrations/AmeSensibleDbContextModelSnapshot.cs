@@ -266,6 +266,11 @@ namespace AmeSensible.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(150)")
                         .HasColumnName("organization_name");
 
+                    b.Property<string>("RegistrationNumber")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("registration_number");
+
                     b.Property<string>("ReviewNote")
                         .HasMaxLength(1000)
                         .HasColumnType("character varying(1000)")
@@ -325,6 +330,9 @@ namespace AmeSensible.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_intermediary_applications");
+
+                    b.HasIndex("RegistrationNumber")
+                        .HasDatabaseName("ix_intermediary_applications_registration_number");
 
                     b.HasIndex("Status")
                         .HasDatabaseName("ix_intermediary_applications_status");
@@ -451,6 +459,10 @@ namespace AmeSensible.Infrastructure.Persistence.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)")
                         .HasColumnName("loss_reason");
+
+                    b.Property<DateTimeOffset?>("ReceivedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("received_at");
 
                     b.Property<DateTimeOffset?>("ReservedAt")
                         .HasColumnType("timestamp with time zone")

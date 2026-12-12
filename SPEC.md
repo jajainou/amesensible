@@ -281,7 +281,7 @@ sequenceDiagram
     participant Application as IntermediaryApplication
     participant Keycloak
 
-    AS->>Application: Apply(kind, organizationName)
+    AS->>Application: Apply(kind, organizationName, registrationNumber)
     Note over Application: Status=Pending — une seule demande à la fois
     Admin->>Application: Approve()
     Application->>Keycloak: GrantRole("intermediary") via Admin API
@@ -291,6 +291,10 @@ sequenceDiagram
         Note over Application: Status=Rejected — aucun rôle accordé
     end
 ```
+
+**Règles :**
+- Numéro officiel (BCE, SIRET, RNA…) obligatoire pour une association ou une entreprise ; un particulier n'en a pas
+- L'admin voit si d'autres personnes ont candidaté avec le même numéro
 
 ---
 
@@ -307,6 +311,22 @@ Les contrôles portent sur l'INT ; rien n'est demandé à l'AB.
 | Don reçu | Ne peut plus être retiré : distribué (AB ou PDD), republié, ou perdu avec un motif visible du donateur |
 | Signalement d'abus | Sur un don ou un PDD, par tout membre qui le voit. Aucun effet automatique ; auteur connu des seuls admins |
 | Suspension d'un INT | Par un admin, avec motif. Bloque les réservations et libère celles en cours ; l'INT peut toujours écouler son stock |
+
+### Suivi des dons et alertes
+
+| Qui | Ce qu'il sait |
+|-----|---------------|
+| Donateur | Qui détient son don et depuis quand, puis s'il a été distribué ou perdu. Jamais l'AB aidée |
+| INT | Relancé après 7 jours (nourriture) ou 30 jours (reste) sans nouvelles du don reçu |
+| Admin | Alerté au double de ce délai (14 ou 60 jours) |
+
+Autres alertes pour les admins, sans effet automatique :
+
+| Alerte | Seuil |
+|--------|-------|
+| `ManyLosses` | Au moins 3 dons perdus, et 30 % des dons terminés |
+| `SelfReportedSouls` | Au moins 5 dons remis à des AB signalées par l'INT lui-même, et 75 % des dons distribués (normal pour une maraude) |
+| `AbuseReports` | Au moins un signalement d'abus en attente ou confirmé |
 
 ### Vie privée des AB
 

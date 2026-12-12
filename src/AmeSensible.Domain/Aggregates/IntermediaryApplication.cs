@@ -20,6 +20,9 @@ public sealed class IntermediaryApplication : AggregateRoot
     public SensitiveSoul Applicant { get; private set; } = null!;
     public IntermediaryKind Kind { get; private set; }
     public string OrganizationName { get; private set; } = null!;
+    /// <summary>Official number of the organization, normalized. <c>null</c> for an individual.</summary>
+    public string? RegistrationNumber { get; private set; }
+
     public string Motivation { get; private set; } = null!;
     public IntermediaryApplicationStatus Status { get; private set; }
     public DateTimeOffset SubmittedAt { get; private set; }
@@ -27,7 +30,7 @@ public sealed class IntermediaryApplication : AggregateRoot
     public DateTimeOffset? ReviewedAt { get; private set; }
     public string? ReviewNote { get; private set; }
 
-    public static IntermediaryApplication Submit(SensitiveSoul applicant, IntermediaryKind kind, string organizationName, string motivation, DateTimeOffset now)
+    public static IntermediaryApplication Submit(SensitiveSoul applicant, IntermediaryKind kind, string organizationName, string? registrationNumber, string motivation, DateTimeOffset now)
     {
         ArgumentNullException.ThrowIfNull(applicant);
 
@@ -40,11 +43,17 @@ public sealed class IntermediaryApplication : AggregateRoot
         if (motivation.Trim().Length > MotivationMaxLength)
             throw new DomainException("intermediary-application.motivation-too-long", $"The motivation cannot exceed {MotivationMaxLength} characters.");
 
+        // An individual (or a group without legal existence) can apply: its allowance is low at first.
+        var isOrganization = kind != IntermediaryKind.Individual;
+        if (isOrganization && string.IsNullOrWhiteSpace(registrationNumber))
+            throw new DomainException("intermediary-application.registration-number-required", "The registration number of the organization is required.");
+
         return new IntermediaryApplication
         {
             Applicant = applicant,
             Kind = kind,
             OrganizationName = organizationName.Trim(),
+            RegistrationNumber = isOrganization ? ValueObjects.RegistrationNumber.Normalize(registrationNumber!) : null,
             Motivation = motivation.Trim(),
             Status = IntermediaryApplicationStatus.Pending,
             SubmittedAt = now,

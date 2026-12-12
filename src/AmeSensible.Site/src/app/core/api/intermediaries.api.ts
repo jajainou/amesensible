@@ -6,6 +6,7 @@ import {
   IntermediaryApplication,
   IntermediaryApplicationStatus,
   IntermediaryKind,
+  IntermediaryOverview,
   IntermediaryStanding,
 } from './models';
 
@@ -19,8 +20,18 @@ export class IntermediariesApi {
     return this.http.get<IntermediaryApplication[]>(`${this.base}/mine`);
   }
 
-  submit(kind: IntermediaryKind, organizationName: string, motivation: string): Observable<IntermediaryApplication> {
-    return this.http.post<IntermediaryApplication>(this.base, { kind, organizationName, motivation });
+  submit(
+    kind: IntermediaryKind,
+    organizationName: string,
+    registrationNumber: string | null,
+    motivation: string,
+  ): Observable<IntermediaryApplication> {
+    return this.http.post<IntermediaryApplication>(this.base, {
+      kind,
+      organizationName,
+      registrationNumber,
+      motivation,
+    });
   }
 
   list(status: IntermediaryApplicationStatus): Observable<IntermediaryApplication[]> {
@@ -39,8 +50,8 @@ export class IntermediariesApi {
     return this.http.get<IntermediaryStanding>(`${this.standings}/me`);
   }
 
-  all(): Observable<IntermediaryStanding[]> {
-    return this.http.get<IntermediaryStanding[]>(this.standings);
+  all(): Observable<IntermediaryOverview[]> {
+    return this.http.get<IntermediaryOverview[]>(this.standings);
   }
 
   suspend(userId: string, reason: string): Observable<IntermediaryStanding> {

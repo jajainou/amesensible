@@ -22,6 +22,10 @@ public sealed class Offer : AggregateRoot
     /// <summary>A reservation not followed by a handover within this period is released.</summary>
     public static readonly TimeSpan ReservationDuration = TimeSpan.FromHours(72);
 
+    /// <summary>Time given to an INT to tell what became of an offer it received, before being reminded.</summary>
+    public static readonly TimeSpan FoodDistributionDelay = TimeSpan.FromDays(7);
+    public static readonly TimeSpan DistributionDelay = TimeSpan.FromDays(30);
+
     private readonly List<OfferHandover> _handovers = [];
 
     // Required by EF Core
@@ -55,6 +59,15 @@ public sealed class Offer : AggregateRoot
     public SensitiveSoul? ReservedBy { get; private set; }
     public DateTimeOffset? ReservedAt { get; private set; }
     public DateTimeOffset? ReservedUntil => ReservedAt + ReservationDuration;
+
+    /// <summary>When the current holder received the offer. <c>null</c> while the donor holds it.</summary>
+    public DateTimeOffset? ReceivedAt { get; private set; }
+
+    /// <summary>When the INT who holds the offer is reminded to tell what became of it.</summary>
+    public DateTimeOffset? NewsExpectedAt =>
+        Status is OfferStatus.Available or OfferStatus.Reserved or OfferStatus.InStock
+            ? ReceivedAt + DistributionDelayOf(Category)
+            : null;
 
     /// <summary>Where to pick the offer up. Only known while the offer is published or reserved.</summary>
     public GpsCoordinate? PickupPosition { get; private set; }
@@ -137,6 +150,7 @@ public sealed class Offer : AggregateRoot
 
         _handovers.Add(new OfferHandover(Holder, ReservedBy!, now));
         Holder = ReservedBy!;
+        ReceivedAt = now;
         ReservedBy = null;
         ReservedAt = null;
         PickupPosition = null;
@@ -236,6 +250,13 @@ public sealed class Offer : AggregateRoot
         !Holder.Is(userId)
             ? Holder
             : ReservedBy ?? _handovers.OrderByDescending(h => h.At).FirstOrDefault(h => h.To.Is(userId))?.From;
+
+    public static TimeSpan DistributionDelayOf(HelpCategory category) =>
+        category == HelpCategory.Food ? FoodDistributionDelay : DistributionDelay;
+
+    /// <summary>After twice the delay given to the INT, the administrators are warned too.</summary>
+    public static bool IsDormantAt(DateTimeOffset now, HelpCategory category, DateTimeOffset receivedAt) =>
+        now >= receivedAt + 2 * DistributionDelayOf(category);
 
     public bool IsInvolved(string userId) =>
         Donor.Is(userId) || Holder.Is(userId) || (ReservedBy?.Is(userId) ?? false)

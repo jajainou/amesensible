@@ -51,11 +51,11 @@ public sealed class OfferActionsHandler(
             standingRepository.Add(standing);
         }
 
-        var activity = await offerRepository.GetActivityAsync(intermediary.Id, cancellationToken);
-        standing.AuthorizeReservation(activity, timeProvider.GetUtcNow());
+        var now = timeProvider.GetUtcNow();
+        standing.AuthorizeReservation(await offerRepository.GetActivityAsync(intermediary.Id, now, cancellationToken), now);
 
         // Saved together with the standing, which prevents simultaneous reservations from exceeding the allowance.
-        return await Execute(request.OfferId, (o, user, now) => o.Reserve(user, now), cancellationToken);
+        return await Execute(request.OfferId, (o, user, at) => o.Reserve(user, at), cancellationToken);
     }
 
     public Task<OfferDto> Handle(CancelOfferReservationCommand request, CancellationToken cancellationToken) =>

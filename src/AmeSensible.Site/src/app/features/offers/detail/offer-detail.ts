@@ -22,6 +22,7 @@ import { MapMarker, MapView } from '../../../shared/map/map-view';
 import { DistancePipe } from '../../../shared/pipes/distance.pipe';
 import { PositionPicker } from '../../../shared/position-picker/position-picker';
 import { LoadError } from '../../../shared/load-error/load-error';
+import { isNewsOverdue, newsDate, newsKey } from '../donation-news';
 import { RelativeTimePipe } from '../../../shared/pipes/relative-time.pipe';
 import { ReportAbuse } from '../../../shared/report-abuse/report-abuse';
 
@@ -121,6 +122,13 @@ export class OfferDetail {
 
   /** Received from someone else: it cannot be withdrawn, its holder must tell what became of it. */
   protected readonly received = computed(() => !!this.offer.value()?.handovers.length);
+
+  protected readonly newsKey = newsKey;
+  protected readonly newsDate = newsDate;
+  protected readonly newsOverdue = computed(() => {
+    const o = this.offer.value();
+    return !!o && isNewsOverdue(o);
+  });
 
   /** There is someone else to report: the holder, who reserved the offer or who handed it over. */
   protected readonly canReport = computed(() => {

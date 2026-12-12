@@ -37,7 +37,11 @@ describe('MyActivity', () => {
         provideTranslateService(),
         {
           provide: AuthService,
-          useValue: { isIntermediary: signal(false), displayName: signal('dev') },
+          useValue: {
+            isIntermediary: signal(false),
+            isAdmin: signal(false),
+            displayName: signal('dev'),
+          },
         },
       ],
     });
@@ -70,8 +74,16 @@ describe('MyActivity', () => {
         status: 'Reserved',
         heldByMe: true,
         reservedByName: 'Asso',
+        handovers: [],
       },
-      { id: 6, title: 'Livres', category: 'Book', status: 'Available', heldByMe: true },
+      {
+        id: 6,
+        title: 'Livres',
+        category: 'Book',
+        status: 'Available',
+        heldByMe: true,
+        handovers: [],
+      },
     ]);
     await fixture.whenStable();
     fixture.detectChanges();
@@ -98,7 +110,11 @@ describe('MyActivity', () => {
         provideTranslateService(),
         {
           provide: AuthService,
-          useValue: { isIntermediary: signal(true), displayName: signal('asso') },
+          useValue: {
+            isIntermediary: signal(true),
+            isAdmin: signal(false),
+            displayName: signal('asso'),
+          },
         },
       ],
     });
@@ -116,5 +132,57 @@ describe('MyActivity', () => {
     const element = fixture.nativeElement as HTMLElement;
     expect(element.textContent).toContain('Resto du Sablon');
     expect(element.querySelectorAll('a[href="/distribution-points/new"]').length).toBe(1);
+  });
+
+  it('asks an intermediary for news of an old donation, and tells the administrator what to check', async () => {
+    TestBed.configureTestingModule({
+      imports: [MyActivity],
+      providers: [
+        provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideTranslateService(),
+        {
+          provide: AuthService,
+          useValue: {
+            isIntermediary: signal(true),
+            isAdmin: signal(true),
+            displayName: signal('admin'),
+          },
+        },
+      ],
+    });
+    const fixture = TestBed.createComponent(MyActivity);
+    fixture.detectChanges();
+    const backend = TestBed.inject(HttpTestingController);
+    const received = (id: number, newsExpectedAt: string) => ({
+      id,
+      title: `don ${id}`,
+      category: 'Food',
+      status: 'InStock',
+      heldByMe: true,
+      receivedAt: '2020-01-01T09:00:00Z',
+      newsExpectedAt,
+      handovers: [{ from: 'Alice', to: 'admin', at: '2020-01-01T09:00:00Z' }],
+    });
+    backend.expectOne('/api/souls-in-need/mine').flush([]);
+    backend
+      .expectOne('/api/offers/mine')
+      .flush([received(1, '2020-01-08T09:00:00Z'), received(2, '2999-01-01T09:00:00Z')]);
+    backend.expectOne('/api/distribution-points/mine').flush([]);
+    backend.expectOne('/api/abuse-reports?status=Pending').flush([{ id: 1 }]);
+    backend.expectOne('/api/intermediary-applications?status=Pending').flush([]);
+    backend.expectOne('/api/intermediaries').flush([
+      { userId: 'a', alerts: ['DormantStock'], isSuspended: false },
+      { userId: 'b', alerts: ['AbuseReports'], isSuspended: true },
+      { userId: 'c', alerts: ['SelfReportedSouls'], isSuspended: false },
+    ]);
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const todo = [
+      ...(fixture.nativeElement as HTMLElement).querySelector('.items')!.querySelectorAll('a'),
+    ].map((link) => link.getAttribute('href'));
+    expect(todo).toEqual(['/offers/1', '/admin/abuse-reports', '/admin/intermediaries']);
   });
 });

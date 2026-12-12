@@ -68,6 +68,22 @@ public enum OfferLossReason
     Other,
 }
 
+/// <summary>What deserves the attention of an administrator about an INT. Never a proof, never an automatic sanction.</summary>
+public enum IntermediaryAlert
+{
+    /// <summary>Donations received long ago, without any news.</summary>
+    DormantStock,
+
+    /// <summary>Many donations received could not be distributed.</summary>
+    ManyLosses,
+
+    /// <summary>Most donations were given to AB reported by the INT itself (also usual for an outreach patrol).</summary>
+    SelfReportedSouls,
+
+    /// <summary>Abuses were reported, and not dismissed.</summary>
+    AbuseReports,
+}
+
 public enum AbuseReason
 {
     /// <summary>The donation is sold, or money is asked for it.</summary>

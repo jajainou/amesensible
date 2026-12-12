@@ -136,6 +136,22 @@
           }
         </div>
 
+        @if (o.donatedByMe && received()) {
+          <p>
+            {{
+              newsKey(o)
+                | translate
+                  : {
+                      name: o.holderName,
+                      when: (newsDate(o) | date: 'longDate' : undefined : lang()),
+                    }
+            }}
+          </p>
+          @if (newsOverdue()) {
+            <p class="muted small">{{ 'offers.news.overdue' | translate }}</p>
+          }
+        }
+
         @if (canDistribute() && received()) {
           <p class="muted small">{{ 'offers.account-for' | translate }}</p>
         }

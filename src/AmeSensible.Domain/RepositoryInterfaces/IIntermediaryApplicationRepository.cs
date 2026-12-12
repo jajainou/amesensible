@@ -14,5 +14,8 @@ public interface IIntermediaryApplicationRepository
 
     Task<IReadOnlyList<IntermediaryApplication>> GetByStatusAsync(IntermediaryApplicationStatus status, CancellationToken cancellationToken = default);
 
+    /// <summary>The applications, whatever their status, made with one of these registration numbers.</summary>
+    Task<IReadOnlyList<IntermediaryApplication>> GetByRegistrationNumbersAsync(IReadOnlyCollection<string> numbers, CancellationToken cancellationToken = default);
+
     void Add(IntermediaryApplication application);
 }

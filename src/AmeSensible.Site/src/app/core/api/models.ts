@@ -123,6 +123,10 @@ export interface Offer {
   reservedUntil: string | null;
   createdAt: string;
   updatedAt: string;
+  /** When its current holder received it (null while the donor holds it). */
+  receivedAt: string | null;
+  /** When its holder is reminded to tell what became of it. */
+  newsExpectedAt: string | null;
   distanceInMeters: number | null;
   distributedToSoulInNeedId: number | null;
   distributedAtPointId: number | null;
@@ -163,12 +167,16 @@ export interface IntermediaryApplication {
   applicantName: string;
   kind: IntermediaryKind;
   organizationName: string;
+  /** Null for an individual. */
+  registrationNumber: string | null;
   motivation: string;
   status: IntermediaryApplicationStatus;
   submittedAt: string;
   reviewedByName: string | null;
   reviewedAt: string | null;
   reviewNote: string | null;
+  /** Other people who applied with the same number (only filled for the administrators). */
+  sameNumberApplicants: string[];
 }
 
 /** What an intermediary did with the donations of others, and how many it can have in its hands. */
@@ -184,6 +192,23 @@ export interface IntermediaryStanding {
   isSuspended: boolean;
   suspendedAt: string | null;
   suspensionReason: string | null;
+}
+
+export type IntermediaryAlert =
+  | 'DormantStock'
+  | 'ManyLosses'
+  | 'SelfReportedSouls'
+  | 'AbuseReports';
+
+/** An intermediary as seen by the administrators. */
+export interface IntermediaryOverview extends IntermediaryStanding {
+  /** In its hands for too long. */
+  dormant: number;
+  /** Distributed to people it reported itself. */
+  toSelfReportedSouls: number;
+  /** Not dismissed. */
+  abuseReports: number;
+  alerts: IntermediaryAlert[];
 }
 
 /** About either an offer or a distribution point. */

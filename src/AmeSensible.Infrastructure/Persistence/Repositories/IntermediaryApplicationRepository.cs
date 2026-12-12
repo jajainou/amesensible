@@ -21,5 +21,12 @@ internal sealed class IntermediaryApplicationRepository(AmeSensibleDbContext con
             .Take(500)
             .ToListAsync(cancellationToken);
 
+    public async Task<IReadOnlyList<IntermediaryApplication>> GetByRegistrationNumbersAsync(IReadOnlyCollection<string> numbers, CancellationToken cancellationToken = default) =>
+        numbers.Count == 0
+            ? []
+            : await context.IntermediaryApplications
+                .Where(a => numbers.Contains(a.RegistrationNumber!))
+                .ToListAsync(cancellationToken);
+
     public void Add(IntermediaryApplication application) => context.IntermediaryApplications.Add(application);
 }

@@ -59,7 +59,7 @@ public sealed class IntermediaryStandingCommandsHandler(
         // Single SaveChanges = single transaction for the standing and the released offers.
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return IntermediaryStandingDto.From(standing, await offerRepository.GetActivityAsync(userId, cancellationToken));
+        return IntermediaryStandingDto.From(standing, await offerRepository.GetActivityAsync(userId, timeProvider.GetUtcNow(), cancellationToken));
     }
 
     private async Task<IntermediaryStanding> Create(string userId, CancellationToken cancellationToken)

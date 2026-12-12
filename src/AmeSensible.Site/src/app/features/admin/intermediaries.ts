@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { firstValueFrom, Observable } from 'rxjs';
 import { apiResource } from '../../core/api/api-resource';
@@ -11,7 +12,7 @@ import { AdminNav } from './admin-nav';
 /** Administrators follow the intermediaries, set their allowance and suspend them. */
 @Component({
   selector: 'ams-intermediaries',
-  imports: [TranslatePipe, LoadError, AdminNav],
+  imports: [RouterLink, TranslatePipe, LoadError, AdminNav],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './intermediaries.html',
 })
@@ -50,10 +51,8 @@ export class Intermediaries {
   private async run(request: Observable<IntermediaryStanding>, message: string): Promise<void> {
     this.busy.set(true);
     try {
-      const updated = await firstValueFrom(request);
-      this.intermediaries.set(
-        (this.intermediaries.value() ?? []).map((i) => (i.userId === updated.userId ? updated : i)),
-      );
+      await firstValueFrom(request);
+      this.intermediaries.reload();
       this.notifications.success(`admin.intermediaries.${message}`);
       this.manage(null);
     } finally {

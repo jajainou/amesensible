@@ -25,5 +25,12 @@ internal sealed class AbuseReportRepository(AmeSensibleDbContext context) : IAbu
                  && r.DistributionPointId == distributionPointId,
             cancellationToken);
 
+    public async Task<IReadOnlyDictionary<string, int>> CountNotDismissedAsync(IReadOnlyCollection<string> subjectIds, CancellationToken cancellationToken = default) =>
+        await context.AbuseReports
+            .Where(r => r.Status != AbuseReportStatus.Dismissed && subjectIds.Contains(r.Subject.Id))
+            .GroupBy(r => r.Subject.Id)
+            .Select(g => new { UserId = g.Key, Count = g.Count() })
+            .ToDictionaryAsync(g => g.UserId, g => g.Count, cancellationToken);
+
     public void Add(AbuseReport report) => context.AbuseReports.Add(report);
 }

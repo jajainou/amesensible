@@ -26,6 +26,28 @@
             {{ 'intermediary.kind.' + a.kind | translate }} · {{ a.applicantName }} ·
             {{ a.submittedAt | date: 'mediumDate' : undefined : lang() }}
           </span>
+          @if (a.kind !== 'Individual') {
+            <span class="small">
+              @if (a.registrationNumber) {
+                {{ 'admin.number' | translate: { number: a.registrationNumber } }}
+                @if (a.registrationNumber | registryUrl; as url) {
+                  ·
+                  <a [href]="url" target="_blank" rel="noopener">{{
+                    'admin.check-number' | translate
+                  }}</a>
+                } @else {
+                  · {{ 'admin.unknown-number' | translate }}
+                }
+              } @else {
+                {{ 'admin.no-number' | translate }}
+              }
+            </span>
+          }
+          @if (a.sameNumberApplicants.length) {
+            <strong class="small">{{
+              'admin.same-number' | translate: { names: a.sameNumberApplicants.join(', ') }
+            }}</strong>
+          }
           <p class="pre">{{ a.motivation }}</p>
           @if (a.status === 'Pending') {
             <div class="field">

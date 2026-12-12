@@ -273,7 +273,13 @@
       "Missing": "Lost or stolen",
       "Other": "Other reason"
     },
-    "journey-holder": "received it"
+    "journey-holder": "received it",
+    "news": {
+      "received": "{{name}} received your donation on {{when}} and is looking for someone to give it to.",
+      "distributed": "Your donation was given out by {{name}} on {{when}}. Thank you!",
+      "lost": "{{name}} received your donation on {{when}} but could not give it out.",
+      "overdue": "We have asked the intermediary for news. If something seems wrong to you, report it."
+    }
   },
   "points": {
     "nearby": {
@@ -343,6 +349,22 @@
     "impact": {
       "one": "You have already met 1 need. Thank you!",
       "other": "You have already met {{count}} needs. Thank you!"
+    },
+    "tell-news": "What became of this donation? {{title}}",
+    "received": "Received {{when}}",
+    "admin": {
+      "reports": {
+        "one": "1 reported abuse to examine",
+        "other": "{{count}} reported abuses to examine"
+      },
+      "applications": {
+        "one": "1 intermediary application to examine",
+        "other": "{{count}} intermediary applications to examine"
+      },
+      "intermediaries": {
+        "one": "1 intermediary to check",
+        "other": "{{count}} intermediaries to check"
+      }
     }
   },
   "intermediary": {
@@ -372,7 +394,9 @@
     "submitted": "Application sent. You will be informed after review.",
     "allowance": "Donations in progress: {{count}} of {{max}} allowed.",
     "allowance-hint": "This number grows as you give out donations.",
-    "suspended": "Your access to donations is suspended:"
+    "suspended": "Your access to donations is suspended:",
+    "registration-number": "Official number",
+    "registration-number-hint": "Company or charity number. No number? Choose “An individual”."
   },
   "admin": {
     "title": "Intermediary applications",
@@ -417,6 +441,18 @@
       "dismiss": "Dismiss",
       "done": "Report handled.",
       "empty": "No report."
+    },
+    "number": "Number: {{number}}",
+    "check-number": "Check in the official register",
+    "unknown-number": "unrecognized format, check it by hand",
+    "no-number": "No official number given.",
+    "same-number": "Warning: number already used by {{names}}.",
+    "see-reports": "See the reports",
+    "alert": {
+      "DormantStock": "Donations without news for a long time: {{dormant}}.",
+      "ManyLosses": "Many donations not given out: {{lost}} of {{received}}.",
+      "SelfReportedSouls": "Donations given to people it reported itself: {{selfReported}} of {{distributed}}. This is normal for an outreach patrol.",
+      "AbuseReports": "Abuses reported, pending or confirmed: {{reports}}."
     }
   },
   "validation": {
@@ -481,7 +517,9 @@
       "self-review": "You cannot review your own application.",
       "rejection-note-required": "Explain the rejection in the note.",
       "already-intermediary": "You already are an intermediary.",
-      "already-pending": "An application is already under review."
+      "already-pending": "An application is already under review.",
+      "registration-number-required": "Give the official number of the organization.",
+      "registration-number-invalid": "This official number is not valid."
     },
     "intermediary": {
       "suspended": "Your access to donations is suspended. See the reason in the intermediary space.",

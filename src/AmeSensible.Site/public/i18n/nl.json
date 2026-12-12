@@ -273,7 +273,13 @@
       "Missing": "Verloren of gestolen",
       "Other": "Andere reden"
     },
-    "journey-holder": "heeft ontvangen"
+    "journey-holder": "heeft ontvangen",
+    "news": {
+      "received": "{{name}} heeft uw gift ontvangen op {{when}} en zoekt iemand om ze aan te geven.",
+      "distributed": "Uw gift is door {{name}} uitgedeeld op {{when}}. Bedankt!",
+      "lost": "{{name}} heeft uw gift ontvangen op {{when}} maar kon ze niet uitdelen.",
+      "overdue": "We hebben de tussenpersoon om nieuws gevraagd. Lijkt er iets niet te kloppen? Meld het."
+    }
   },
   "points": {
     "nearby": {
@@ -343,6 +349,22 @@
     "impact": {
       "one": "U hebt al 1 nood vervuld. Bedankt!",
       "other": "U hebt al {{count}} noden vervuld. Bedankt!"
+    },
+    "tell-news": "Wat is er met deze gift gebeurd? {{title}}",
+    "received": "Ontvangen {{when}}",
+    "admin": {
+      "reports": {
+        "one": "1 melding van misbruik te bekijken",
+        "other": "{{count}} meldingen van misbruik te bekijken"
+      },
+      "applications": {
+        "one": "1 aanvraag van een tussenpersoon te bekijken",
+        "other": "{{count}} aanvragen van tussenpersonen te bekijken"
+      },
+      "intermediaries": {
+        "one": "1 tussenpersoon te controleren",
+        "other": "{{count}} tussenpersonen te controleren"
+      }
     }
   },
   "intermediary": {
@@ -372,7 +394,9 @@
     "submitted": "Aanvraag verstuurd. U hoort het na controle.",
     "allowance": "Lopende giften: {{count}} van {{max}} mogelijk.",
     "allowance-hint": "Dit aantal stijgt naarmate u giften uitdeelt.",
-    "suspended": "Uw toegang tot giften is opgeschort:"
+    "suspended": "Uw toegang tot giften is opgeschort:",
+    "registration-number": "Officieel nummer",
+    "registration-number-hint": "KBO, KvK… Geen nummer? Kies ‘Een particulier’."
   },
   "admin": {
     "title": "Aanvragen tussenpersoon",
@@ -417,6 +441,18 @@
       "dismiss": "Zonder gevolg afsluiten",
       "done": "Melding verwerkt.",
       "empty": "Geen meldingen."
+    },
+    "number": "Nummer: {{number}}",
+    "check-number": "Controleren in het officiële register",
+    "unknown-number": "onbekend formaat, handmatig te controleren",
+    "no-number": "Geen officieel nummer opgegeven.",
+    "same-number": "Let op: nummer al gebruikt door {{names}}.",
+    "see-reports": "Meldingen bekijken",
+    "alert": {
+      "DormantStock": "Giften al lang zonder nieuws: {{dormant}}.",
+      "ManyLosses": "Veel giften niet uitgedeeld: {{lost}} van {{received}}.",
+      "SelfReportedSouls": "Giften aan personen die hij zelf heeft gemeld: {{selfReported}} van {{distributed}}. Normaal voor straathoekwerk.",
+      "AbuseReports": "Gemeld misbruik, in behandeling of bevestigd: {{reports}}."
     }
   },
   "validation": {
@@ -481,7 +517,9 @@
       "self-review": "U kunt uw eigen aanvraag niet behandelen.",
       "rejection-note-required": "Leg de weigering uit in de notitie.",
       "already-intermediary": "U bent al tussenpersoon.",
-      "already-pending": "Er is al een aanvraag in behandeling."
+      "already-pending": "Er is al een aanvraag in behandeling.",
+      "registration-number-required": "Geef het officiële nummer van de organisatie op.",
+      "registration-number-invalid": "Dit officiële nummer is niet geldig."
     },
     "intermediary": {
       "suspended": "Uw toegang tot giften is opgeschort. Zie de reden in de ruimte voor tussenpersonen.",

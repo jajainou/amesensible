@@ -21,7 +21,7 @@ public sealed class IntermediariesController(ISender sender) : ControllerBase
 
     [HttpGet]
     [Authorize(Policy = Policies.Admin)]
-    public Task<IReadOnlyList<IntermediaryStandingDto>> List(CancellationToken cancellationToken) =>
+    public Task<IReadOnlyList<IntermediaryOverviewDto>> List(CancellationToken cancellationToken) =>
         sender.Send(new GetIntermediariesQuery(), cancellationToken);
 
     [HttpPost("{userId}/suspend")]

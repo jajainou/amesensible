@@ -1,4 +1,5 @@
 using AmeSensible.Domain.Aggregates;
+using AmeSensible.Domain.ValueObjects;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -18,7 +19,9 @@ internal sealed class IntermediaryApplicationConfiguration : IEntityTypeConfigur
         builder.Property(a => a.OrganizationName).HasMaxLength(IntermediaryApplication.OrganizationNameMaxLength).IsRequired();
         builder.Property(a => a.Motivation).HasMaxLength(IntermediaryApplication.MotivationMaxLength).IsRequired();
         builder.Property(a => a.ReviewNote).HasMaxLength(IntermediaryApplication.NoteMaxLength);
+        builder.Property(a => a.RegistrationNumber).HasMaxLength(RegistrationNumber.MaxLength);
         builder.HasIndex(a => a.Status);
+        builder.HasIndex(a => a.RegistrationNumber);
 
         builder.HasSoul(a => a.Applicant, "applicant");
         builder.HasOptionalSoul(a => a.ReviewedBy, "reviewed_by");

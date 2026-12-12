@@ -47,21 +47,35 @@ export class IntermediaryApply {
       nonNullable: true,
       validators: [Validators.required, Validators.maxLength(150)],
     }),
+    registrationNumber: new FormControl('', { nonNullable: true }),
     motivation: new FormControl('', {
       nonNullable: true,
       validators: [Validators.required, Validators.maxLength(2000)],
     }),
   });
 
+  /** An individual, or a group without legal existence, has no number. */
+  protected numberMissing(): boolean {
+    const { kind, registrationNumber } = this.form.getRawValue();
+    return kind !== 'Individual' && !registrationNumber.trim();
+  }
+
   protected async submit(): Promise<void> {
     this.submitted.set(true);
-    if (this.form.invalid) {
+    if (this.form.invalid || this.numberMissing()) {
       return;
     }
     this.submitting.set(true);
     try {
-      const { kind, organizationName, motivation } = this.form.getRawValue();
-      await firstValueFrom(this.api.submit(kind, organizationName, motivation));
+      const { kind, organizationName, registrationNumber, motivation } = this.form.getRawValue();
+      await firstValueFrom(
+        this.api.submit(
+          kind,
+          organizationName,
+          kind === 'Individual' ? null : registrationNumber.trim(),
+          motivation,
+        ),
+      );
       this.notifications.success('intermediary.submitted');
       this.applications.reload();
     } finally {

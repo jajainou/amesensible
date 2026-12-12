@@ -2,6 +2,7 @@ using AmeSensible.Application.Commands.AbuseReports;
 using AmeSensible.Application.Commands.DistributionPoints;
 using AmeSensible.Application.Commands.Intermediaries;
 using AmeSensible.Application.Commands.Offers;
+using AmeSensible.Application.Commands.SoulsInNeed;
 using AmeSensible.Application.DTOs;
 using AmeSensible.Application.Queries.AbuseReports;
 using AmeSensible.Application.Queries.Intermediaries;
@@ -22,7 +23,7 @@ public sealed class DonationAbuseSteps(AppDriver driver, ScenarioState state)
     public async Task GivenApprovedIntermediary(string name)
     {
         driver.Register(name, TestRoles.SensitiveSoul);
-        var application = await driver.Send(name, new SubmitIntermediaryApplicationCommand(IntermediaryKind.Association, name, "Meals"));
+        var application = await driver.Send(name, new SubmitIntermediaryApplicationCommand(IntermediaryKind.Association, name, "0403.170.701", "Meals"));
         await driver.Send(AppDriver.Moderator, new ApproveIntermediaryApplicationCommand(application.Id, null));
         driver.Register(name, TestRoles.Intermediary);
     }
@@ -137,6 +138,53 @@ public sealed class DonationAbuseSteps(AppDriver driver, ScenarioState state)
 
     [When(@"""(.*)"" reads the abuse reports")]
     public Task WhenReads(string actor) => driver.TrySend(actor, new GetAbuseReportsQuery(AbuseReportStatus.Pending));
+
+    [Given(@"""(.*)"" distributed (\d+) donations to Souls In Need reported by ""(.*)""")]
+    public async Task GivenDistributedToReportedBy(string intermediary, int count, string reporter)
+    {
+        for (var i = 0; i < count; i++)
+        {
+            var report = await driver.Send(reporter, new ReportSoulInNeedCommand(
+                50.85, 4.35, null, [new NeedInput(HelpCategory.Food, null, false)], ConfirmNew: true));
+            var soul = report.SoulsInNeed.Single();
+            await driver.Send(intermediary, new DistributeOfferCommand(await Collect(intermediary), soul.Id, soul.Needs.Single().Id));
+        }
+    }
+
+    [Given(@"""(.*)"" lost (\d+) donations")]
+    public async Task GivenLost(string intermediary, int count)
+    {
+        for (var i = 0; i < count; i++)
+            await driver.Send(intermediary, new DeclareOfferLostCommand(await Collect(intermediary), OfferLossReason.Expired, null));
+    }
+
+    [Then(@"""(.*)"" is warned about ""(.*)"" because of ""(.*)""")]
+    public async Task ThenWarned(string admin, string intermediary, string alert) =>
+        Assert.AreEqual(Enum.Parse<IntermediaryAlert>(alert), Assert.ContainsSingle((await Overview(admin, intermediary)).Alerts));
+
+    [Then(@"""(.*)"" is not warned about ""(.*)""")]
+    public async Task ThenNotWarned(string admin, string intermediary) =>
+        Assert.IsEmpty((await Overview(admin, intermediary)).Alerts);
+
+    [Then(@"""(.*)"" is asked for news of the offer ""(.*)"" since (\d+) days")]
+    public async Task ThenAskedForNews(string actor, string title, int days) =>
+        Assert.AreEqual(driver.Clock.GetUtcNow().AddDays(-days), (await driver.Send(actor, new GetOfferQuery(OfferId(title)))).NewsExpectedAt);
+
+    [Then(@"nobody is asked for news of the offer ""(.*)""")]
+    public async Task ThenNotAsked(string title) =>
+        Assert.IsNull((await driver.Send(AppDriver.Moderator, new GetOfferQuery(OfferId(title)))).NewsExpectedAt);
+
+    [Then(@"""(.*)"" knows that the offer ""(.*)"" has been distributed, but not to whom")]
+    public async Task ThenKnowsDistributed(string actor, string title)
+    {
+        var offer = await driver.Send(actor, new GetOfferQuery(OfferId(title)));
+        Assert.AreEqual(OfferStatus.Distributed, offer.Status);
+        Assert.IsNotNull(offer.DistributedAt);
+        Assert.IsNull(offer.DistributedToSoulInNeedId);
+    }
+
+    private async Task<IntermediaryOverviewDto> Overview(string admin, string intermediary) =>
+        (await driver.Send(admin, new GetIntermediariesQuery())).Single(i => i.Name == intermediary);
 
     private Task<IReadOnlyList<AbuseReportDto>> Pending(string admin) =>
         driver.Send(admin, new GetAbuseReportsQuery(AbuseReportStatus.Pending));

@@ -23,7 +23,7 @@ public interface IOfferRepository
     Task<IReadOnlyList<Offer>> GetReservedByAsync(string userId, CancellationToken cancellationToken = default);
 
     /// <summary>What each INT did with the donations of others. The users without any activity are absent.</summary>
-    Task<IReadOnlyDictionary<string, IntermediaryActivity>> GetActivityAsync(IReadOnlyCollection<string> userIds, CancellationToken cancellationToken = default);
+    Task<IReadOnlyDictionary<string, IntermediaryActivity>> GetActivityAsync(IReadOnlyCollection<string> userIds, DateTimeOffset now, CancellationToken cancellationToken = default);
 
     Task<int> CountDistributedAsync(CancellationToken cancellationToken = default);
 

@@ -60,7 +60,7 @@ internal sealed class OfferRepository(AmeSensibleDbContext context) : IOfferRepo
             .Where(o => o.Status == OfferStatus.Reserved && o.ReservedBy!.Id == userId)
             .ToListAsync(cancellationToken);
 
-    public async Task<IReadOnlyDictionary<string, IntermediaryActivity>> GetActivityAsync(IReadOnlyCollection<string> userIds, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyDictionary<string, IntermediaryActivity>> GetActivityAsync(IReadOnlyCollection<string> userIds, DateTimeOffset now, CancellationToken cancellationToken = default)
     {
         var received = await context.Offers
             .Where(o => userIds.Contains(o.Holder.Id) && o.Donor.Id != o.Holder.Id)
@@ -73,6 +73,18 @@ internal sealed class OfferRepository(AmeSensibleDbContext context) : IOfferRepo
             .Select(g => new { UserId = g.Key, Count = g.Count() })
             .ToDictionaryAsync(g => g.UserId, g => g.Count, cancellationToken);
 
+        var waiting = await context.Offers
+            .Where(o => userIds.Contains(o.Holder.Id) && o.Donor.Id != o.Holder.Id && o.ReceivedAt != null
+                        && (o.Status == OfferStatus.InStock || o.Status == OfferStatus.Available || o.Status == OfferStatus.Reserved))
+            .Select(o => new { UserId = o.Holder.Id, o.Category, ReceivedAt = o.ReceivedAt!.Value })
+            .ToListAsync(cancellationToken);
+        var toSelfReported = await context.Offers
+            .Where(o => userIds.Contains(o.Holder.Id) && o.Donor.Id != o.Holder.Id && o.Status == OfferStatus.Distributed
+                        && context.SoulsInNeed.Any(s => s.Id == o.DistributedToSoulInNeedId && s.ReportedBy.Id == o.Holder.Id))
+            .GroupBy(o => o.Holder.Id)
+            .Select(g => new { UserId = g.Key, Count = g.Count() })
+            .ToDictionaryAsync(g => g.UserId, g => g.Count, cancellationToken);
+
         return received.Select(r => r.UserId).Concat(reserved.Keys).Distinct().ToDictionary(
             id => id,
             id =>
@@ -82,7 +94,9 @@ internal sealed class OfferRepository(AmeSensibleDbContext context) : IOfferRepo
                     reserved.GetValueOrDefault(id)
                     + mine.Where(r => r.Status is OfferStatus.InStock or OfferStatus.Available or OfferStatus.Reserved).Sum(r => r.Count),
                     mine.Where(r => r.Status == OfferStatus.Distributed).Sum(r => r.Count),
-                    mine.Where(r => r.Status == OfferStatus.Lost).Sum(r => r.Count));
+                    mine.Where(r => r.Status == OfferStatus.Lost).Sum(r => r.Count),
+                    waiting.Count(w => w.UserId == id && Offer.IsDormantAt(now, w.Category, w.ReceivedAt)),
+                    toSelfReported.GetValueOrDefault(id));
             });
     }
 
