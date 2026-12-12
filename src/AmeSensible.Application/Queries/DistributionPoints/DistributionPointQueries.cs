@@ -19,10 +19,18 @@ public sealed record GetDistributionPointQuery(long Id) : IRequest<DistributionP
 /// <summary>The distribution points managed by the current INT.</summary>
 public sealed record GetMyDistributionPointsQuery : IRequest<IReadOnlyList<DistributionPointDto>>;
 
+/// <summary>The distribution points whose public page is offered to the search engines: the open ones only.</summary>
+public sealed record GetPublishedDistributionPointIdsQuery : IRequest<IReadOnlyList<long>>
+{
+    /// <summary>A sitemap holds at most 50,000 addresses, the other pages of the site included.</summary>
+    public const int MaxResults = 49_000;
+}
+
 public sealed class DistributionPointQueriesHandler(IDistributionPointRepository repository, ICurrentUser currentUser)
     : IRequestHandler<SearchDistributionPointsNearbyQuery, IReadOnlyList<DistributionPointDto>>,
       IRequestHandler<GetDistributionPointQuery, DistributionPointDto>,
-      IRequestHandler<GetMyDistributionPointsQuery, IReadOnlyList<DistributionPointDto>>
+      IRequestHandler<GetMyDistributionPointsQuery, IReadOnlyList<DistributionPointDto>>,
+      IRequestHandler<GetPublishedDistributionPointIdsQuery, IReadOnlyList<long>>
 {
     public async Task<IReadOnlyList<DistributionPointDto>> Handle(SearchDistributionPointsNearbyQuery request, CancellationToken cancellationToken)
     {
@@ -42,6 +50,9 @@ public sealed class DistributionPointQueriesHandler(IDistributionPointRepository
 
         return DistributionPointDto.From(point, currentUser.Id);
     }
+
+    public Task<IReadOnlyList<long>> Handle(GetPublishedDistributionPointIdsQuery request, CancellationToken cancellationToken) =>
+        repository.GetActiveIdsAsync(GetPublishedDistributionPointIdsQuery.MaxResults, cancellationToken);
 
     public async Task<IReadOnlyList<DistributionPointDto>> Handle(GetMyDistributionPointsQuery request, CancellationToken cancellationToken)
     {

@@ -1,0 +1,8 @@
+# The address of the site is written when the container starts (docker/40-app-config.sh).
+# Nothing is disallowed: the search engines need /api/ and /auth/ to render the distribution points
+# (without /auth/, the session check delays them by 5 seconds). The pages that must not be listed are
+# marked "noindex" by nginx, and by Keycloak for its own.
+User-agent: *
+Disallow:
+
+Sitemap: __PUBLIC_URL__/sitemap.xml

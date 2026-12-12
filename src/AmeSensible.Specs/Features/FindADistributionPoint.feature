@@ -33,3 +33,9 @@ Scenario: An administrator can modify any distribution point
 	Given the administrator "Admin"
 	When "Admin" closes the distribution point "Soup kitchen Sablon"
 	Then the distribution point "Soup kitchen Sablon" is closed
+
+Scenario: The search engines know the open distribution points only
+	Given "Restos" declared the distribution point "Fridge Midi" distributing "Food" at latitude 50.8360 and longitude 4.3360
+	And "Restos" closes the distribution point "Soup kitchen Sablon"
+	Then the distribution point "Fridge Midi" is published to the search engines
+	And the distribution point "Soup kitchen Sablon" is not published to the search engines

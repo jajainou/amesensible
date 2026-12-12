@@ -422,5 +422,10 @@
       "already-pending": "Er is al een aanvraag in behandeling."
     }
   },
+  "seo": {
+    "home": "Vind een maaltijd, onderdak of zorg in uw buurt, zonder account. Geef voedsel, kleding of vaardigheden, of meld iemand in nood.",
+    "points-title": "Hulp vinden: maaltijden, onderdak, zorg",
+    "points": "Voedselbanken, sociale restaurants, buurtkoelkasten, opvang en zorgcentra in uw buurt: adressen, openingsuren en routebeschrijving. Zonder account."
+  },
   "emergency": "Levensgevaar? Bel eerst"
 }

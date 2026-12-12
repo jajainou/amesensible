@@ -422,5 +422,10 @@
       "already-pending": "Ein Antrag ist bereits in Prüfung."
     }
   },
+  "seo": {
+    "home": "Finden Sie Essen, Unterkunft oder medizinische Hilfe in Ihrer Nähe, ohne Konto. Geben Sie Lebensmittel, Kleidung oder Fähigkeiten, oder melden Sie Menschen in Not.",
+    "points-title": "Hilfe finden: Essen, Unterkunft, Gesundheit",
+    "points": "Tafeln, Suppenküchen, Gemeinschaftskühlschränke, Unterkünfte und Gesundheitszentren in Ihrer Nähe: Adressen, Öffnungszeiten und Route. Ohne Konto."
+  },
   "emergency": "Lebensgefahr? Rufen Sie zuerst an:"
 }

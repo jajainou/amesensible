@@ -4,6 +4,7 @@ import { adminGuard, authGuard } from './core/auth/auth.guards';
 export const routes: Routes = [
   {
     path: '',
+    title: 'home.title',
     loadComponent: () => import('./features/home/home').then((m) => m.Home),
   },
   {
@@ -24,16 +25,19 @@ export const routes: Routes = [
   },
   {
     path: 'my-activity',
+    title: 'activity.title',
     canActivate: [authGuard],
     loadComponent: () => import('./features/my-activity/my-activity').then((m) => m.MyActivity),
   },
   {
     path: 'intermediary',
+    title: 'home.intermediary-link',
     canActivate: [authGuard],
     loadComponent: () => import('./features/intermediary/intermediary-apply').then((m) => m.IntermediaryApply),
   },
   {
     path: 'admin/applications',
+    title: 'admin.title',
     canActivate: [authGuard, adminGuard],
     loadComponent: () => import('./features/admin/applications-review').then((m) => m.ApplicationsReview),
   },

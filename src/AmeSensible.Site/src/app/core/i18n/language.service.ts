@@ -11,6 +11,10 @@ export const LANGUAGES = [
 
 export type LanguageCode = (typeof LANGUAGES)[number]['code'];
 
+export function isLanguage(code: string | null): code is LanguageCode {
+  return LANGUAGES.some((l) => l.code === code);
+}
+
 const STORAGE_KEY = 'ams.lang';
 const DEFAULT_LANGUAGE: LanguageCode = 'fr';
 
@@ -33,7 +37,9 @@ export class LanguageService {
   }
 
   private preferred(): LanguageCode {
-    const candidates = [localStorage.getItem(STORAGE_KEY), ...navigator.languages.map((l) => l.slice(0, 2))];
-    return (candidates.find((c) => LANGUAGES.some((l) => l.code === c)) as LanguageCode) ?? DEFAULT_LANGUAGE;
+    // `?lang=` first: the address of each language for the search engines.
+    const asked = new URLSearchParams(this.document.location.search).get('lang');
+    const candidates = [asked, localStorage.getItem(STORAGE_KEY), ...navigator.languages.map((l) => l.slice(0, 2))];
+    return candidates.find(isLanguage) ?? DEFAULT_LANGUAGE;
   }
 }

@@ -39,11 +39,12 @@ export class App {
 
   /** Small screens only: language and account are always visible on large ones. */
   protected readonly menuOpen = signal(false);
+  private readonly router = inject(Router);
   private readonly header = viewChild.required<ElementRef<HTMLElement>>('header');
 
   constructor() {
-    inject(Router)
-      .events.pipe(
+    this.router.events
+      .pipe(
         filter((event) => event instanceof NavigationStart),
         takeUntilDestroyed(),
       )
@@ -56,8 +57,16 @@ export class App {
     }
   }
 
-  protected changeLanguage(code: string): void {
-    void this.language.use(code as LanguageCode);
+  protected async changeLanguage(code: string): Promise<void> {
+    await this.language.use(code as LanguageCode);
+    // The choice replaces the language asked by the address, which would win at the next load.
+    if (this.router.parseUrl(this.router.url).queryParamMap.has('lang')) {
+      await this.router.navigate([], {
+        queryParams: { lang: null },
+        queryParamsHandling: 'merge',
+        replaceUrl: true,
+      });
+    }
   }
 
   protected login(): void {

@@ -52,6 +52,14 @@ public sealed class DistributionPointSteps(AppDriver driver, ScenarioState state
         Assert.IsFalse(point.IsActive);
     }
 
+    [Then(@"the distribution point ""(.*)"" is published to the search engines")]
+    public async Task ThenPublished(string name) =>
+        Assert.Contains(state.DistributionPoints[name].Id, await driver.Send(null, new GetPublishedDistributionPointIdsQuery()));
+
+    [Then(@"the distribution point ""(.*)"" is not published to the search engines")]
+    public async Task ThenNotPublished(string name) =>
+        Assert.DoesNotContain(state.DistributionPoints[name].Id, await driver.Send(null, new GetPublishedDistributionPointIdsQuery()));
+
     private static CreateDistributionPointCommand Create(string name, string categories, double latitude, double longitude) =>
         new(new DistributionPointInput(
             name,

@@ -422,5 +422,10 @@
       "already-pending": "Une demande est déjà en cours d'examen."
     }
   },
+  "seo": {
+    "home": "Trouvez un repas, un abri ou des soins près de chez vous, sans compte. Donnez nourriture, vêtements ou compétences, ou signalez une personne dans le besoin.",
+    "points-title": "Trouver de l'aide : repas, abri, soins",
+    "points": "Banques alimentaires, restaurants solidaires, frigos partagés, abris et centres de soins près de chez vous : adresses, horaires et itinéraire. Sans compte."
+  },
   "emergency": "Vie en danger ? Appelez d'abord le"
 }

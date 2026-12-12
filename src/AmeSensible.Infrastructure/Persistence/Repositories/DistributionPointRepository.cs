@@ -41,6 +41,14 @@ internal sealed class DistributionPointRepository(AmeSensibleDbContext context) 
             .Where(p => p.Manager.Id == userId)
             .ToListAsync(cancellationToken);
 
+    public async Task<IReadOnlyList<long>> GetActiveIdsAsync(int maxResults, CancellationToken cancellationToken = default) =>
+        await context.DistributionPoints
+            .Where(p => p.IsActive)
+            .OrderByDescending(p => p.Id)
+            .Select(p => p.Id)
+            .Take(maxResults)
+            .ToListAsync(cancellationToken);
+
     public Task<int> CountActiveAsync(CancellationToken cancellationToken = default) =>
         context.DistributionPoints.CountAsync(p => p.IsActive, cancellationToken);
 

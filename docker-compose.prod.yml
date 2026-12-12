@@ -78,6 +78,7 @@ services:
       Keycloak__RequireHttpsMetadata: "false"
       Keycloak__Admin__BaseUrl: http://keycloak:8080/auth
       Keycloak__Admin__ClientSecret: ${KC_BACKEND_CLIENT_SECRET}
+      PublicUrl: ${PUBLIC_URL}
       UseHttpsRedirection: "false"
     depends_on:
       migrate:
@@ -91,6 +92,7 @@ services:
       context: src/AmeSensible.Site
     restart: unless-stopped
     environment:
+      PUBLIC_URL: ${PUBLIC_URL}
       KEYCLOAK_PUBLIC_URL: ${PUBLIC_URL}/auth
       DEFAULT_LATITUDE: ${DEFAULT_LATITUDE:-50.8466}
       DEFAULT_LONGITUDE: ${DEFAULT_LONGITUDE:-4.3528}

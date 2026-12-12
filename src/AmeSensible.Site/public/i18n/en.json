@@ -422,5 +422,10 @@
       "already-pending": "An application is already under review."
     }
   },
+  "seo": {
+    "home": "Find a meal, shelter or care near you, without an account. Give food, clothes or skills, or report someone in need.",
+    "points-title": "Find help: meals, shelter, care",
+    "points": "Food banks, soup kitchens, community fridges, shelters and health centres near you: addresses, opening hours and directions. No account needed."
+  },
   "emergency": "Life in danger? First call"
 }

@@ -11,3 +11,6 @@ cat > /usr/share/nginx/html/config.json <<JSON
   "defaultPosition": { "latitude": ${DEFAULT_LATITUDE}, "longitude": ${DEFAULT_LONGITUDE} }
 }
 JSON
+
+# The search engines and the link previews need absolute addresses.
+sed -i "s|__PUBLIC_URL__|${PUBLIC_URL%/}|g" /usr/share/nginx/html/index.html /usr/share/nginx/html/robots.txt

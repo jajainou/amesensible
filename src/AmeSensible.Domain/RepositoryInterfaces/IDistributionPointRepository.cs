@@ -14,6 +14,9 @@ public interface IDistributionPointRepository
 
     Task<IReadOnlyList<DistributionPoint>> GetManagedByAsync(string userId, CancellationToken cancellationToken = default);
 
+    /// <summary>The identifiers of the open distribution points, the most recent first.</summary>
+    Task<IReadOnlyList<long>> GetActiveIdsAsync(int maxResults, CancellationToken cancellationToken = default);
+
     Task<int> CountActiveAsync(CancellationToken cancellationToken = default);
 
     void Add(DistributionPoint distributionPoint);
