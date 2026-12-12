@@ -72,6 +72,7 @@ Trois images : `api`, `migrations` (bundle EF Core exécuté avant l'API) et `we
 - Keycloak : seuls `/auth/realms/amesensible/` et `/auth/resources/` sont publics (ni console, ni realm `master`). Administrer avec `docker compose -f docker-compose.prod.yml exec keycloak /opt/keycloak/bin/kcadm.sh … --server http://localhost:8080/auth`.
 - Comptes `admin` : ajouter l'action requise `CONFIGURE_TOTP` pour imposer la double authentification.
 - Le fichier de realm n'est importé qu'à la création : sur un realm existant, appliquer les changements avec `kcadm.sh`.
+- Pages de connexion et e-mails de Keycloak : thème `infra/keycloak/themes/amesensible` (CSS et textes seulement, aucun modèle de page de connexion copié). Mêmes couleurs que `styles.scss` ; augmenter `?v=` dans `login/theme.properties` à chaque modification du CSS. Sur un realm existant : `infra/server.sh theme`.
 - En-têtes de sécurité (CSP…) dans `docker/default.conf.template` : pas de script inline, et ne pas utiliser `add_header` dans les `location` du site.
 - La CI GitHub Actions construit et teste à chaque PR, et publie les images sur `ghcr.io/<owner>/<repo>/{api,migrations,web}` à chaque push sur `master` (variable `REGISTRY` du `.env`).
 

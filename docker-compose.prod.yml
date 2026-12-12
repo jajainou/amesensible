@@ -45,6 +45,7 @@ services:
       KC_BACKEND_CLIENT_SECRET: ${KC_BACKEND_CLIENT_SECRET:?set KC_BACKEND_CLIENT_SECRET in .env}
     volumes:
       - ./infra/keycloak/realm-amesensible.prod.json:/opt/keycloak/data/import/realm-amesensible.json:ro
+      - ./infra/keycloak/themes/amesensible:/opt/keycloak/themes/amesensible:ro
     depends_on:
       postgres:
         condition: service_healthy

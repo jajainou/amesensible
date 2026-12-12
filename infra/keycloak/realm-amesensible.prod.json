@@ -1,5 +1,9 @@
 {
   "realm": "amesensible",
+  "displayName": "ÂmeSensible",
+  "displayNameHtml": "<a href=\"${PUBLIC_URL}/\">ÂmeSensible</a>",
+  "loginTheme": "amesensible",
+  "emailTheme": "amesensible",
   "enabled": true,
   "registrationAllowed": true,
   "loginWithEmailAllowed": true,

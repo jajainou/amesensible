@@ -3,6 +3,7 @@
 #   infra/server.sh tunnel   enregistre le jeton du tunnel Cloudflare et le démarre
 #   infra/server.sh smtp     configure l'envoi des e-mails de Keycloak (validation, mot de passe oublié)
 #   infra/server.sh admin    crée un administrateur ÂmeSensible (double authentification obligatoire)
+#   infra/server.sh theme    applique l'habillage ÂmeSensible à un realm Keycloak déjà créé
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
@@ -66,8 +67,21 @@ print(json.dumps({"username": e["U"], "email": e["E"], "emailVerified": True, "e
     kcadm add-roles -r amesensible --uusername "$user" --rolename admin </dev/null
     echo "Mot de passe provisoire (à changer à la première connexion) : $password"
     ;;
+  theme)
+    compose up -d --no-build keycloak # monte le dossier du thème
+    echo 'Attente de Keycloak…'
+    for _ in {1..60}; do kc_login && break; sleep 3; done
+    kc_login || { echo 'Keycloak ne répond pas, ou refuse le compte administrateur.' >&2; exit 1; }
+    public_url=$(compose exec -T keycloak printenv PUBLIC_URL </dev/null)
+    U=$public_url python3 -I -c '
+import json, os
+print(json.dumps({"displayName": "ÂmeSensible", "displayNameHtml": "<a href=\"" + os.environ["U"] + "/\">ÂmeSensible</a>",
+    "loginTheme": "amesensible", "emailTheme": "amesensible"}))' |
+      kcadm update realms/amesensible -f -
+    echo 'Habillage appliqué.'
+    ;;
   *)
-    sed -n '2,5s/^# \{0,1\}//p' "$0"
+    sed -n '2,6s/^# \{0,1\}//p' "$0"
     exit 2
     ;;
 esac

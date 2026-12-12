@@ -1,0 +1,395 @@
+/* ÂmeSensible — mêmes couleurs et mêmes formes que src/AmeSensible.Site/src/styles.scss */
+@font-face {
+  font-family: 'Atkinson Hyperlegible Next';
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/atkinson-hyperlegible-next-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Atkinson Hyperlegible Next';
+  font-weight: 700;
+  font-display: swap;
+  src: url('../fonts/atkinson-hyperlegible-next-latin-700-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Atkinson Hyperlegible Next';
+  font-weight: 800;
+  font-display: swap;
+  src: url('../fonts/atkinson-hyperlegible-next-latin-800-normal.woff2') format('woff2');
+}
+
+:root {
+  --ink: #1d2240;
+  --paper: #f5f6fa;
+  --surface: #ffffff;
+  --slate: #545c70;
+  --line: #dde0ea;
+  --heart-red: #d93a4a;
+  --heart-red-dark: #b52a3a;
+  --heart-red-light: #fbdfe3;
+  --heart-gold: #f2b705;
+  --moss: #2f7d5b;
+  --field-line: #8b92a5;
+  --font: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+
+  --pf-v5-global--FontFamily--text: var(--font);
+  --pf-v5-global--FontFamily--heading: var(--font);
+  --pf-v5-global--Color--100: var(--ink);
+  --pf-v5-global--Color--200: var(--slate);
+  --pf-v5-global--link--Color: var(--ink);
+  --pf-v5-global--link--Color--hover: var(--ink);
+  --pf-v5-global--primary-color--100: var(--heart-red);
+  --pf-v5-global--primary-color--200: var(--heart-red-dark);
+  --pf-v5-global--danger-color--100: var(--heart-red-dark);
+  --pf-v5-global--success-color--100: var(--moss);
+}
+
+html.login-pf {
+  font-size: 106.25%;
+  -webkit-text-size-adjust: 100%;
+}
+
+.login-pf body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font);
+  line-height: 1.55;
+  height: auto;
+  min-height: 100dvh;
+}
+
+.login-pf a:not(.pf-v5-c-button) {
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.login-pf :focus-visible {
+  outline: 3px solid var(--heart-gold);
+  outline-offset: 2px;
+}
+
+/* Page: the header bar of the site, then one card */
+.pf-v5-c-login,
+.pf-v5-c-login__container {
+  display: block;
+  max-width: none;
+  min-height: 0;
+  padding: 0;
+}
+
+.pf-v5-c-login__container {
+  padding-bottom: 2rem;
+}
+
+.pf-v5-c-login__header {
+  margin: 0 0 clamp(1rem, 5vh, 3rem);
+  padding: calc(0.4rem + env(safe-area-inset-top)) max(clamp(1rem, 4vw, 2rem), env(safe-area-inset-right)) 0.4rem
+    max(clamp(1rem, 4vw, 2rem), env(safe-area-inset-left));
+  background: var(--ink);
+}
+
+#kc-header-wrapper {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0;
+  text-align: start;
+  text-transform: none;
+  color: var(--paper) !important;
+}
+
+#kc-header-wrapper a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+#kc-header-wrapper::before {
+  content: '';
+  width: 1.3em;
+  height: 1.3em;
+  margin-inline-end: 0.35rem;
+  background: var(--heart-red);
+  -webkit-mask: var(--heart) center / contain no-repeat;
+  mask: var(--heart) center / contain no-repeat;
+  --heart: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 20S4 15 4 9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z' stroke='%23000' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+.pf-v5-c-login__main {
+  width: min(30rem, 100% - 2rem);
+  margin: 0 auto;
+  padding: clamp(1.1rem, 5vw, 2rem);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: none;
+}
+
+div.pf-v5-c-login__main-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: 0 0 1.25rem;
+  padding: 0;
+  border: 0;
+}
+
+.pf-v5-c-login__main-body,
+.pf-v5-c-login__main-footer,
+.pf-v5-c-login__main-footer-band {
+  margin: 0;
+  padding: 0;
+  background: none;
+}
+
+.login-pf h1.pf-v5-c-title {
+  flex: 1 1 12rem;
+  font-size: clamp(1.5rem, 1.2rem + 1.4vw, 1.9rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+/* The language choice goes in the header bar, like on the site */
+.login-pf body {
+  position: relative;
+}
+
+.pf-v5-c-login__main-header-utilities {
+  position: absolute;
+  top: calc(0.4rem + env(safe-area-inset-top));
+  inset-inline-end: max(clamp(1rem, 4vw, 2rem), env(safe-area-inset-right));
+  margin: 0;
+}
+
+.pf-v5-c-login__main-header-utilities .pf-v5-c-form-control {
+  width: auto;
+  min-height: 2.75rem;
+  color: var(--paper);
+  background: transparent;
+  border-radius: 6px;
+}
+
+.pf-v5-c-login__main-header-utilities .pf-v5-c-form-control::before {
+  border-color: rgb(255 255 255 / 0.35) !important;
+}
+
+.pf-v5-c-login__main-header-utilities .pf-v5-c-form-control__toggle-icon {
+  color: var(--paper);
+}
+
+/* Fields */
+.pf-v5-c-form {
+  --pf-v5-c-form--GridGap: 1.1rem;
+}
+
+.pf-v5-c-form__label,
+.pf-v5-c-form__label-text {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.pf-v5-c-form__label-required {
+  color: var(--heart-red-dark);
+}
+
+.pf-v5-c-form-control {
+  --pf-v5-c-form-control--FontSize: 1rem;
+  min-height: 3rem;
+  background: var(--surface);
+  border-radius: 10px;
+}
+
+/* PatternFly draws the borders with pseudo-elements */
+.pf-v5-c-form-control::before,
+.pf-v5-c-form-control::after {
+  border: 1px solid var(--field-line) !important;
+  border-radius: inherit;
+}
+
+.pf-v5-c-form-control::after {
+  border-color: transparent !important;
+}
+
+.pf-v5-c-form-control.pf-m-error::after {
+  border: 2px solid var(--heart-red-dark) !important;
+}
+
+.pf-v5-c-form-control > :is(input, select, textarea) {
+  min-height: 3rem;
+  padding: 0.6rem 0.75rem;
+  color: var(--ink);
+  font-family: inherit;
+  border-radius: inherit;
+}
+
+.pf-v5-c-login__main-header-utilities select.pf-v5-c-form-control,
+.pf-v5-c-login__main-header-utilities .pf-v5-c-form-control > select {
+  /* As wide as the chosen language, and never over the name of the site */
+  field-sizing: content;
+  width: auto;
+  max-width: min(14rem, 100vw - 12.4rem);
+  min-height: 2.75rem;
+  padding: 0.3rem 1.9rem 0.3rem 0.6rem;
+  color: var(--paper);
+  background: transparent;
+  text-overflow: ellipsis;
+}
+
+.pf-v5-c-login__main-header-utilities option {
+  color: var(--ink);
+}
+
+.pf-v5-c-form-control__utilities {
+  align-self: center;
+  padding: 0;
+  margin-inline-end: 0.75rem;
+}
+
+.pf-v5-c-form-control__utilities > * {
+  margin: 0;
+  padding: 0;
+}
+
+.subtitle {
+  color: var(--slate);
+  margin-bottom: 1rem;
+}
+
+.pf-v5-c-input-group {
+  gap: 0.4rem;
+}
+
+.pf-v5-c-input-group .pf-v5-c-button.pf-m-control {
+  min-width: 3rem;
+  min-height: 3rem;
+  color: var(--slate);
+  background: var(--surface);
+  border-radius: 10px;
+}
+
+.pf-v5-c-button.pf-m-control::after {
+  border: 1px solid var(--field-line) !important;
+  border-radius: inherit;
+}
+
+.pf-v5-c-check__input {
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: var(--heart-red);
+}
+
+.kc-feedback-text,
+.pf-v5-c-helper-text__item-text.pf-m-error {
+  color: var(--heart-red-dark);
+  font-weight: 700;
+}
+
+/* Buttons */
+.pf-v5-c-button:is(.pf-m-primary, .pf-m-secondary) {
+  min-height: 3rem;
+  padding: 0.5rem 1.1rem;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.25;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pf-v5-c-button.pf-m-block {
+  display: flex;
+  width: 100%;
+}
+
+.pf-v5-c-button.pf-m-primary {
+  color: #fff;
+  background: var(--heart-red);
+}
+
+.pf-v5-c-button.pf-m-primary:hover {
+  background: var(--heart-red-dark);
+}
+
+.pf-v5-c-button.pf-m-secondary {
+  color: var(--ink);
+  background: transparent;
+}
+
+.pf-v5-c-button.pf-m-secondary::after {
+  border: 2px solid var(--line) !important;
+  border-radius: inherit;
+}
+
+.pf-v5-c-button.pf-m-secondary:hover::after {
+  border-color: var(--ink) !important;
+}
+
+/* Messages */
+.pf-v5-c-alert {
+  align-items: center;
+  padding: 0.75rem 1rem;
+  color: var(--ink);
+  background: var(--paper);
+  border: 0;
+  border-inline-start: 4px solid var(--slate);
+  border-radius: 10px;
+}
+
+.pf-v5-c-alert.pf-m-danger {
+  background: var(--heart-red-light);
+  border-color: var(--heart-red);
+}
+
+.pf-v5-c-alert.pf-m-warning {
+  background: #fdf3d0;
+  border-color: var(--heart-gold);
+}
+
+.pf-v5-c-alert.pf-m-success {
+  border-color: var(--moss);
+}
+
+.pf-v5-c-alert .pf-v5-c-alert__title {
+  color: var(--ink);
+  font-weight: 400;
+}
+
+/* Some messages have an icon without any drawing */
+.pf-v5-c-alert__icon:has(> [class='']) {
+  display: none;
+}
+
+/* "New here? Create an account", "Back to log in" */
+#kc-info,
+.pf-v5-c-form .pf-v5-c-login__main-footer-band {
+  margin-top: 1.5rem;
+  padding: 1.25rem 0 0;
+  border-top: 1px solid var(--line);
+}
+
+#kc-info-wrapper,
+#kc-form-options {
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

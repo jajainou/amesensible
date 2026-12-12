@@ -24,6 +24,7 @@ services:
       - "127.0.0.1:8080:8080"
     volumes:
       - ./infra/keycloak/realm-amesensible.json:/opt/keycloak/data/import/realm-amesensible.json:ro
+      - ./infra/keycloak/themes/amesensible:/opt/keycloak/themes/amesensible:ro
 
 volumes:
   postgres-data:
