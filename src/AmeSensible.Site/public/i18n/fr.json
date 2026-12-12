@@ -391,7 +391,7 @@
     },
     "organization": "Nom de la structure (ou votre nom)",
     "motivation": "Votre action",
-    "motivation-hint": "Ce que vous redistribuez, où, à quelle fréquence.",
+    "motivation-hint": "Ce que vous redistribuez, où, à quelle fréquence. Épicerie sociale : précisez la participation demandée.",
     "submit": "Envoyer la demande",
     "submitted": "Demande envoyée. Vous serez prévenu après examen.",
     "allowance": "Dons en cours : {{count}} sur {{max}} possibles.",
@@ -563,6 +563,7 @@
   "charter": {
     "title": "Charte des intermédiaires",
     "free": "Je ne vends aucun don et je ne demande rien en échange.",
+    "grocery": "Exception : une épicerie sociale acceptée par l'équipe peut demander une petite participation, sans profit. Elle l'indique dans sa demande et sur son point d'aide.",
     "news": "Je dis honnêtement ce que devient chaque don que je reçois.",
     "dignity": "J'aide sans discrimination, avec respect, sans demander de justificatif ni de photo.",
     "sanction": "Si je ne respecte pas ces engagements, mon accès aux dons peut être suspendu.",

@@ -9,5 +9,5 @@ import { TranslatePipe } from '@ngx-translate/core';
   templateUrl: './charter.html',
 })
 export class Charter {
-  protected readonly commitments = ['free', 'news', 'dignity', 'sanction'];
+  protected readonly commitments = ['free', 'grocery', 'news', 'dignity', 'sanction'];
 }

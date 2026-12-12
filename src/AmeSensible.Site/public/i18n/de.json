@@ -391,7 +391,7 @@
     },
     "organization": "Name der Organisation (oder Ihr Name)",
     "motivation": "Ihre Tätigkeit",
-    "motivation-hint": "Was Sie verteilen, wo und wie oft.",
+    "motivation-hint": "Was Sie verteilen, wo und wie oft. Sozialmarkt: Geben Sie den verlangten Beitrag an.",
     "submit": "Antrag senden",
     "submitted": "Antrag gesendet. Sie werden nach der Prüfung informiert.",
     "allowance": "Laufende Spenden: {{count}} von {{max}} möglich.",
@@ -563,6 +563,7 @@
   "charter": {
     "title": "Charta der Vermittler",
     "free": "Ich verkaufe keine Spende und verlange keine Gegenleistung.",
+    "grocery": "Ausnahme: Ein vom Team zugelassener Sozialmarkt darf einen kleinen Beitrag verlangen, ohne Gewinn. Er gibt dies im Antrag und bei seiner Hilfestelle an.",
     "news": "Ich teile ehrlich mit, was aus jeder erhaltenen Spende wird.",
     "dignity": "Ich helfe ohne Diskriminierung, mit Respekt und ohne Nachweise oder Fotos zu verlangen.",
     "sanction": "Wenn ich mich nicht daran halte, kann mein Zugang zu Spenden gesperrt werden.",

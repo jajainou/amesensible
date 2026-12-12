@@ -307,7 +307,7 @@ Les contrôles portent sur l'INT ; rien n'est demandé à l'AB.
 | Règle | Détail |
 |-------|--------|
 | Dons en main (réservés, en stock ou republiés) | 3 au plus ; 10 à partir de 5 dons distribués ; 30 à partir de 20. Un admin peut fixer un autre plafond (1 à 500). Les propres dons de l'INT ne comptent pas |
-| Charte | Acceptée à la candidature, ou avant la première réservation pour les INT plus anciens. Sans elle, pas de réservation |
+| Charte | Acceptée à la candidature, ou avant la première réservation pour les INT plus anciens. Sans elle, pas de réservation. Une épicerie sociale acceptée par un admin peut demander une petite participation sans profit, annoncée dans sa demande et sur son PDD |
 | Médicaments | Ne peuvent être ni donnés, ni réservés, ni republiés. Le besoin reste signalable |
 | Réservation | 72 h, puis le don redevient disponible |
 | Don reçu | Ne peut plus être retiré : distribué (AB ou PDD), republié, ou perdu avec un motif visible du donateur |

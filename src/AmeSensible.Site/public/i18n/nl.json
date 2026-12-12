@@ -391,7 +391,7 @@
     },
     "organization": "Naam van de organisatie (of uw naam)",
     "motivation": "Uw werking",
-    "motivation-hint": "Wat u verdeelt, waar en hoe vaak.",
+    "motivation-hint": "Wat u verdeelt, waar en hoe vaak. Sociale kruidenier: vermeld de gevraagde bijdrage.",
     "submit": "Aanvraag versturen",
     "submitted": "Aanvraag verstuurd. U hoort het na controle.",
     "allowance": "Lopende giften: {{count}} van {{max}} mogelijk.",
@@ -563,6 +563,7 @@
   "charter": {
     "title": "Handvest van de tussenpersonen",
     "free": "Ik verkoop geen enkele gift en vraag niets in ruil.",
+    "grocery": "Uitzondering: een sociale kruidenier die door het team is goedgekeurd, mag een kleine bijdrage vragen, zonder winst. Dat staat in de aanvraag en bij het hulppunt.",
     "news": "Ik vertel eerlijk wat er met elke ontvangen gift gebeurt.",
     "dignity": "Ik help zonder discriminatie, met respect, zonder bewijs of foto's te vragen.",
     "sanction": "Als ik deze afspraken niet nakom, kan mijn toegang tot giften worden opgeschort.",

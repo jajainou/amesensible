@@ -391,7 +391,7 @@
     },
     "organization": "Name of the organisation (or your name)",
     "motivation": "What you do",
-    "motivation-hint": "What you redistribute, where, how often.",
+    "motivation-hint": "What you redistribute, where, how often. Social grocery: state the contribution you ask for.",
     "submit": "Send the application",
     "submitted": "Application sent. You will be informed after review.",
     "allowance": "Donations in progress: {{count}} of {{max}} allowed.",
@@ -563,6 +563,7 @@
   "charter": {
     "title": "Intermediaries' charter",
     "free": "I never sell a donation and ask for nothing in return.",
+    "grocery": "Exception: a social grocery approved by the team may ask for a small contribution, without profit. It says so in its application and on its help point.",
     "news": "I tell honestly what becomes of every donation I receive.",
     "dignity": "I help without discrimination, with respect, without asking for proof or photos.",
     "sanction": "If I do not keep these commitments, my access to donations can be suspended.",
