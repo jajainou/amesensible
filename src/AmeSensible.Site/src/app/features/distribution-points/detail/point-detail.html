@@ -51,6 +51,9 @@
             </button>
           }
         </div>
+        @if (auth.authenticated() && !p.managedByMe) {
+          <ams-report-abuse [distributionPointId]="p.id" />
+        }
       </section>
 
       <ams-map

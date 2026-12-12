@@ -124,7 +124,7 @@
       "sent-title": "Danke, das Netzwerk ist informiert",
       "sent-text": "Alle hilfsbereiten Menschen in der Nähe können sich jetzt darum kümmern. Den weiteren Verlauf sehen Sie unter „Meine Aktivität“.",
       "see-report": "Meldung ansehen",
-      "find-point": "Hilfsstelle in der Nähe finden",
+      "find-point": "Hilfestelle in der Nähe finden",
       "recognise": "Woran erkennt man die Person?"
     },
     "detail": {
@@ -196,7 +196,8 @@
       "Reserved": "Reserviert",
       "InStock": "Auf Lager",
       "Distributed": "Übergeben",
-      "Withdrawn": "Zurückgezogen"
+      "Withdrawn": "Zurückgezogen",
+      "Lost": "Nicht verteilt"
     },
     "publish": {
       "action": "Etwas spenden",
@@ -253,7 +254,26 @@
       "title": "Danach gibt es zwei Möglichkeiten",
       "direct": "Sie übergeben es selbst einer Person, die es braucht.",
       "intermediary": "Eine Vermittlungsperson holt es ab und verteilt es weiter. Nur sie sieht den genauen Standort."
-    }
+    },
+    "reserved-until": "Die Reservierung verfällt {{when}}, wenn die Spende nicht abgeholt wird.",
+    "account-for": "Sie haben diese Spende erhalten: Teilen Sie mit, was daraus wurde. Die spendende Person sieht es.",
+    "give-at-point": "An meiner Hilfestelle verteilt",
+    "given-here": "Hier verteilt",
+    "give-at-point-done": "Danke! Die Spende ist als verteilt vermerkt.",
+    "no-suitable-point": "Sie haben keine geöffnete Hilfestelle für diese Art von Spende.",
+    "see-point": "Hilfestelle ansehen",
+    "declare-lost": "Konnte nicht verteilt werden",
+    "declare-lost-confirm": "Bestätigen",
+    "declare-lost-done": "Vermerkt.",
+    "loss-reason": "Was ist passiert?",
+    "loss-note": "Einzelheiten (Pflicht bei „Anderer Grund“)",
+    "loss": {
+      "Expired": "Abgelaufen",
+      "Damaged": "Beschädigt",
+      "Missing": "Verloren oder gestohlen",
+      "Other": "Anderer Grund"
+    },
+    "journey-holder": "hat erhalten"
   },
   "points": {
     "nearby": {
@@ -349,7 +369,10 @@
     "motivation": "Ihre Tätigkeit",
     "motivation-hint": "Was Sie verteilen, wo und wie oft.",
     "submit": "Antrag senden",
-    "submitted": "Antrag gesendet. Sie werden nach der Prüfung informiert."
+    "submitted": "Antrag gesendet. Sie werden nach der Prüfung informiert.",
+    "allowance": "Laufende Spenden: {{count}} von {{max}} möglich.",
+    "allowance-hint": "Diese Zahl steigt, je mehr Spenden Sie verteilen.",
+    "suspended": "Ihr Zugang zu Spenden ist gesperrt:"
   },
   "admin": {
     "title": "Vermittleranträge",
@@ -360,7 +383,41 @@
     "approved": "Antrag angenommen, die Rolle wurde vergeben.",
     "rejected": "Antrag abgelehnt.",
     "rejection-note-required": "Begründen Sie die Ablehnung in der Notiz.",
-    "empty": "Keine Anträge."
+    "empty": "Keine Anträge.",
+    "intermediaries": {
+      "title": "Vermittler",
+      "intro": "Was aus den erhaltenen Spenden wird. Viele nicht verteilte Spenden sind ein Warnzeichen.",
+      "activity": "Laufend: {{inHands}} von {{allowance}} · Verteilt: {{distributed}} · Nicht verteilt: {{lost}}",
+      "manage": "Verwalten",
+      "allowance": "Höchstzahl laufender Spenden",
+      "allowance-hint": "Leer: 3, dann 10 und 30 je nach verteilten Spenden.",
+      "allowance-done": "Höchstzahl geändert.",
+      "suspended": "Gesperrt",
+      "suspend": "Sperren",
+      "suspend-done": "Vermittler gesperrt, die Reservierungen sind aufgehoben.",
+      "reason": "Grund der Sperrung",
+      "reason-hint": "Der Vermittler liest diesen Grund: Nennen Sie nicht die meldende Person.",
+      "reinstate": "Sperrung aufheben",
+      "reinstate-done": "Sperrung aufgehoben.",
+      "empty": "Keine Vermittler."
+    },
+    "reports": {
+      "title": "Gemeldeter Missbrauch",
+      "intro": "Eine Meldung hat keine automatische Wirkung: Prüfen Sie sie und sperren Sie den Vermittler bei Bedarf.",
+      "status": {
+        "Pending": "Zu prüfen",
+        "Upheld": "Bestätigt",
+        "Dismissed": "Ohne Folge"
+      },
+      "by": "gemeldet von {{name}}",
+      "see-offer": "Spende ansehen",
+      "see-intermediaries": "Vermittler verwalten",
+      "note": "Interne Notiz (optional)",
+      "uphold": "Missbrauch bestätigt",
+      "dismiss": "Ohne Folge schließen",
+      "done": "Meldung bearbeitet.",
+      "empty": "Keine Meldungen."
+    }
   },
   "validation": {
     "required": "Dieses Feld ist erforderlich.",
@@ -406,10 +463,15 @@
       "not-in-stock": "Diese Spende ist nicht auf Lager.",
       "not-distributable": "Diese Spende kann nicht mehr übergeben werden.",
       "not-withdrawable": "Diese Spende kann nicht mehr zurückgezogen werden.",
-      "not-holder": "Nur der Besitzer der Spende kann das tun."
+      "not-holder": "Nur der Besitzer der Spende kann das tun.",
+      "withdraw-received": "Sie haben diese Spende erhalten: Teilen Sie stattdessen mit, was daraus wurde.",
+      "not-received": "Das ist Ihre eigene Spende: Sie können sie einfach zurückziehen.",
+      "loss-note-required": "Erklären Sie, was passiert ist."
     },
     "distribution": {
-      "category-mismatch": "Diese Spende passt nicht zu diesem Bedarf."
+      "category-mismatch": "Diese Spende passt nicht zu diesem Bedarf.",
+      "point-closed": "Diese Hilfestelle ist geschlossen.",
+      "point-category-mismatch": "Diese Hilfestelle verteilt diese Art von Spende nicht."
     },
     "distribution-point": {
       "not-manager": "Nur der Verwalter kann diese Stelle ändern."
@@ -420,6 +482,20 @@
       "rejection-note-required": "Begründen Sie die Ablehnung in der Notiz.",
       "already-intermediary": "Sie sind bereits Vermittler.",
       "already-pending": "Ein Antrag ist bereits in Prüfung."
+    },
+    "intermediary": {
+      "suspended": "Ihr Zugang zu Spenden ist gesperrt. Den Grund finden Sie im Vermittlerbereich.",
+      "allowance-reached": "Sie haben bereits die Höchstzahl laufender Spenden. Teilen Sie zuerst mit, was aus den erhaltenen wurde.",
+      "allowance-out-of-range": "Die Höchstzahl muss zwischen 1 und 500 liegen.",
+      "already-suspended": "Dieser Vermittler ist bereits gesperrt.",
+      "not-suspended": "Dieser Vermittler ist nicht gesperrt.",
+      "self-management": "Das muss eine andere Administratorin oder ein anderer Administrator für Sie tun."
+    },
+    "abuse-report": {
+      "already-reported": "Sie haben dies bereits gemeldet. Das Team kümmert sich darum.",
+      "no-one-to-report": "Niemand sonst ist beteiligt.",
+      "already-reviewed": "Diese Meldung wurde bereits bearbeitet.",
+      "self-review": "Sie können keine Meldung über sich selbst bearbeiten."
     }
   },
   "seo": {
@@ -427,5 +503,19 @@
     "points-title": "Hilfe finden: Essen, Unterkunft, Gesundheit",
     "points": "Tafeln, Suppenküchen, Gemeinschaftskühlschränke, Unterkünfte und Gesundheitszentren in Ihrer Nähe: Adressen, Öffnungszeiten und Route. Ohne Konto."
   },
-  "emergency": "Lebensgefahr? Rufen Sie zuerst an:"
+  "emergency": "Lebensgefahr? Rufen Sie zuerst an:",
+  "abuse": {
+    "action": "Missbrauch melden",
+    "intro": "Eine verkaufte Spende, verlangtes Geld … Das Team prüft jede Meldung. Die betroffene Person erfährt nicht, dass sie von Ihnen kommt.",
+    "reason-label": "Grund",
+    "reason": {
+      "Resale": "Weiterverkauf oder Geld verlangt",
+      "FakeDistribution": "Spende nie verteilt",
+      "Behaviour": "Unangemessenes Verhalten",
+      "Other": "Sonstiges"
+    },
+    "description": "Was ist passiert?",
+    "submit": "Meldung senden",
+    "done": "Meldung an das Team gesendet. Danke."
+  }
 }

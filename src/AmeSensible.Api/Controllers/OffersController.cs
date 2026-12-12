@@ -65,6 +65,16 @@ public sealed class OffersController(ISender sender) : ControllerBase
     public Task<OfferDto> Distribute(long id, [FromBody] DistributeInput input, CancellationToken cancellationToken) =>
         sender.Send(new DistributeOfferCommand(id, input.SoulInNeedId, input.NeedId), cancellationToken);
 
+    /// <summary>Gives the offer through one of the distribution points of the current user.</summary>
+    [HttpPost("{id:long}/distribute-at-point")]
+    public Task<OfferDto> DistributeAtPoint(long id, [FromBody] DistributeAtPointInput input, CancellationToken cancellationToken) =>
+        sender.Send(new DistributeOfferAtPointCommand(id, input.DistributionPointId), cancellationToken);
+
+    /// <summary>The offer received could not be distributed (expired, damaged…).</summary>
+    [HttpPost("{id:long}/declare-lost")]
+    public Task<OfferDto> DeclareLost(long id, [FromBody] LossInput input, CancellationToken cancellationToken) =>
+        sender.Send(new DeclareOfferLostCommand(id, input.Reason, input.Note), cancellationToken);
+
     /// <summary>Souls In Need around a position with a pending need matching the offer.</summary>
     [HttpGet("{id:long}/matching-needs")]
     public Task<IReadOnlyList<SoulInNeedDto>> MatchingNeeds(
@@ -78,4 +88,8 @@ public sealed class OffersController(ISender sender) : ControllerBase
     public sealed record PositionInput(double Latitude, double Longitude);
 
     public sealed record DistributeInput(long SoulInNeedId, long NeedId);
+
+    public sealed record DistributeAtPointInput(long DistributionPointId);
+
+    public sealed record LossInput(OfferLossReason Reason, string? Note);
 }

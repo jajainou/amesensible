@@ -46,6 +46,46 @@ internal sealed class OfferRepository(AmeSensibleDbContext context) : IOfferRepo
             .Take(200)
             .ToListAsync(cancellationToken);
 
+    public async Task<IReadOnlyList<Offer>> GetReservedSinceAsync(DateTimeOffset threshold, int maxCount, CancellationToken cancellationToken = default) =>
+        await context.Offers
+            .AsSplitQuery()
+            .Where(o => o.Status == OfferStatus.Reserved && o.ReservedAt <= threshold)
+            .OrderBy(o => o.ReservedAt).ThenBy(o => o.Id)
+            .Take(maxCount)
+            .ToListAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<Offer>> GetReservedByAsync(string userId, CancellationToken cancellationToken = default) =>
+        await context.Offers
+            .AsSplitQuery()
+            .Where(o => o.Status == OfferStatus.Reserved && o.ReservedBy!.Id == userId)
+            .ToListAsync(cancellationToken);
+
+    public async Task<IReadOnlyDictionary<string, IntermediaryActivity>> GetActivityAsync(IReadOnlyCollection<string> userIds, CancellationToken cancellationToken = default)
+    {
+        var received = await context.Offers
+            .Where(o => userIds.Contains(o.Holder.Id) && o.Donor.Id != o.Holder.Id)
+            .GroupBy(o => new { UserId = o.Holder.Id, o.Status })
+            .Select(g => new { g.Key.UserId, g.Key.Status, Count = g.Count() })
+            .ToListAsync(cancellationToken);
+        var reserved = await context.Offers
+            .Where(o => o.Status == OfferStatus.Reserved && userIds.Contains(o.ReservedBy!.Id))
+            .GroupBy(o => o.ReservedBy!.Id)
+            .Select(g => new { UserId = g.Key, Count = g.Count() })
+            .ToDictionaryAsync(g => g.UserId, g => g.Count, cancellationToken);
+
+        return received.Select(r => r.UserId).Concat(reserved.Keys).Distinct().ToDictionary(
+            id => id,
+            id =>
+            {
+                var mine = received.Where(r => r.UserId == id).ToArray();
+                return new IntermediaryActivity(
+                    reserved.GetValueOrDefault(id)
+                    + mine.Where(r => r.Status is OfferStatus.InStock or OfferStatus.Available or OfferStatus.Reserved).Sum(r => r.Count),
+                    mine.Where(r => r.Status == OfferStatus.Distributed).Sum(r => r.Count),
+                    mine.Where(r => r.Status == OfferStatus.Lost).Sum(r => r.Count));
+            });
+    }
+
     public Task<int> CountDistributedAsync(CancellationToken cancellationToken = default) =>
         context.Offers.CountAsync(o => o.Status == OfferStatus.Distributed, cancellationToken);
 

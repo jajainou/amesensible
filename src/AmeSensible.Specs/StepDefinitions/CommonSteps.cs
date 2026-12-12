@@ -38,6 +38,9 @@ public sealed class CommonSteps(AppDriver driver)
     [Then("the request is rejected as a conflict")]
     public void ThenRejectedAsConflict() => AssertError<ConflictException>();
 
+    [Then("the request is rejected as not found")]
+    public void ThenRejectedAsNotFound() => AssertError<NotFoundException>();
+
     [Then("the request is rejected by a business rule")]
     public void ThenRejectedByABusinessRule()
     {

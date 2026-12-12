@@ -94,6 +94,12 @@
                 'activity.collect' | translate: { title: o.title }
               }}</a>
               <span class="muted">{{ 'offers.held-by' | translate: { name: o.holderName } }}</span>
+              @if (o.reservedUntil) {
+                <span class="muted small">{{
+                  'offers.reserved-until'
+                    | translate: { when: (o.reservedUntil | relativeTime: lang()) }
+                }}</span>
+              }
             </div>
             <ams-icon name="next" />
           </div>

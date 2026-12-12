@@ -1,0 +1,83 @@
+<div class="stack">
+  <ams-admin-nav />
+  <header class="page-head">
+    <h1>{{ 'admin.reports.title' | translate }}</h1>
+    <p class="muted">{{ 'admin.reports.intro' | translate }}</p>
+  </header>
+
+  <div class="chips" role="group" [attr.aria-label]="'admin.filter' | translate">
+    @for (s of statuses; track s) {
+      <button
+        type="button"
+        class="chip"
+        [attr.aria-pressed]="status() === s"
+        (click)="status.set(s)"
+      >
+        {{ 'admin.reports.status.' + s | translate }}
+      </button>
+    }
+  </div>
+
+  @if (reports.value()?.length) {
+    <ul class="items">
+      @for (r of reports.value(); track r.id) {
+        <li class="item">
+          <span class="item-title">{{ r.subjectName }}</span>
+          <span class="muted small">
+            {{ 'abuse.reason.' + r.reason | translate }} ·
+            {{ 'admin.reports.by' | translate: { name: r.reporterName } }} ·
+            {{ r.reportedAt | date: 'mediumDate' : undefined : lang() }}
+          </span>
+          <p class="pre">{{ r.description }}</p>
+          <div class="row">
+            @if (r.offerId) {
+              <a [routerLink]="['/offers', r.offerId]">{{
+                'admin.reports.see-offer' | translate
+              }}</a>
+            }
+            @if (r.distributionPointId) {
+              <a [routerLink]="['/distribution-points', r.distributionPointId]">{{
+                'offers.see-point' | translate
+              }}</a>
+            }
+            <a routerLink="/admin/intermediaries">{{
+              'admin.reports.see-intermediaries' | translate
+            }}</a>
+          </div>
+          @if (r.status === 'Pending') {
+            <div class="field">
+              <label [for]="'note-' + r.id">{{ 'admin.reports.note' | translate }}</label>
+              <textarea #note [id]="'note-' + r.id" maxlength="1000"></textarea>
+            </div>
+            <div class="row">
+              <button
+                type="button"
+                class="btn btn-primary btn-small"
+                [disabled]="busy()"
+                (click)="review(r, true, note.value)"
+              >
+                {{ 'admin.reports.uphold' | translate }}
+              </button>
+              <button
+                type="button"
+                class="btn btn-quiet btn-small"
+                [disabled]="busy()"
+                (click)="review(r, false, note.value)"
+              >
+                {{ 'admin.reports.dismiss' | translate }}
+              </button>
+            </div>
+          } @else {
+            <span class="small">{{ r.reviewedByName }} · {{ r.reviewNote }}</span>
+          }
+        </li>
+      }
+    </ul>
+  } @else if (reports.error()) {
+    <ams-load-error [resource]="reports" />
+  } @else if (!reports.isLoading()) {
+    <div class="empty">
+      <p>{{ 'admin.reports.empty' | translate }}</p>
+    </div>
+  }
+</div>

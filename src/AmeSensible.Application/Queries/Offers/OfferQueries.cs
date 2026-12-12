@@ -48,11 +48,10 @@ public sealed class OfferQueriesHandler(
         var viewer = currentUser.AsSensitiveSoul();
         var offer = await offerRepository.GetRequiredAsync(request.Id, cancellationToken);
 
-        // Offers that are not public any more are only visible to the people involved.
-        if (offer.Status is not (OfferStatus.Available or OfferStatus.Reserved) && !offer.IsInvolved(viewer.Id) && !currentUser.IsAdmin())
+        if (!offer.IsVisibleTo(viewer.Id) && !currentUser.IsAdmin())
             throw new NotFoundException(nameof(Offer), request.Id);
 
-        return OfferDto.From(offer, viewer.Id);
+        return OfferDto.From(offer, viewer.Id, isAdmin: currentUser.IsAdmin());
     }
 
     public async Task<IReadOnlyList<OfferDto>> Handle(GetMyOffersQuery request, CancellationToken cancellationToken)

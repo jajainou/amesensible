@@ -13,7 +13,14 @@ export type HelpCategory = (typeof HELP_CATEGORIES)[number];
 
 export type SoulInNeedStatus = 'Active' | 'Expired' | 'Closed' | 'Gone';
 export type NeedStatus = 'Open' | 'TakenCharge' | 'Fulfilled' | 'Cancelled';
-export type OfferStatus = 'Available' | 'Reserved' | 'InStock' | 'Distributed' | 'Withdrawn';
+export type OfferStatus = 'Available' | 'Reserved' | 'InStock' | 'Distributed' | 'Withdrawn' | 'Lost';
+
+export const OFFER_LOSS_REASONS = ['Expired', 'Damaged', 'Missing', 'Other'] as const;
+export type OfferLossReason = (typeof OFFER_LOSS_REASONS)[number];
+
+export const ABUSE_REASONS = ['Resale', 'FakeDistribution', 'Behaviour', 'Other'] as const;
+export type AbuseReason = (typeof ABUSE_REASONS)[number];
+export type AbuseReportStatus = 'Pending' | 'Upheld' | 'Dismissed';
 
 export const DISTRIBUTION_POINT_TYPES = [
   'FoodBank',
@@ -112,11 +119,16 @@ export interface Offer {
   heldByMe: boolean;
   reservedByName: string | null;
   reservedByMe: boolean;
+  /** The reservation is released afterwards if the offer has not been collected. */
+  reservedUntil: string | null;
   createdAt: string;
   updatedAt: string;
   distanceInMeters: number | null;
   distributedToSoulInNeedId: number | null;
+  distributedAtPointId: number | null;
   distributedAt: string | null;
+  lossReason: OfferLossReason | null;
+  lossNote: string | null;
   handovers: OfferHandover[];
 }
 
@@ -156,6 +168,43 @@ export interface IntermediaryApplication {
   submittedAt: string;
   reviewedByName: string | null;
   reviewedAt: string | null;
+  reviewNote: string | null;
+}
+
+/** What an intermediary did with the donations of others, and how many it can have in its hands. */
+export interface IntermediaryStanding {
+  userId: string;
+  name: string;
+  inHands: number;
+  distributed: number;
+  lost: number;
+  allowance: number;
+  /** Set by an administrator, null when the allowance is progressive. */
+  customAllowance: number | null;
+  isSuspended: boolean;
+  suspendedAt: string | null;
+  suspensionReason: string | null;
+}
+
+/** About either an offer or a distribution point. */
+export interface ReportAbuse {
+  offerId?: number;
+  distributionPointId?: number;
+  reason: AbuseReason;
+  description: string;
+}
+
+export interface AbuseReport {
+  id: number;
+  reporterName: string;
+  subjectName: string;
+  offerId: number | null;
+  distributionPointId: number | null;
+  reason: AbuseReason;
+  description: string;
+  status: AbuseReportStatus;
+  reportedAt: string;
+  reviewedByName: string | null;
   reviewNote: string | null;
 }
 

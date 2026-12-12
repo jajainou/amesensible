@@ -19,12 +19,17 @@
       <section class="stack-sm" aria-labelledby="journey-title">
         <h2 id="journey-title">{{ 'offers.journey' | translate }}</h2>
         <ol class="journey">
-          @for (name of journey(); track $index; let first = $first) {
+          @for (name of journey(); track $index; let first = $first, last = $last) {
             <li>
               <span aria-hidden="true" [class]="first ? 'heart-red' : 'heart-gold'">♥</span>
               {{ name }}
               <span class="muted small">{{
-                (first ? 'offers.journey-donor' : 'offers.journey-intermediary') | translate
+                (first
+                  ? 'offers.journey-donor'
+                  : last && o.status !== 'Distributed'
+                    ? 'offers.journey-holder'
+                    : 'offers.journey-intermediary'
+                ) | translate
               }}</span>
             </li>
           }
@@ -36,6 +41,20 @@
                   o.distributedAt | date: 'mediumDate' : undefined : lang()
                 }}</span>
               }
+              @if (o.distributedAtPointId) {
+                <a class="small" [routerLink]="['/distribution-points', o.distributedAtPointId]">{{
+                  'offers.see-point' | translate
+                }}</a>
+              }
+            </li>
+          }
+          @if (o.status === 'Lost' && o.lossReason) {
+            <li>
+              <span aria-hidden="true">○</span>
+              {{ 'offers.loss.' + o.lossReason | translate }}
+              @if (o.lossNote) {
+                <span class="muted small">{{ o.lossNote }}</span>
+              }
             </li>
           }
         </ol>
@@ -46,6 +65,12 @@
               (o.reservedByMe ? 'offers.reserved-by-me' : 'offers.reserved-by')
                 | translate: { name: o.reservedByName }
             }}
+            @if (o.reservedUntil) {
+              <span class="muted small">{{
+                'offers.reserved-until'
+                  | translate: { when: (o.reservedUntil | relativeTime: lang()) }
+              }}</span>
+            }
           </p>
         }
 
@@ -89,16 +114,103 @@
             >
               {{ 'offers.find-needs' | translate }}
             </button>
-            <button
-              type="button"
-              class="btn btn-quiet"
-              [disabled]="busy()"
-              (click)="act('withdraw')"
-            >
-              {{ 'offers.withdraw' | translate }}
-            </button>
+            @if (auth.isIntermediary()) {
+              <button type="button" class="btn btn-moss" (click)="ending.set('point')">
+                {{ 'offers.give-at-point' | translate }}
+              </button>
+            }
+            @if (received()) {
+              <button type="button" class="btn btn-quiet" (click)="ending.set('lost')">
+                {{ 'offers.declare-lost' | translate }}
+              </button>
+            } @else {
+              <button
+                type="button"
+                class="btn btn-quiet"
+                [disabled]="busy()"
+                (click)="act('withdraw')"
+              >
+                {{ 'offers.withdraw' | translate }}
+              </button>
+            }
           }
         </div>
+
+        @if (canDistribute() && received()) {
+          <p class="muted small">{{ 'offers.account-for' | translate }}</p>
+        }
+
+        @if (canDistribute() && ending() === 'point') {
+          <div class="panel stack-sm">
+            <h3>{{ 'offers.give-at-point' | translate }}</h3>
+            @if (points.isLoading()) {
+              <p class="muted">{{ 'common.loading' | translate }}</p>
+            } @else if (points.error()) {
+              <ams-load-error [resource]="points" />
+            } @else {
+              @for (p of suitablePoints(); track p.id) {
+                <div class="row">
+                  <span>{{ p.name }}</span>
+                  <button
+                    type="button"
+                    class="btn btn-moss btn-small"
+                    [disabled]="busy()"
+                    (click)="giveAtPoint(p)"
+                  >
+                    {{ 'offers.given-here' | translate }}
+                  </button>
+                </div>
+              } @empty {
+                <p class="muted">
+                  {{ 'offers.no-suitable-point' | translate }}
+                  <a routerLink="/distribution-points/new">{{ 'points.declare' | translate }}</a>
+                </p>
+              }
+            }
+            <div class="row">
+              <button type="button" class="btn btn-quiet" (click)="ending.set(null)">
+                {{ 'common.cancel' | translate }}
+              </button>
+            </div>
+          </div>
+        }
+
+        @if (canDistribute() && ending() === 'lost') {
+          <div class="panel stack-sm">
+            <h3>{{ 'offers.declare-lost' | translate }}</h3>
+            <div class="field">
+              <label for="loss-reason">{{ 'offers.loss-reason' | translate }}</label>
+              <select id="loss-reason" (change)="lossReason.set($any($event.target).value)">
+                @for (r of lossReasons; track r) {
+                  <option [value]="r" [selected]="r === lossReason()">
+                    {{ 'offers.loss.' + r | translate }}
+                  </option>
+                }
+              </select>
+            </div>
+            <div class="field">
+              <label for="loss-note">{{ 'offers.loss-note' | translate }}</label>
+              <textarea
+                id="loss-note"
+                maxlength="500"
+                (input)="lossNote.set($any($event.target).value)"
+              ></textarea>
+            </div>
+            <div class="row">
+              <button
+                type="button"
+                class="btn btn-primary"
+                [disabled]="busy() || (lossReason() === 'Other' && !lossNote().trim())"
+                (click)="declareLost()"
+              >
+                {{ 'offers.declare-lost-confirm' | translate }}
+              </button>
+              <button type="button" class="btn btn-quiet" (click)="ending.set(null)">
+                {{ 'common.cancel' | translate }}
+              </button>
+            </div>
+          </div>
+        }
 
         @if (o.status === 'Available' && !o.heldByMe && !auth.isIntermediary()) {
           <p class="muted small">
@@ -167,6 +279,10 @@
               <p class="muted">{{ 'offers.no-matching-need' | translate }}</p>
             }
           </section>
+        }
+
+        @if (canReport()) {
+          <ams-report-abuse [offerId]="o.id" />
         }
       </section>
 

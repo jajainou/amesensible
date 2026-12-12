@@ -8,7 +8,8 @@ namespace AmeSensible.Domain.Aggregates;
 /// A donation (surplus, item, skill…) published by a Sensitive Soul.
 /// <para>
 /// Lifecycle: <c>Available</c> → (reserved by an INT) <c>Reserved</c> → (handed over) <c>InStock</c> at the INT
-/// → either republished (<c>Available</c>, INT → INT) or <c>Distributed</c> to a Soul In Need.
+/// → either republished (<c>Available</c>, INT → INT), <c>Distributed</c> (to a Soul In Need or through a PDD)
+/// or <c>Lost</c>. An INT must always tell what became of an offer it received: only the donor can withdraw it.
 /// The holder can also distribute it directly to a Soul In Need (AS → AB).
 /// </para>
 /// </summary>
@@ -16,6 +17,10 @@ public sealed class Offer : AggregateRoot
 {
     public const int TitleMaxLength = 120;
     public const int DescriptionMaxLength = 1000;
+    public const int LossNoteMaxLength = 500;
+
+    /// <summary>A reservation not followed by a handover within this period is released.</summary>
+    public static readonly TimeSpan ReservationDuration = TimeSpan.FromHours(72);
 
     private readonly List<OfferHandover> _handovers = [];
 
@@ -49,6 +54,7 @@ public sealed class Offer : AggregateRoot
 
     public SensitiveSoul? ReservedBy { get; private set; }
     public DateTimeOffset? ReservedAt { get; private set; }
+    public DateTimeOffset? ReservedUntil => ReservedAt + ReservationDuration;
 
     /// <summary>Where to pick the offer up. Only known while the offer is published or reserved.</summary>
     public GpsCoordinate? PickupPosition { get; private set; }
@@ -61,7 +67,14 @@ public sealed class Offer : AggregateRoot
 
     public long? DistributedToSoulInNeedId { get; private set; }
     public long? DistributedToNeedId { get; private set; }
+    public long? DistributedAtPointId { get; private set; }
     public DateTimeOffset? DistributedAt { get; private set; }
+
+    public OfferLossReason? LossReason { get; private set; }
+    public string? LossNote { get; private set; }
+
+    /// <summary>The offer has been received from someone else by its current holder.</summary>
+    public bool HasBeenHandedOver => _handovers.Count > 0;
 
     public IReadOnlyCollection<OfferHandover> Handovers => _handovers.AsReadOnly();
 
@@ -92,6 +105,23 @@ public sealed class Offer : AggregateRoot
         EnsureStatus(OfferStatus.Reserved, "offer.not-reserved", "This offer is not reserved.");
         if (!Holder.Is(actor.Id) && !ReservedBy!.Is(actor.Id))
             throw new DomainForbiddenException("offer.not-involved", "Only the holder or the one who reserved the offer can cancel the reservation.");
+
+        ReleaseReservation(now);
+    }
+
+    /// <summary>The INT did not collect the offer in time: someone else can reserve it.</summary>
+    public void ReleaseOverdueReservation(DateTimeOffset now)
+    {
+        if (Status != OfferStatus.Reserved || now < ReservedUntil)
+            throw new DomainException("offer.reservation-not-overdue", "Only an overdue reservation can be released automatically.");
+
+        ReleaseReservation(now);
+    }
+
+    /// <summary>The offer is available again, e.g. because the INT who reserved it has been suspended.</summary>
+    public void ReleaseReservation(DateTimeOffset now)
+    {
+        EnsureStatus(OfferStatus.Reserved, "offer.not-reserved", "This offer is not reserved.");
 
         Status = OfferStatus.Available;
         ReservedBy = null;
@@ -133,24 +163,65 @@ public sealed class Offer : AggregateRoot
     /// </summary>
     internal void MarkDistributed(SensitiveSoul actor, long soulInNeedId, long needId, DateTimeOffset now)
     {
+        EndAsDistributed(actor, now);
+        DistributedToSoulInNeedId = soulInNeedId;
+        DistributedToNeedId = needId;
+    }
+
+    /// <summary>
+    /// Marks the offer as given to Souls In Need who came to a PDD. Use <see cref="Services.HelpDistribution"/>
+    /// to check the distribution point.
+    /// </summary>
+    internal void MarkDistributedAtPoint(SensitiveSoul actor, long distributionPointId, DateTimeOffset now)
+    {
+        EndAsDistributed(actor, now);
+        DistributedAtPointId = distributionPointId;
+    }
+
+    private void EndAsDistributed(SensitiveSoul actor, DateTimeOffset now)
+    {
         if (Status is not (OfferStatus.Available or OfferStatus.InStock))
             throw new DomainException("offer.not-distributable", "Only an available or in-stock offer can be distributed.");
         EnsureHolder(actor);
 
         Status = OfferStatus.Distributed;
-        DistributedToSoulInNeedId = soulInNeedId;
-        DistributedToNeedId = needId;
         DistributedAt = now;
         PickupPosition = null;
         PublicPosition = null;
         UpdatedAt = now;
     }
 
+    /// <summary>The INT who received the offer explains why it could not be distributed.</summary>
+    public void DeclareLost(SensitiveSoul actor, OfferLossReason reason, string? note, DateTimeOffset now)
+    {
+        EnsureHolder(actor);
+        if (!HasBeenHandedOver)
+            throw new DomainException("offer.not-received", "Only an offer received from someone else can be declared lost.");
+        if (Status is not (OfferStatus.Available or OfferStatus.InStock))
+            throw new DomainException("offer.not-in-stock", "Only an available or in-stock offer can be declared lost.");
+
+        var trimmed = string.IsNullOrWhiteSpace(note) ? null : note.Trim();
+        if (reason == OfferLossReason.Other && trimmed is null)
+            throw new DomainException("offer.loss-note-required", "Explain what happened to the offer.");
+        if (trimmed?.Length > LossNoteMaxLength)
+            throw new DomainException("offer.loss-note-too-long", $"The note cannot exceed {LossNoteMaxLength} characters.");
+
+        Status = OfferStatus.Lost;
+        LossReason = reason;
+        LossNote = trimmed;
+        PickupPosition = null;
+        PublicPosition = null;
+        UpdatedAt = now;
+    }
+
+    /// <summary>The donor changes its mind. An INT cannot make an offer it received disappear this way.</summary>
     public void Withdraw(SensitiveSoul actor, DateTimeOffset now)
     {
         if (Status is not (OfferStatus.Available or OfferStatus.InStock))
             throw new DomainException("offer.not-withdrawable", "Only an available or in-stock offer can be withdrawn.");
         EnsureHolder(actor);
+        if (HasBeenHandedOver)
+            throw new DomainException("offer.withdraw-received", "An offer received from someone else cannot be withdrawn: tell what became of it.");
 
         Status = OfferStatus.Withdrawn;
         PickupPosition = null;
@@ -158,9 +229,21 @@ public sealed class Offer : AggregateRoot
         UpdatedAt = now;
     }
 
+    /// <summary>
+    /// Whom the user deals with on this offer: its holder, or else the INT who reserved it, or else who handed it over.
+    /// </summary>
+    public SensitiveSoul? CounterpartOf(string userId) =>
+        !Holder.Is(userId)
+            ? Holder
+            : ReservedBy ?? _handovers.OrderByDescending(h => h.At).FirstOrDefault(h => h.To.Is(userId))?.From;
+
     public bool IsInvolved(string userId) =>
         Donor.Is(userId) || Holder.Is(userId) || (ReservedBy?.Is(userId) ?? false)
         || _handovers.Any(h => h.From.Is(userId) || h.To.Is(userId));
+
+    /// <summary>The offers that are not public any more are only visible to the people involved.</summary>
+    public bool IsVisibleTo(string userId) =>
+        Status is OfferStatus.Available or OfferStatus.Reserved || IsInvolved(userId);
 
     /// <summary>The exact pickup position is only shared with the holder and the INT who reserved the offer.</summary>
     public bool CanSeeExactPosition(string userId) =>

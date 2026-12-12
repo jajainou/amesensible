@@ -232,13 +232,17 @@ stateDiagram-v2
     [*] --> Available : Publish()
     Available --> Reserved : Reserve() — INT
     Reserved --> Available : CancelReservation() — holder ou réservant
+    Reserved --> Available : 72 h sans remise, ou INT suspendu
     Reserved --> InStock : HandOver() — holder
     InStock --> Available : Republish() — holder (INT→INT)
     InStock --> Distributed : Distribute() — holder
     Available --> Distributed : Distribute() — holder (AS→AB direct)
-    Available --> Withdrawn : Withdraw() — holder
-    InStock --> Withdrawn : Withdraw() — holder
+    InStock --> Distributed : DistributeAtPoint() — holder, via un PDD qu'il gère
+    Available --> Withdrawn : Withdraw() — donateur, avant toute remise
+    InStock --> Lost : DeclareLost(motif) — INT
+    Available --> Lost : DeclareLost(motif) — INT, don republié
     Distributed --> [*]
+    Lost --> [*]
     Withdrawn --> [*]
 ```
 
@@ -292,6 +296,18 @@ sequenceDiagram
 
 ## Règles transverses
 
+### Lutte contre la revente des dons
+
+Les contrôles portent sur l'INT ; rien n'est demandé à l'AB.
+
+| Règle | Détail |
+|-------|--------|
+| Dons en main (réservés, en stock ou republiés) | 3 au plus ; 10 à partir de 5 dons distribués ; 30 à partir de 20. Un admin peut fixer un autre plafond (1 à 500). Les propres dons de l'INT ne comptent pas |
+| Réservation | 72 h, puis le don redevient disponible |
+| Don reçu | Ne peut plus être retiré : distribué (AB ou PDD), republié, ou perdu avec un motif visible du donateur |
+| Signalement d'abus | Sur un don ou un PDD, par tout membre qui le voit. Aucun effet automatique ; auteur connu des seuls admins |
+| Suspension d'un INT | Par un admin, avec motif. Bloque les réservations et libère celles en cours ; l'INT peut toujours écouler son stock |
+
 ### Vie privée des AB
 
 | Qui | Position visible |
@@ -305,13 +321,16 @@ sequenceDiagram
 
 ```mermaid
 flowchart LR
-    W[SoulInNeedMaintenanceWorker\nhourly]
+    W[MaintenanceWorker\nhourly]
     W -->|ReleaseOverdueTakenCharges| R{TakenChargeUntil < now ?}
     R -->|Oui| RO[Need → Open\nposition exacte retirée si plus de TakenCharge actif]
     R -->|Non| skip1[skip]
     W -->|ExpireInactiveSoulsInNeed| E{LastActivityAt < now - 30j ?}
     E -->|Oui| EO[SoulInNeed → Expired\nposition exacte effacée]
     E -->|Non| skip2[skip]
+    W -->|ReleaseOverdueReservations| O{ReservedUntil < now ?}
+    O -->|Oui| OO[Offer → Available]
+    O -->|Non| skip3[skip]
 ```
 
 Ces actions **ne comptent pas** comme activité (elles ne repoussent pas l'expiration).

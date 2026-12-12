@@ -30,6 +30,10 @@ export class IntermediaryApply {
   protected readonly submitting = signal(false);
 
   protected readonly applications = apiResource({ stream: () => this.api.mine() });
+  protected readonly standing = apiResource({
+    params: () => this.auth.isIntermediary() || undefined,
+    stream: () => this.api.myStanding(),
+  });
   protected readonly pending = computed(
     () => this.applications.value()?.some((a) => a.status === 'Pending') ?? false,
   );

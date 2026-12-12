@@ -18,18 +18,23 @@ public sealed record OfferDto(
     bool HeldByMe,
     string? ReservedByName,
     bool ReservedByMe,
+    DateTimeOffset? ReservedUntil,
     DateTimeOffset CreatedAt,
     DateTimeOffset UpdatedAt,
     double? DistanceInMeters,
     long? DistributedToSoulInNeedId,
+    long? DistributedAtPointId,
     DateTimeOffset? DistributedAt,
+    OfferLossReason? LossReason,
+    string? LossNote,
     IReadOnlyList<OfferHandoverDto> Handovers)
 {
-    public static OfferDto From(Offer offer, string? viewerId, GpsCoordinate? origin = null)
+    public static OfferDto From(Offer offer, string? viewerId, GpsCoordinate? origin = null, bool isAdmin = false)
     {
         var exact = viewerId is not null && offer.CanSeeExactPosition(viewerId);
         var position = exact ? offer.PickupPosition : offer.PublicPosition;
-        var involved = viewerId is not null && offer.IsInvolved(viewerId);
+        // An administrator needs the whole journey of the offer to examine an abuse report.
+        var involved = isAdmin || (viewerId is not null && offer.IsInvolved(viewerId));
 
         return new OfferDto(
             offer.Id,
@@ -46,12 +51,16 @@ public sealed record OfferDto(
             viewerId is not null && offer.Holder.Is(viewerId),
             offer.ReservedBy?.DisplayName,
             viewerId is not null && (offer.ReservedBy?.Is(viewerId) ?? false),
+            offer.ReservedUntil,
             offer.CreatedAt,
             offer.UpdatedAt,
             origin is null || offer.PublicPosition is null ? null : Math.Round(origin.DistanceTo(offer.PublicPosition)),
             involved ? offer.DistributedToSoulInNeedId : null,
+            involved ? offer.DistributedAtPointId : null,
             offer.DistributedAt,
-            // The chain of handovers is only disclosed to those who took part in it.
+            involved ? offer.LossReason : null,
+            involved ? offer.LossNote : null,
+            // The chain of handovers is only disclosed to those who took part in it and to the administrators.
             involved
                 ? offer.Handovers.OrderBy(h => h.At).Select(h => new OfferHandoverDto(h.From.DisplayName, h.To.DisplayName, h.At)).ToArray()
                 : []);

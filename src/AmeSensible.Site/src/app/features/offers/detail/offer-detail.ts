@@ -4,7 +4,15 @@ import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { firstValueFrom, Observable } from 'rxjs';
 import { apiResource } from '../../../core/api/api-resource';
-import { Need, Offer, SoulInNeed } from '../../../core/api/models';
+import { DistributionPointsApi } from '../../../core/api/distribution-points.api';
+import {
+  DistributionPoint,
+  Need,
+  Offer,
+  OFFER_LOSS_REASONS,
+  OfferLossReason,
+  SoulInNeed,
+} from '../../../core/api/models';
 import { OfferAction, OffersApi } from '../../../core/api/offers.api';
 import { AuthService } from '../../../core/auth/auth.service';
 import { GeolocationService, Position } from '../../../core/geo/geolocation.service';
@@ -14,6 +22,8 @@ import { MapMarker, MapView } from '../../../shared/map/map-view';
 import { DistancePipe } from '../../../shared/pipes/distance.pipe';
 import { PositionPicker } from '../../../shared/position-picker/position-picker';
 import { LoadError } from '../../../shared/load-error/load-error';
+import { RelativeTimePipe } from '../../../shared/pipes/relative-time.pipe';
+import { ReportAbuse } from '../../../shared/report-abuse/report-abuse';
 
 /**
  * An offer and its journey: AS → INT (→ INT) → AB.
@@ -21,12 +31,23 @@ import { LoadError } from '../../../shared/load-error/load-error';
  */
 @Component({
   selector: 'ams-offer-detail',
-  imports: [RouterLink, TranslatePipe, DatePipe, MapView, PositionPicker, DistancePipe, LoadError],
+  imports: [
+    RouterLink,
+    TranslatePipe,
+    DatePipe,
+    MapView,
+    PositionPicker,
+    DistancePipe,
+    RelativeTimePipe,
+    LoadError,
+    ReportAbuse,
+  ],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './offer-detail.html',
 })
 export class OfferDetail {
   private readonly api = inject(OffersApi);
+  private readonly pointsApi = inject(DistributionPointsApi);
   private readonly notifications = inject(NotificationService);
   private readonly geolocation = inject(GeolocationService);
   protected readonly auth = inject(AuthService);
@@ -51,6 +72,23 @@ export class OfferDetail {
       return around ? { id: Number(this.id()), ...around, distanceInMeters: 10000 } : undefined;
     },
     stream: ({ params }) => this.api.matchingNeeds(params.id, params),
+  });
+
+  /** How the holder is telling what became of the offer (null = no panel open). */
+  protected readonly ending = signal<'point' | 'lost' | null>(null);
+  protected readonly lossReasons = OFFER_LOSS_REASONS;
+  protected readonly lossReason = signal<OfferLossReason>('Expired');
+  protected readonly lossNote = signal('');
+
+  protected readonly points = apiResource({
+    params: () => this.ending() === 'point' || undefined,
+    stream: () => this.pointsApi.mine(),
+  });
+  protected readonly suitablePoints = computed(() => {
+    const category = this.offer.value()?.category;
+    return (this.points.value() ?? []).filter(
+      (p) => p.isActive && !!category && p.categories.includes(category),
+    );
   });
 
   protected readonly markers = computed<MapMarker[]>(() => {
@@ -80,6 +118,31 @@ export class OfferDetail {
     const o = this.offer.value();
     return !!o && o.heldByMe && (o.status === 'Available' || o.status === 'InStock');
   });
+
+  /** Received from someone else: it cannot be withdrawn, its holder must tell what became of it. */
+  protected readonly received = computed(() => !!this.offer.value()?.handovers.length);
+
+  /** There is someone else to report: the holder, who reserved the offer or who handed it over. */
+  protected readonly canReport = computed(() => {
+    const o = this.offer.value();
+    return !!o && (!o.heldByMe || o.status === 'Reserved' || this.received());
+  });
+
+  protected async giveAtPoint(point: DistributionPoint): Promise<void> {
+    await this.run(
+      this.api.distributeAtPoint(Number(this.id()), point.id),
+      'offers.give-at-point-done',
+    );
+    this.ending.set(null);
+  }
+
+  protected async declareLost(): Promise<void> {
+    await this.run(
+      this.api.declareLost(Number(this.id()), this.lossReason(), this.lossNote().trim() || null),
+      'offers.declare-lost-done',
+    );
+    this.ending.set(null);
+  }
 
   protected act(action: OfferAction): Promise<void> {
     return this.run(this.api.act(Number(this.id()), action), `offers.${action}-done`);

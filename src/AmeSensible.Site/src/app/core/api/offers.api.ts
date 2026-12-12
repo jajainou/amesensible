@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { toParams } from './http-params';
-import { NearbySearch, Offer, PublishOffer, SoulInNeed } from './models';
+import { NearbySearch, Offer, OfferLossReason, PublishOffer, SoulInNeed } from './models';
 
 export type OfferAction = 'reserve' | 'cancel-reservation' | 'hand-over' | 'withdraw';
 
@@ -37,6 +37,14 @@ export class OffersApi {
 
   distribute(id: number, soulInNeedId: number, needId: number): Observable<Offer> {
     return this.http.post<Offer>(`${this.base}/${id}/distribute`, { soulInNeedId, needId });
+  }
+
+  distributeAtPoint(id: number, distributionPointId: number): Observable<Offer> {
+    return this.http.post<Offer>(`${this.base}/${id}/distribute-at-point`, { distributionPointId });
+  }
+
+  declareLost(id: number, reason: OfferLossReason, note: string | null): Observable<Offer> {
+    return this.http.post<Offer>(`${this.base}/${id}/declare-lost`, { reason, note });
   }
 
   matchingNeeds(id: number, search: Omit<NearbySearch, 'category'>): Observable<SoulInNeed[]> {

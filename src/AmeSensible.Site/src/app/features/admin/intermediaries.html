@@ -1,0 +1,107 @@
+<div class="stack">
+  <ams-admin-nav />
+  <header class="page-head">
+    <h1>{{ 'admin.intermediaries.title' | translate }}</h1>
+    <p class="muted">{{ 'admin.intermediaries.intro' | translate }}</p>
+  </header>
+
+  @if (intermediaries.value()?.length) {
+    <ul class="items">
+      @for (i of intermediaries.value(); track i.userId) {
+        <li class="item">
+          <span class="item-title">{{ i.name }}</span>
+          @if (i.isSuspended) {
+            <span class="status status-suspended">{{
+              'admin.intermediaries.suspended' | translate
+            }}</span>
+            <p class="small pre">{{ i.suspensionReason }}</p>
+          }
+          <span class="small">{{
+            'admin.intermediaries.activity'
+              | translate
+                : {
+                    inHands: i.inHands,
+                    allowance: i.allowance,
+                    distributed: i.distributed,
+                    lost: i.lost,
+                  }
+          }}</span>
+
+          @if (managed() === i.userId) {
+            <div class="field">
+              <label [for]="'allowance-' + i.userId">{{
+                'admin.intermediaries.allowance' | translate
+              }}</label>
+              <input
+                #allowance
+                type="number"
+                min="1"
+                max="500"
+                [id]="'allowance-' + i.userId"
+                [value]="i.customAllowance ?? ''"
+              />
+              <span class="hint">{{ 'admin.intermediaries.allowance-hint' | translate }}</span>
+            </div>
+            <div class="row">
+              <button
+                type="button"
+                class="btn btn-moss btn-small"
+                [disabled]="busy()"
+                (click)="setAllowance(i, allowance.value)"
+              >
+                {{ 'common.save' | translate }}
+              </button>
+            </div>
+            @if (i.isSuspended) {
+              <div class="row">
+                <button
+                  type="button"
+                  class="btn btn-quiet btn-small"
+                  [disabled]="busy()"
+                  (click)="reinstate(i)"
+                >
+                  {{ 'admin.intermediaries.reinstate' | translate }}
+                </button>
+              </div>
+            } @else {
+              <div class="field">
+                <label [for]="'reason-' + i.userId">{{
+                  'admin.intermediaries.reason' | translate
+                }}</label>
+                <textarea
+                  [id]="'reason-' + i.userId"
+                  maxlength="1000"
+                  (input)="reason.set($any($event.target).value)"
+                ></textarea>
+                <span class="hint">{{ 'admin.intermediaries.reason-hint' | translate }}</span>
+              </div>
+              <div class="row">
+                <button
+                  type="button"
+                  class="btn btn-primary btn-small"
+                  [disabled]="busy() || !reason().trim()"
+                  (click)="suspend(i)"
+                >
+                  {{ 'admin.intermediaries.suspend' | translate }}
+                </button>
+              </div>
+            }
+            <button type="button" class="btn-link" (click)="manage(null)">
+              {{ 'common.close' | translate }}
+            </button>
+          } @else {
+            <button type="button" class="btn-link" (click)="manage(i.userId)">
+              {{ 'admin.intermediaries.manage' | translate }}
+            </button>
+          }
+        </li>
+      }
+    </ul>
+  } @else if (intermediaries.error()) {
+    <ams-load-error [resource]="intermediaries" />
+  } @else if (!intermediaries.isLoading()) {
+    <div class="empty">
+      <p>{{ 'admin.intermediaries.empty' | translate }}</p>
+    </div>
+  }
+</div>

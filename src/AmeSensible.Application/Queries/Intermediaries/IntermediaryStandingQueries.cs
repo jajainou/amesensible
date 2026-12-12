@@ -1,0 +1,52 @@
+using AmeSensible.Application.Common;
+using AmeSensible.Application.DTOs;
+using AmeSensible.Application.ServiceInterfaces;
+using AmeSensible.Domain.Aggregates;
+using AmeSensible.Domain.RepositoryInterfaces;
+using AmeSensible.Domain.ValueObjects;
+using MediatR;
+
+namespace AmeSensible.Application.Queries.Intermediaries;
+
+/// <summary>The allowance of the current INT, and whether it is suspended.</summary>
+public sealed record GetMyIntermediaryStandingQuery : IRequest<IntermediaryStandingDto>;
+
+/// <summary>Administrators list the intermediaries with what they did with the donations.</summary>
+public sealed record GetIntermediariesQuery : IRequest<IReadOnlyList<IntermediaryStandingDto>>;
+
+public sealed class IntermediaryStandingQueriesHandler(
+    IIntermediaryStandingRepository standingRepository,
+    IIntermediaryApplicationRepository applicationRepository,
+    IOfferRepository offerRepository,
+    ICurrentUser currentUser)
+    : IRequestHandler<GetMyIntermediaryStandingQuery, IntermediaryStandingDto>,
+      IRequestHandler<GetIntermediariesQuery, IReadOnlyList<IntermediaryStandingDto>>
+{
+    public async Task<IntermediaryStandingDto> Handle(GetMyIntermediaryStandingQuery request, CancellationToken cancellationToken)
+    {
+        currentUser.EnsureIntermediary();
+        var me = currentUser.AsSensitiveSoul();
+        var standing = await standingRepository.GetByUserAsync(me.Id, cancellationToken) ?? IntermediaryStanding.For(me);
+        return IntermediaryStandingDto.From(standing, await offerRepository.GetActivityAsync(me.Id, cancellationToken));
+    }
+
+    public async Task<IReadOnlyList<IntermediaryStandingDto>> Handle(GetIntermediariesQuery request, CancellationToken cancellationToken)
+    {
+        currentUser.EnsureAdmin();
+
+        // An INT has no standing until its first reservation: the approved applicants complete the list.
+        var standings = await standingRepository.GetAllAsync(cancellationToken);
+        var approved = await applicationRepository.GetByStatusAsync(IntermediaryApplicationStatus.Approved, cancellationToken);
+        var all = standings
+            .Concat(approved.Select(a => IntermediaryStanding.For(a.Applicant)))
+            .DistinctBy(s => s.Intermediary.Id)
+            .ToArray();
+
+        var activities = await offerRepository.GetActivityAsync(all.Select(s => s.Intermediary.Id).ToArray(), cancellationToken);
+        return all
+            .Select(s => IntermediaryStandingDto.From(s, activities.GetValueOrDefault(s.Intermediary.Id, IntermediaryActivity.None)))
+            .OrderByDescending(s => s.IsSuspended)
+            .ThenBy(s => s.Name, StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+    }
+}

@@ -196,7 +196,8 @@
       "Reserved": "Réservé",
       "InStock": "En stock",
       "Distributed": "Remis",
-      "Withdrawn": "Retiré"
+      "Withdrawn": "Retiré",
+      "Lost": "Non distribué"
     },
     "publish": {
       "action": "Donner quelque chose",
@@ -253,7 +254,26 @@
       "title": "Ensuite, deux possibilités",
       "direct": "Vous le remettez vous-même à une personne qui en a besoin.",
       "intermediary": "Un intermédiaire vient le chercher et le redistribue. Lui seul voit la position exacte."
-    }
+    },
+    "reserved-until": "Réservation annulée {{when}} si le don n'est pas récupéré.",
+    "account-for": "Vous avez reçu ce don : dites ce qu'il est devenu. Le donateur le verra.",
+    "give-at-point": "Distribué à mon point d'aide",
+    "given-here": "Distribué ici",
+    "give-at-point-done": "Merci ! Le don est noté comme distribué.",
+    "no-suitable-point": "Vous n'avez aucun point d'aide ouvert pour ce type de don.",
+    "see-point": "Voir le point d'aide",
+    "declare-lost": "Il n'a pas pu être distribué",
+    "declare-lost-confirm": "Confirmer",
+    "declare-lost-done": "C'est noté.",
+    "loss-reason": "Que s'est-il passé ?",
+    "loss-note": "Précisions (obligatoires pour « Autre raison »)",
+    "loss": {
+      "Expired": "Périmé",
+      "Damaged": "Abîmé",
+      "Missing": "Perdu ou volé",
+      "Other": "Autre raison"
+    },
+    "journey-holder": "a reçu"
   },
   "points": {
     "nearby": {
@@ -349,7 +369,10 @@
     "motivation": "Votre action",
     "motivation-hint": "Ce que vous redistribuez, où, à quelle fréquence.",
     "submit": "Envoyer la demande",
-    "submitted": "Demande envoyée. Vous serez prévenu après examen."
+    "submitted": "Demande envoyée. Vous serez prévenu après examen.",
+    "allowance": "Dons en cours : {{count}} sur {{max}} possibles.",
+    "allowance-hint": "Ce nombre augmente à mesure que vous distribuez les dons.",
+    "suspended": "Votre accès aux dons est suspendu :"
   },
   "admin": {
     "title": "Demandes d'intermédiaire",
@@ -360,7 +383,41 @@
     "approved": "Demande acceptée, le rôle a été attribué.",
     "rejected": "Demande refusée.",
     "rejection-note-required": "Expliquez le refus dans la note.",
-    "empty": "Aucune demande."
+    "empty": "Aucune demande.",
+    "intermediaries": {
+      "title": "Intermédiaires",
+      "intro": "Ce que deviennent les dons reçus. Beaucoup de dons non distribués doit vous alerter.",
+      "activity": "En cours : {{inHands}} sur {{allowance}} · Distribués : {{distributed}} · Non distribués : {{lost}}",
+      "manage": "Gérer",
+      "allowance": "Nombre maximum de dons en cours",
+      "allowance-hint": "Vide : 3, puis 10 et 30 selon les dons distribués.",
+      "allowance-done": "Maximum modifié.",
+      "suspended": "Suspendu",
+      "suspend": "Suspendre",
+      "suspend-done": "Intermédiaire suspendu, ses réservations sont annulées.",
+      "reason": "Motif de la suspension",
+      "reason-hint": "L'intermédiaire lira ce motif : n'y nommez pas la personne qui a signalé.",
+      "reinstate": "Lever la suspension",
+      "reinstate-done": "Suspension levée.",
+      "empty": "Aucun intermédiaire."
+    },
+    "reports": {
+      "title": "Abus signalés",
+      "intro": "Un signalement n'a aucun effet automatique : à vous de vérifier, puis de suspendre l'intermédiaire si nécessaire.",
+      "status": {
+        "Pending": "À examiner",
+        "Upheld": "Confirmés",
+        "Dismissed": "Sans suite"
+      },
+      "by": "signalé par {{name}}",
+      "see-offer": "Voir le don",
+      "see-intermediaries": "Gérer les intermédiaires",
+      "note": "Note interne (facultatif)",
+      "uphold": "Abus confirmé",
+      "dismiss": "Classer sans suite",
+      "done": "Signalement traité.",
+      "empty": "Aucun signalement."
+    }
   },
   "validation": {
     "required": "Ce champ est obligatoire.",
@@ -406,10 +463,15 @@
       "not-in-stock": "Ce don n'est pas en stock.",
       "not-distributable": "Ce don ne peut plus être remis.",
       "not-withdrawable": "Ce don ne peut plus être retiré.",
-      "not-holder": "Seule la personne qui détient le don peut faire cela."
+      "not-holder": "Seule la personne qui détient le don peut faire cela.",
+      "withdraw-received": "Vous avez reçu ce don : dites plutôt ce qu'il est devenu.",
+      "not-received": "Ce don est le vôtre : vous pouvez simplement le retirer.",
+      "loss-note-required": "Expliquez ce qui s'est passé."
     },
     "distribution": {
-      "category-mismatch": "Ce don ne correspond pas à ce besoin."
+      "category-mismatch": "Ce don ne correspond pas à ce besoin.",
+      "point-closed": "Ce point d'aide est fermé.",
+      "point-category-mismatch": "Ce point d'aide ne distribue pas ce type de don."
     },
     "distribution-point": {
       "not-manager": "Seul le gestionnaire de ce point peut le modifier."
@@ -420,6 +482,20 @@
       "rejection-note-required": "Expliquez le refus dans la note.",
       "already-intermediary": "Vous êtes déjà intermédiaire.",
       "already-pending": "Une demande est déjà en cours d'examen."
+    },
+    "intermediary": {
+      "suspended": "Votre accès aux dons est suspendu. Voyez le motif dans l'espace intermédiaire.",
+      "allowance-reached": "Vous avez déjà le maximum de dons en cours. Dites d'abord ce que sont devenus ceux que vous avez reçus.",
+      "allowance-out-of-range": "Le maximum doit être compris entre 1 et 500.",
+      "already-suspended": "Cet intermédiaire est déjà suspendu.",
+      "not-suspended": "Cet intermédiaire n'est pas suspendu.",
+      "self-management": "Un autre administrateur doit le faire pour vous."
+    },
+    "abuse-report": {
+      "already-reported": "Vous l'avez déjà signalé. L'équipe s'en occupe.",
+      "no-one-to-report": "Personne d'autre n'est concerné.",
+      "already-reviewed": "Ce signalement a déjà été traité.",
+      "self-review": "Vous ne pouvez pas traiter un signalement vous concernant."
     }
   },
   "seo": {
@@ -427,5 +503,19 @@
     "points-title": "Trouver de l'aide : repas, abri, soins",
     "points": "Banques alimentaires, restaurants solidaires, frigos partagés, abris et centres de soins près de chez vous : adresses, horaires et itinéraire. Sans compte."
   },
-  "emergency": "Vie en danger ? Appelez d'abord le"
+  "emergency": "Vie en danger ? Appelez d'abord le",
+  "abuse": {
+    "action": "Signaler un abus",
+    "intro": "Un don revendu, de l'argent demandé… L'équipe examine chaque signalement. La personne concernée ne saura pas qu'il vient de vous.",
+    "reason-label": "Raison",
+    "reason": {
+      "Resale": "Revente ou argent demandé",
+      "FakeDistribution": "Don jamais distribué",
+      "Behaviour": "Comportement inapproprié",
+      "Other": "Autre"
+    },
+    "description": "Que s'est-il passé ?",
+    "submit": "Envoyer le signalement",
+    "done": "Signalement envoyé à l'équipe. Merci."
+  }
 }

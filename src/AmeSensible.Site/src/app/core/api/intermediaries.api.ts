@@ -2,12 +2,18 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { toParams } from './http-params';
-import { IntermediaryApplication, IntermediaryApplicationStatus, IntermediaryKind } from './models';
+import {
+  IntermediaryApplication,
+  IntermediaryApplicationStatus,
+  IntermediaryKind,
+  IntermediaryStanding,
+} from './models';
 
 @Injectable({ providedIn: 'root' })
 export class IntermediariesApi {
   private readonly http = inject(HttpClient);
   private readonly base = '/api/intermediary-applications';
+  private readonly standings = '/api/intermediaries';
 
   mine(): Observable<IntermediaryApplication[]> {
     return this.http.get<IntermediaryApplication[]>(`${this.base}/mine`);
@@ -27,5 +33,26 @@ export class IntermediariesApi {
 
   reject(id: number, note: string): Observable<IntermediaryApplication> {
     return this.http.post<IntermediaryApplication>(`${this.base}/${id}/reject`, { note });
+  }
+
+  myStanding(): Observable<IntermediaryStanding> {
+    return this.http.get<IntermediaryStanding>(`${this.standings}/me`);
+  }
+
+  all(): Observable<IntermediaryStanding[]> {
+    return this.http.get<IntermediaryStanding[]>(this.standings);
+  }
+
+  suspend(userId: string, reason: string): Observable<IntermediaryStanding> {
+    return this.http.post<IntermediaryStanding>(`${this.standings}/${encodeURIComponent(userId)}/suspend`, { reason });
+  }
+
+  reinstate(userId: string): Observable<IntermediaryStanding> {
+    return this.http.post<IntermediaryStanding>(`${this.standings}/${encodeURIComponent(userId)}/reinstate`, {});
+  }
+
+  /** Null: back to the progressive allowance. */
+  setAllowance(userId: string, allowance: number | null): Observable<IntermediaryStanding> {
+    return this.http.put<IntermediaryStanding>(`${this.standings}/${encodeURIComponent(userId)}/allowance`, { allowance });
   }
 }

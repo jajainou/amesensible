@@ -26,7 +26,7 @@ public static class DI
 
         services.AddPersistence();
         services.AddIdentityProviderAdmin(configuration);
-        services.AddHostedService<SoulInNeedMaintenanceWorker>();
+        services.AddHostedService<MaintenanceWorker>();
 
         return services;
     }
@@ -41,6 +41,8 @@ public static class DI
         services.AddScoped<IOfferRepository, OfferRepository>();
         services.AddScoped<IDistributionPointRepository, DistributionPointRepository>();
         services.AddScoped<IIntermediaryApplicationRepository, IntermediaryApplicationRepository>();
+        services.AddScoped<IIntermediaryStandingRepository, IntermediaryStandingRepository>();
+        services.AddScoped<IAbuseReportRepository, AbuseReportRepository>();
         return services;
     }
 

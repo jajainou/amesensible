@@ -1,0 +1,41 @@
+@if (!open()) {
+  <button type="button" class="btn-link" (click)="open.set(true)">
+    {{ 'abuse.action' | translate }}
+  </button>
+} @else {
+  <section class="panel stack-sm" aria-labelledby="abuse-title">
+    <h2 id="abuse-title">{{ 'abuse.action' | translate }}</h2>
+    <p class="muted small">{{ 'abuse.intro' | translate }}</p>
+    <div class="field">
+      <label for="abuse-reason">{{ 'abuse.reason-label' | translate }}</label>
+      <select id="abuse-reason" (change)="reason.set($any($event.target).value)">
+        @for (r of reasons; track r) {
+          <option [value]="r" [selected]="r === reason()">
+            {{ 'abuse.reason.' + r | translate }}
+          </option>
+        }
+      </select>
+    </div>
+    <div class="field">
+      <label for="abuse-description">{{ 'abuse.description' | translate }}</label>
+      <textarea
+        id="abuse-description"
+        maxlength="1000"
+        (input)="description.set($any($event.target).value)"
+      ></textarea>
+    </div>
+    <div class="row">
+      <button
+        type="button"
+        class="btn btn-primary"
+        [disabled]="busy() || !description().trim()"
+        (click)="submit()"
+      >
+        {{ 'abuse.submit' | translate }}
+      </button>
+      <button type="button" class="btn btn-quiet" (click)="open.set(false)">
+        {{ 'common.cancel' | translate }}
+      </button>
+    </div>
+  </section>
+}

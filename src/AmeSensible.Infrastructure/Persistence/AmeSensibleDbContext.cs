@@ -2,6 +2,7 @@ using AmeSensible.Application.Common;
 using AmeSensible.Application.ServiceInterfaces;
 using AmeSensible.Domain.Aggregates;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 
 namespace AmeSensible.Infrastructure.Persistence;
 
@@ -24,6 +25,8 @@ public class AmeSensibleDbContext : DbContext, IUnitOfWork
     public DbSet<Offer> Offers => Set<Offer>();
     public DbSet<DistributionPoint> DistributionPoints => Set<DistributionPoint>();
     public DbSet<IntermediaryApplication> IntermediaryApplications => Set<IntermediaryApplication>();
+    public DbSet<IntermediaryStanding> IntermediaryStandings => Set<IntermediaryStanding>();
+    public DbSet<AbuseReport> AbuseReports => Set<AbuseReport>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -46,6 +49,10 @@ public class AmeSensibleDbContext : DbContext, IUnitOfWork
         catch (DbUpdateConcurrencyException ex)
         {
             throw new ConflictException("concurrency", "The data has been modified by someone else. Please reload and try again.", ex);
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
+        {
+            throw new ConflictException("concurrency", "The data has been created by someone else. Please reload and try again.", ex);
         }
     }
 }

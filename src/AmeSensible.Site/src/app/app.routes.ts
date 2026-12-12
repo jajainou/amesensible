@@ -41,6 +41,18 @@ export const routes: Routes = [
     canActivate: [authGuard, adminGuard],
     loadComponent: () => import('./features/admin/applications-review').then((m) => m.ApplicationsReview),
   },
+  {
+    path: 'admin/intermediaries',
+    title: 'admin.intermediaries.title',
+    canActivate: [authGuard, adminGuard],
+    loadComponent: () => import('./features/admin/intermediaries').then((m) => m.Intermediaries),
+  },
+  {
+    path: 'admin/abuse-reports',
+    title: 'admin.reports.title',
+    canActivate: [authGuard, adminGuard],
+    loadComponent: () => import('./features/admin/abuse-reports').then((m) => m.AbuseReports),
+  },
   { path: '**', redirectTo: '' },
 ];
 

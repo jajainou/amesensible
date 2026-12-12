@@ -50,11 +50,44 @@ public enum OfferStatus
     /// <summary>Held by an INT after a handover, not published.</summary>
     InStock,
 
-    /// <summary>Given to an AB.</summary>
+    /// <summary>Given to an AB, directly or through a PDD.</summary>
     Distributed,
 
-    /// <summary>Withdrawn by its holder.</summary>
+    /// <summary>Withdrawn by its donor, before any handover.</summary>
     Withdrawn,
+
+    /// <summary>Could not be distributed by the INT who received it (expired, damaged…): the reason is recorded.</summary>
+    Lost,
+}
+
+public enum OfferLossReason
+{
+    Expired,
+    Damaged,
+    Missing,
+    Other,
+}
+
+public enum AbuseReason
+{
+    /// <summary>The donation is sold, or money is asked for it.</summary>
+    Resale,
+
+    /// <summary>The donation was declared distributed but was not.</summary>
+    FakeDistribution,
+
+    Behaviour,
+    Other,
+}
+
+public enum AbuseReportStatus
+{
+    Pending,
+
+    /// <summary>The abuse is confirmed by an administrator.</summary>
+    Upheld,
+
+    Dismissed,
 }
 
 public enum DistributionPointType

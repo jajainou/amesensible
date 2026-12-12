@@ -23,6 +23,118 @@ namespace AmeSensible.Infrastructure.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("AmeSensible.Domain.Aggregates.AbuseReport", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("description");
+
+                    b.Property<long?>("DistributionPointId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("distribution_point_id");
+
+                    b.Property<long?>("OfferId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("offer_id");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("reason");
+
+                    b.Property<DateTimeOffset>("ReportedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("reported_at");
+
+                    b.Property<string>("ReviewNote")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("review_note");
+
+                    b.Property<DateTimeOffset?>("ReviewedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("reviewed_at");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.ComplexProperty(typeof(Dictionary<string, object>), "Reporter", "AmeSensible.Domain.Aggregates.AbuseReport.Reporter#SensitiveSoul", b1 =>
+                        {
+                            b1.IsRequired();
+
+                            b1.Property<string>("DisplayName")
+                                .IsRequired()
+                                .HasMaxLength(100)
+                                .HasColumnType("character varying(100)")
+                                .HasColumnName("reporter_name");
+
+                            b1.Property<string>("Id")
+                                .IsRequired()
+                                .HasMaxLength(64)
+                                .HasColumnType("character varying(64)")
+                                .HasColumnName("reporter_id");
+                        });
+
+                    b.ComplexProperty(typeof(Dictionary<string, object>), "ReviewedBy", "AmeSensible.Domain.Aggregates.AbuseReport.ReviewedBy#SensitiveSoul", b1 =>
+                        {
+                            b1.Property<string>("DisplayName")
+                                .IsRequired()
+                                .HasMaxLength(100)
+                                .HasColumnType("character varying(100)")
+                                .HasColumnName("reviewed_by_name");
+
+                            b1.Property<string>("Id")
+                                .IsRequired()
+                                .HasMaxLength(64)
+                                .HasColumnType("character varying(64)")
+                                .HasColumnName("reviewed_by_id");
+                        });
+
+                    b.ComplexProperty(typeof(Dictionary<string, object>), "Subject", "AmeSensible.Domain.Aggregates.AbuseReport.Subject#SensitiveSoul", b1 =>
+                        {
+                            b1.IsRequired();
+
+                            b1.Property<string>("DisplayName")
+                                .IsRequired()
+                                .HasMaxLength(100)
+                                .HasColumnType("character varying(100)")
+                                .HasColumnName("subject_name");
+
+                            b1.Property<string>("Id")
+                                .IsRequired()
+                                .HasMaxLength(64)
+                                .HasColumnType("character varying(64)")
+                                .HasColumnName("subject_id");
+                        });
+
+                    b.HasKey("Id")
+                        .HasName("pk_abuse_reports");
+
+                    b.HasIndex("Status")
+                        .HasDatabaseName("ix_abuse_reports_status");
+
+                    b.ToTable("abuse_reports", (string)null);
+                });
+
             modelBuilder.Entity("AmeSensible.Domain.Aggregates.DistributionPoint", b =>
                 {
                     b.Property<long>("Id")
@@ -220,6 +332,76 @@ namespace AmeSensible.Infrastructure.Persistence.Migrations
                     b.ToTable("intermediary_applications", (string)null);
                 });
 
+            modelBuilder.Entity("AmeSensible.Domain.Aggregates.IntermediaryStanding", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<int?>("CustomAllowance")
+                        .HasColumnType("integer")
+                        .HasColumnName("custom_allowance");
+
+                    b.Property<DateTimeOffset?>("LastReservationAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_reservation_at");
+
+                    b.Property<DateTimeOffset?>("SuspendedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("suspended_at");
+
+                    b.Property<string>("SuspensionReason")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("suspension_reason");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.ComplexProperty(typeof(Dictionary<string, object>), "Intermediary", "AmeSensible.Domain.Aggregates.IntermediaryStanding.Intermediary#SensitiveSoul", b1 =>
+                        {
+                            b1.IsRequired();
+
+                            b1.Property<string>("DisplayName")
+                                .IsRequired()
+                                .HasMaxLength(100)
+                                .HasColumnType("character varying(100)")
+                                .HasColumnName("intermediary_name");
+
+                            b1.Property<string>("Id")
+                                .IsRequired()
+                                .HasMaxLength(64)
+                                .HasColumnType("character varying(64)")
+                                .HasColumnName("intermediary_id");
+                        });
+
+                    b.ComplexProperty(typeof(Dictionary<string, object>), "SuspendedBy", "AmeSensible.Domain.Aggregates.IntermediaryStanding.SuspendedBy#SensitiveSoul", b1 =>
+                        {
+                            b1.Property<string>("DisplayName")
+                                .IsRequired()
+                                .HasMaxLength(100)
+                                .HasColumnType("character varying(100)")
+                                .HasColumnName("suspended_by_name");
+
+                            b1.Property<string>("Id")
+                                .IsRequired()
+                                .HasMaxLength(64)
+                                .HasColumnType("character varying(64)")
+                                .HasColumnName("suspended_by_id");
+                        });
+
+                    b.HasKey("Id")
+                        .HasName("pk_intermediary_standings");
+
+                    b.ToTable("intermediary_standings", (string)null);
+                });
+
             modelBuilder.Entity("AmeSensible.Domain.Aggregates.Offer", b =>
                 {
                     b.Property<long>("Id")
@@ -248,6 +430,10 @@ namespace AmeSensible.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("distributed_at");
 
+                    b.Property<long?>("DistributedAtPointId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("distributed_at_point_id");
+
                     b.Property<long?>("DistributedToNeedId")
                         .HasColumnType("bigint")
                         .HasColumnName("distributed_to_need_id");
@@ -255,6 +441,16 @@ namespace AmeSensible.Infrastructure.Persistence.Migrations
                     b.Property<long?>("DistributedToSoulInNeedId")
                         .HasColumnType("bigint")
                         .HasColumnName("distributed_to_soul_in_need_id");
+
+                    b.Property<string>("LossNote")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("loss_note");
+
+                    b.Property<string>("LossReason")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("loss_reason");
 
                     b.Property<DateTimeOffset?>("ReservedAt")
                         .HasColumnType("timestamp with time zone")

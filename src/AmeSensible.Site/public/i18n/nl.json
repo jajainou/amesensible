@@ -196,7 +196,8 @@
       "Reserved": "Gereserveerd",
       "InStock": "In voorraad",
       "Distributed": "Overhandigd",
-      "Withdrawn": "Ingetrokken"
+      "Withdrawn": "Ingetrokken",
+      "Lost": "Niet uitgedeeld"
     },
     "publish": {
       "action": "Iets geven",
@@ -253,7 +254,26 @@
       "title": "Daarna zijn er twee mogelijkheden",
       "direct": "U geeft het zelf aan iemand die het nodig heeft.",
       "intermediary": "Een tussenpersoon haalt het op en verdeelt het. Alleen die ziet de exacte locatie."
-    }
+    },
+    "reserved-until": "De reservering vervalt {{when}} als de gift niet wordt opgehaald.",
+    "account-for": "U hebt deze gift ontvangen: vertel wat ermee gebeurd is. De gever ziet het.",
+    "give-at-point": "Uitgedeeld op mijn hulppunt",
+    "given-here": "Hier uitgedeeld",
+    "give-at-point-done": "Bedankt! De gift staat genoteerd als uitgedeeld.",
+    "no-suitable-point": "U hebt geen open hulppunt voor dit soort gift.",
+    "see-point": "Hulppunt bekijken",
+    "declare-lost": "Kon niet worden uitgedeeld",
+    "declare-lost-confirm": "Bevestigen",
+    "declare-lost-done": "Genoteerd.",
+    "loss-reason": "Wat is er gebeurd?",
+    "loss-note": "Toelichting (verplicht bij ‘Andere reden’)",
+    "loss": {
+      "Expired": "Vervallen",
+      "Damaged": "Beschadigd",
+      "Missing": "Verloren of gestolen",
+      "Other": "Andere reden"
+    },
+    "journey-holder": "heeft ontvangen"
   },
   "points": {
     "nearby": {
@@ -349,7 +369,10 @@
     "motivation": "Uw werking",
     "motivation-hint": "Wat u verdeelt, waar en hoe vaak.",
     "submit": "Aanvraag versturen",
-    "submitted": "Aanvraag verstuurd. U hoort het na controle."
+    "submitted": "Aanvraag verstuurd. U hoort het na controle.",
+    "allowance": "Lopende giften: {{count}} van {{max}} mogelijk.",
+    "allowance-hint": "Dit aantal stijgt naarmate u giften uitdeelt.",
+    "suspended": "Uw toegang tot giften is opgeschort:"
   },
   "admin": {
     "title": "Aanvragen tussenpersoon",
@@ -360,7 +383,41 @@
     "approved": "Aanvraag goedgekeurd, de rol is toegekend.",
     "rejected": "Aanvraag geweigerd.",
     "rejection-note-required": "Leg de weigering uit in de notitie.",
-    "empty": "Geen aanvragen."
+    "empty": "Geen aanvragen.",
+    "intermediaries": {
+      "title": "Tussenpersonen",
+      "intro": "Wat er met de ontvangen giften gebeurt. Veel niet-uitgedeelde giften is een waarschuwing.",
+      "activity": "Lopend: {{inHands}} van {{allowance}} · Uitgedeeld: {{distributed}} · Niet uitgedeeld: {{lost}}",
+      "manage": "Beheren",
+      "allowance": "Maximumaantal lopende giften",
+      "allowance-hint": "Leeg: 3, daarna 10 en 30 naargelang de uitgedeelde giften.",
+      "allowance-done": "Maximum gewijzigd.",
+      "suspended": "Opgeschort",
+      "suspend": "Opschorten",
+      "suspend-done": "Tussenpersoon opgeschort, de reserveringen zijn geannuleerd.",
+      "reason": "Reden van de opschorting",
+      "reason-hint": "De tussenpersoon leest deze reden: noem de melder niet.",
+      "reinstate": "Opschorting opheffen",
+      "reinstate-done": "Opschorting opgeheven.",
+      "empty": "Geen tussenpersonen."
+    },
+    "reports": {
+      "title": "Gemeld misbruik",
+      "intro": "Een melding heeft geen automatisch gevolg: controleer ze en schort de tussenpersoon zo nodig op.",
+      "status": {
+        "Pending": "Te bekijken",
+        "Upheld": "Bevestigd",
+        "Dismissed": "Zonder gevolg"
+      },
+      "by": "gemeld door {{name}}",
+      "see-offer": "Gift bekijken",
+      "see-intermediaries": "Tussenpersonen beheren",
+      "note": "Interne notitie (optioneel)",
+      "uphold": "Misbruik bevestigd",
+      "dismiss": "Zonder gevolg afsluiten",
+      "done": "Melding verwerkt.",
+      "empty": "Geen meldingen."
+    }
   },
   "validation": {
     "required": "Dit veld is verplicht.",
@@ -406,10 +463,15 @@
       "not-in-stock": "Deze gift is niet in voorraad.",
       "not-distributable": "Deze gift kan niet meer overhandigd worden.",
       "not-withdrawable": "Deze gift kan niet meer ingetrokken worden.",
-      "not-holder": "Enkel de houder van de gift kan dit doen."
+      "not-holder": "Enkel de houder van de gift kan dit doen.",
+      "withdraw-received": "U hebt deze gift ontvangen: vertel liever wat ermee gebeurd is.",
+      "not-received": "Dit is uw eigen gift: u kunt ze gewoon intrekken.",
+      "loss-note-required": "Leg uit wat er gebeurd is."
     },
     "distribution": {
-      "category-mismatch": "Deze gift past niet bij deze nood."
+      "category-mismatch": "Deze gift past niet bij deze nood.",
+      "point-closed": "Dit hulppunt is gesloten.",
+      "point-category-mismatch": "Dit hulppunt deelt dit soort gift niet uit."
     },
     "distribution-point": {
       "not-manager": "Enkel de beheerder kan dit punt wijzigen."
@@ -420,6 +482,20 @@
       "rejection-note-required": "Leg de weigering uit in de notitie.",
       "already-intermediary": "U bent al tussenpersoon.",
       "already-pending": "Er is al een aanvraag in behandeling."
+    },
+    "intermediary": {
+      "suspended": "Uw toegang tot giften is opgeschort. Zie de reden in de ruimte voor tussenpersonen.",
+      "allowance-reached": "U hebt al het maximumaantal lopende giften. Vertel eerst wat er met de ontvangen giften gebeurd is.",
+      "allowance-out-of-range": "Het maximum moet tussen 1 en 500 liggen.",
+      "already-suspended": "Deze tussenpersoon is al opgeschort.",
+      "not-suspended": "Deze tussenpersoon is niet opgeschort.",
+      "self-management": "Een andere beheerder moet dit voor u doen."
+    },
+    "abuse-report": {
+      "already-reported": "U hebt dit al gemeld. Het team bekijkt het.",
+      "no-one-to-report": "Niemand anders is betrokken.",
+      "already-reviewed": "Deze melding is al verwerkt.",
+      "self-review": "U kunt geen melding over uzelf verwerken."
     }
   },
   "seo": {
@@ -427,5 +503,19 @@
     "points-title": "Hulp vinden: maaltijden, onderdak, zorg",
     "points": "Voedselbanken, sociale restaurants, buurtkoelkasten, opvang en zorgcentra in uw buurt: adressen, openingsuren en routebeschrijving. Zonder account."
   },
-  "emergency": "Levensgevaar? Bel eerst"
+  "emergency": "Levensgevaar? Bel eerst",
+  "abuse": {
+    "action": "Misbruik melden",
+    "intro": "Een gift die wordt verkocht, geld dat wordt gevraagd… Het team bekijkt elke melding. De betrokkene krijgt niet te horen dat die van u komt.",
+    "reason-label": "Reden",
+    "reason": {
+      "Resale": "Doorverkoop of geld gevraagd",
+      "FakeDistribution": "Gift nooit uitgedeeld",
+      "Behaviour": "Ongepast gedrag",
+      "Other": "Andere"
+    },
+    "description": "Wat is er gebeurd?",
+    "submit": "Melding versturen",
+    "done": "Melding naar het team gestuurd. Bedankt."
+  }
 }

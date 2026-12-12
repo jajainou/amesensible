@@ -196,7 +196,8 @@
       "Reserved": "Reserved",
       "InStock": "In stock",
       "Distributed": "Handed out",
-      "Withdrawn": "Withdrawn"
+      "Withdrawn": "Withdrawn",
+      "Lost": "Not distributed"
     },
     "publish": {
       "action": "Give something",
@@ -253,7 +254,26 @@
       "title": "Then, two options",
       "direct": "You hand it yourself to a person who needs it.",
       "intermediary": "An intermediary collects it and redistributes it. Only they see the exact position."
-    }
+    },
+    "reserved-until": "The reservation ends {{when}} if the donation is not collected.",
+    "account-for": "You received this donation: tell what became of it. The donor will see it.",
+    "give-at-point": "Given out at my help point",
+    "given-here": "Given out here",
+    "give-at-point-done": "Thank you! The donation is marked as given out.",
+    "no-suitable-point": "You have no open help point for this type of donation.",
+    "see-point": "See the help point",
+    "declare-lost": "It could not be given out",
+    "declare-lost-confirm": "Confirm",
+    "declare-lost-done": "Noted.",
+    "loss-reason": "What happened?",
+    "loss-note": "Details (required for “Other reason”)",
+    "loss": {
+      "Expired": "Expired",
+      "Damaged": "Damaged",
+      "Missing": "Lost or stolen",
+      "Other": "Other reason"
+    },
+    "journey-holder": "received it"
   },
   "points": {
     "nearby": {
@@ -349,7 +369,10 @@
     "motivation": "What you do",
     "motivation-hint": "What you redistribute, where, how often.",
     "submit": "Send the application",
-    "submitted": "Application sent. You will be informed after review."
+    "submitted": "Application sent. You will be informed after review.",
+    "allowance": "Donations in progress: {{count}} of {{max}} allowed.",
+    "allowance-hint": "This number grows as you give out donations.",
+    "suspended": "Your access to donations is suspended:"
   },
   "admin": {
     "title": "Intermediary applications",
@@ -360,7 +383,41 @@
     "approved": "Application approved, the role has been granted.",
     "rejected": "Application rejected.",
     "rejection-note-required": "Explain the rejection in the note.",
-    "empty": "No application."
+    "empty": "No application.",
+    "intermediaries": {
+      "title": "Intermediaries",
+      "intro": "What becomes of the donations received. Many donations not given out should alert you.",
+      "activity": "In progress: {{inHands}} of {{allowance}} · Given out: {{distributed}} · Not given out: {{lost}}",
+      "manage": "Manage",
+      "allowance": "Maximum number of donations in progress",
+      "allowance-hint": "Empty: 3, then 10 and 30 depending on the donations given out.",
+      "allowance-done": "Maximum changed.",
+      "suspended": "Suspended",
+      "suspend": "Suspend",
+      "suspend-done": "Intermediary suspended, its reservations are cancelled.",
+      "reason": "Reason for the suspension",
+      "reason-hint": "The intermediary will read this: do not name the person who reported.",
+      "reinstate": "Lift the suspension",
+      "reinstate-done": "Suspension lifted.",
+      "empty": "No intermediary."
+    },
+    "reports": {
+      "title": "Reported abuses",
+      "intro": "A report has no automatic effect: check it, then suspend the intermediary if needed.",
+      "status": {
+        "Pending": "To examine",
+        "Upheld": "Confirmed",
+        "Dismissed": "Dismissed"
+      },
+      "by": "reported by {{name}}",
+      "see-offer": "See the donation",
+      "see-intermediaries": "Manage the intermediaries",
+      "note": "Internal note (optional)",
+      "uphold": "Abuse confirmed",
+      "dismiss": "Dismiss",
+      "done": "Report handled.",
+      "empty": "No report."
+    }
   },
   "validation": {
     "required": "This field is required.",
@@ -406,10 +463,15 @@
       "not-in-stock": "This donation is not in stock.",
       "not-distributable": "This donation can no longer be handed out.",
       "not-withdrawable": "This donation can no longer be withdrawn.",
-      "not-holder": "Only the holder of the donation can do this."
+      "not-holder": "Only the holder of the donation can do this.",
+      "withdraw-received": "You received this donation: tell what became of it instead.",
+      "not-received": "This donation is yours: you can simply withdraw it.",
+      "loss-note-required": "Explain what happened."
     },
     "distribution": {
-      "category-mismatch": "This donation does not match this need."
+      "category-mismatch": "This donation does not match this need.",
+      "point-closed": "This help point is closed.",
+      "point-category-mismatch": "This help point does not give out this type of donation."
     },
     "distribution-point": {
       "not-manager": "Only the manager of this point can change it."
@@ -420,6 +482,20 @@
       "rejection-note-required": "Explain the rejection in the note.",
       "already-intermediary": "You already are an intermediary.",
       "already-pending": "An application is already under review."
+    },
+    "intermediary": {
+      "suspended": "Your access to donations is suspended. See the reason in the intermediary space.",
+      "allowance-reached": "You already have the maximum number of donations in progress. First tell what became of those you received.",
+      "allowance-out-of-range": "The maximum must be between 1 and 500.",
+      "already-suspended": "This intermediary is already suspended.",
+      "not-suspended": "This intermediary is not suspended.",
+      "self-management": "Another administrator must do this for you."
+    },
+    "abuse-report": {
+      "already-reported": "You already reported this. The team is looking into it.",
+      "no-one-to-report": "Nobody else is involved.",
+      "already-reviewed": "This report has already been handled.",
+      "self-review": "You cannot handle a report about yourself."
     }
   },
   "seo": {
@@ -427,5 +503,19 @@
     "points-title": "Find help: meals, shelter, care",
     "points": "Food banks, soup kitchens, community fridges, shelters and health centres near you: addresses, opening hours and directions. No account needed."
   },
-  "emergency": "Life in danger? First call"
+  "emergency": "Life in danger? First call",
+  "abuse": {
+    "action": "Report an abuse",
+    "intro": "A donation being sold, money being asked for… The team examines every report. The person will not be told it came from you.",
+    "reason-label": "Reason",
+    "reason": {
+      "Resale": "Resale or money asked for",
+      "FakeDistribution": "Donation never given out",
+      "Behaviour": "Inappropriate behaviour",
+      "Other": "Other"
+    },
+    "description": "What happened?",
+    "submit": "Send the report",
+    "done": "Report sent to the team. Thank you."
+  }
 }

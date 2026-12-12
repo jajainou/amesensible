@@ -24,4 +24,23 @@ public static class HelpDistribution
         offer.MarkDistributed(helper, soulInNeed.Id, needId, now);
         soulInNeed.FulfilNeed(needId, helper, now, offer.Id);
     }
+
+    /// <summary>
+    /// The offer is given through a PDD to people who are not followed individually. The point must be managed by
+    /// the holder, who thus answers for it; to supply the point of another INT, the offer is handed over to it.
+    /// </summary>
+    public static void DistributeAtPoint(Offer offer, DistributionPoint point, SensitiveSoul helper, DateTimeOffset now)
+    {
+        ArgumentNullException.ThrowIfNull(offer);
+        ArgumentNullException.ThrowIfNull(point);
+
+        if (!point.IsManagedBy(helper.Id))
+            throw new DomainForbiddenException("distribution-point.not-manager", "Only the manager of the distribution point can do this.");
+        if (!point.IsActive)
+            throw new DomainException("distribution.point-closed", "The distribution point is closed.");
+        if (!point.Categories.Contains(offer.Category))
+            throw new DomainException("distribution.point-category-mismatch", "The distribution point does not distribute this category of help.");
+
+        offer.MarkDistributedAtPoint(helper, point.Id, now);
+    }
 }

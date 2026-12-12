@@ -7,6 +7,21 @@
   @if (auth.isIntermediary()) {
     <section class="panel">
       <p>{{ 'intermediary.you-are' | translate }}</p>
+      @if (standing.value(); as s) {
+        @if (s.isSuspended) {
+          <p role="status">
+            <strong>{{ 'intermediary.suspended' | translate }}</strong>
+            {{ s.suspensionReason }}
+          </p>
+        } @else {
+          <p>
+            <strong>{{
+              'intermediary.allowance' | translate: { count: s.inHands, max: s.allowance }
+            }}</strong>
+          </p>
+          <p class="muted small">{{ 'intermediary.allowance-hint' | translate }}</p>
+        }
+      }
       <div class="row">
         <a class="btn btn-gold" routerLink="/offers">{{ 'intermediary.collect' | translate }}</a>
         <a class="btn btn-moss" routerLink="/distribution-points/new">{{

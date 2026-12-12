@@ -16,6 +16,15 @@ public interface IOfferRepository
     /// <summary>Offers the user gave, holds, reserved or handed over.</summary>
     Task<IReadOnlyList<Offer>> GetInvolvingAsync(string userId, CancellationToken cancellationToken = default);
 
+    /// <summary>Offers reserved at or before the threshold and still not handed over.</summary>
+    Task<IReadOnlyList<Offer>> GetReservedSinceAsync(DateTimeOffset threshold, int maxCount, CancellationToken cancellationToken = default);
+
+    /// <summary>Offers the user reserved and has not collected yet.</summary>
+    Task<IReadOnlyList<Offer>> GetReservedByAsync(string userId, CancellationToken cancellationToken = default);
+
+    /// <summary>What each INT did with the donations of others. The users without any activity are absent.</summary>
+    Task<IReadOnlyDictionary<string, IntermediaryActivity>> GetActivityAsync(IReadOnlyCollection<string> userIds, CancellationToken cancellationToken = default);
+
     Task<int> CountDistributedAsync(CancellationToken cancellationToken = default);
 
     void Add(Offer offer);

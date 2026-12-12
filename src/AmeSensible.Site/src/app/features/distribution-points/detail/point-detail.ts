@@ -1,4 +1,12 @@
-import { Component, computed, effect, inject, input, signal, ChangeDetectionStrategy } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
@@ -12,10 +20,11 @@ import { Icon } from '../../../shared/icon/icon';
 import { MapMarker, MapView } from '../../../shared/map/map-view';
 import { DirectionsUrlPipe } from '../../../shared/pipes/directions-url.pipe';
 import { LoadError } from '../../../shared/load-error/load-error';
+import { ReportAbuse } from '../../../shared/report-abuse/report-abuse';
 
 @Component({
   selector: 'ams-point-detail',
-  imports: [RouterLink, TranslatePipe, MapView, DirectionsUrlPipe, Icon, LoadError],
+  imports: [RouterLink, TranslatePipe, MapView, DirectionsUrlPipe, Icon, LoadError, ReportAbuse],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './point-detail.html',
 })

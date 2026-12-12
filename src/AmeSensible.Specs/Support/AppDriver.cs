@@ -87,6 +87,22 @@ public sealed class AppDriver : IDisposable
         }
     }
 
+    /// <summary>Same as <see cref="TrySend{T}"/>, for the requests without response.</summary>
+    public async Task TrySend(string? actorName, IRequest request)
+    {
+        LastError = null;
+        CurrentUser.Actor = actorName is null ? null : Actor(actorName);
+        await using var scope = _services.CreateAsyncScope();
+        try
+        {
+            await scope.ServiceProvider.GetRequiredService<ISender>().Send(request);
+        }
+        catch (Exception ex)
+        {
+            LastError = ex;
+        }
+    }
+
     /// <summary>Direct read access to the persisted state, for assertions that the API does not expose.</summary>
     public async Task<T> Inspect<T>(Func<AmeSensibleDbContext, Task<T>> query)
     {

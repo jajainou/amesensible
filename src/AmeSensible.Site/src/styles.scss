@@ -374,7 +374,8 @@ fieldset {
   color: var(--ink);
   cursor: pointer;
 
-  &[aria-pressed='true'] {
+  &[aria-pressed='true'],
+  &[aria-current='page'] {
     background: var(--ink);
     border-color: var(--ink);
     color: var(--paper);
@@ -731,7 +732,9 @@ a.item-title::after {
 .status-gone,
 .status-expired,
 .status-closed,
-.status-cancelled {
+.status-cancelled,
+.status-lost,
+.status-suspended {
   background: #eceef3;
   color: var(--slate);
 }

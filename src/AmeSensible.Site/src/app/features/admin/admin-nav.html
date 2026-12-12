@@ -1,0 +1,15 @@
+<nav class="chips" [attr.aria-label]="'nav.admin' | translate">
+  <a class="chip" routerLink="/admin/applications" routerLinkActive ariaCurrentWhenActive="page">{{
+    'admin.title' | translate
+  }}</a>
+  <a
+    class="chip"
+    routerLink="/admin/intermediaries"
+    routerLinkActive
+    ariaCurrentWhenActive="page"
+    >{{ 'admin.intermediaries.title' | translate }}</a
+  >
+  <a class="chip" routerLink="/admin/abuse-reports" routerLinkActive ariaCurrentWhenActive="page">{{
+    'admin.reports.title' | translate
+  }}</a>
+</nav>

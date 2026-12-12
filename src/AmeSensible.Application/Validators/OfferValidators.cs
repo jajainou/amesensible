@@ -37,6 +37,25 @@ public sealed class DistributeOfferCommandValidator : AbstractValidator<Distribu
     }
 }
 
+public sealed class DistributeOfferAtPointCommandValidator : AbstractValidator<DistributeOfferAtPointCommand>
+{
+    public DistributeOfferAtPointCommandValidator()
+    {
+        RuleFor(c => c.OfferId).IsId();
+        RuleFor(c => c.DistributionPointId).IsId();
+    }
+}
+
+public sealed class DeclareOfferLostCommandValidator : AbstractValidator<DeclareOfferLostCommand>
+{
+    public DeclareOfferLostCommandValidator()
+    {
+        RuleFor(c => c.OfferId).IsId();
+        RuleFor(c => c.Reason).IsInEnum();
+        RuleFor(c => c.Note).MaximumLength(Offer.LossNoteMaxLength);
+    }
+}
+
 public sealed class SearchOffersNearbyQueryValidator : AbstractValidator<SearchOffersNearbyQuery>
 {
     public SearchOffersNearbyQueryValidator()
