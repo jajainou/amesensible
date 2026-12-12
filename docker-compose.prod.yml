@@ -35,6 +35,8 @@ services:
       KC_HTTP_ENABLED: "true"
       KC_HTTP_RELATIVE_PATH: /auth
       KC_HOSTNAME: ${PUBLIC_URL:?set PUBLIC_URL in .env}/auth
+      # Address of the administration console, when it has its own (protected) one.
+      KC_HOSTNAME_ADMIN: ${KEYCLOAK_ADMIN_URL:-${PUBLIC_URL}/auth}
       KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
       KC_PROXY_HEADERS: xforwarded
       KC_HEALTH_ENABLED: "true"
