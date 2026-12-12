@@ -2,12 +2,24 @@
 # Démarre l'API .NET et le frontend Angular, et affiche leurs deux sorties
 # dans le même terminal, préfixées par [api] et [site]. Ctrl+C arrête les deux.
 # Les conteneurs PostgreSQL et Keycloak sont démarrés au besoin, et laissés actifs.
+# --phone : sert aussi l'app en HTTPS pour un téléphone du même réseau, préfixe [tel]
+#           (PHONE_IP=... pour imposer l'adresse du PC sur ce réseau).
 set -uo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1 # racine du dépôt
 
-api_color='' site_color='' warn_color='' reset=''
+phone=false
+case "${1:-}" in
+  '') ;;
+  --phone) phone=true ;;
+  *)
+    echo "Usage : $0 [--phone]" >&2
+    exit 2
+    ;;
+esac
+
+api_color='' site_color='' tel_color='' warn_color='' reset=''
 if [[ -t 1 && -z "${NO_COLOR:-}" ]]; then
-  api_color=$'\e[35m' site_color=$'\e[36m' warn_color=$'\e[33m' reset=$'\e[0m'
+  api_color=$'\e[35m' site_color=$'\e[36m' tel_color=$'\e[32m' warn_color=$'\e[33m' reset=$'\e[0m'
   # Les sorties passent par un pipe : forcer les couleurs de Node et de .NET.
   export FORCE_COLOR=1 DOTNET_SYSTEM_CONSOLE_ALLOW_ANSI_COLOR_REDIRECTION=1
 fi
@@ -56,6 +68,49 @@ start_infra() {
     wait_for Keycloak curl -fs http://localhost:8080/realms/amesensible
 }
 
+phone_port=4443
+
+# Prépare l'adresse, le certificat et, sous WSL, l'accès depuis le réseau local.
+prepare_phone() {
+  local system32=/mnt/c/Windows/System32 cert_dir=${XDG_CACHE_HOME:-$HOME/.cache}/amesensible
+  local wsl=false ip=${PHONE_IP:-}
+  grep -qi microsoft /proc/version && wsl=true
+  if [[ -z "$ip" ]] && $wsl; then
+    ip=$("$system32/WindowsPowerShell/v1.0/powershell.exe" -NoProfile -Command \
+      "(Get-NetIPConfiguration | Where-Object { \$_.IPv4DefaultGateway -and \$_.NetAdapter.Status -eq 'Up' } | Select-Object -First 1).IPv4Address.IPAddress" \
+      </dev/null 2>/dev/null | tr -d '\r')
+  elif [[ -z "$ip" ]]; then
+    ip=$(ip -4 route get 1.1.1.1 | sed -n 's/.* src \([0-9.]*\).*/\1/p')
+  fi
+  if [[ ! "$ip" =~ ^[0-9]+(\.[0-9]+){3}$ ]]; then
+    echo "${warn_color}Adresse du PC introuvable : relancer avec PHONE_IP=192.168.x.x${reset}" >&2
+    return 1
+  fi
+
+  # Certificat auto-signé, gardé hors du dépôt pour ne l'accepter qu'une fois sur le téléphone.
+  phone_cert=$cert_dir/phone-$ip
+  if ! openssl x509 -checkend 86400 -noout -in "$phone_cert.crt" >/dev/null 2>&1; then
+    mkdir -p "$cert_dir" &&
+      (umask 077 && openssl req -x509 -newkey rsa:2048 -nodes -days 365 -subj "/CN=$ip" \
+        -addext "subjectAltName=IP:$ip" -addext "extendedKeyUsage=serverAuth" \
+        -keyout "$phone_cert.key" -out "$phone_cert.crt" 2>/dev/null) || return 1
+  fi
+
+  phone_origin=https://$ip:$phone_port
+  phone_listen=$ip
+  if $wsl; then
+    phone_listen=127.0.0.1 # Windows relaie le réseau local vers WSL (portproxy).
+    if ! "$system32/netsh.exe" interface portproxy show v4tov4 </dev/null | tr -d '\r' |
+      grep -qE "^${ip//./\\.} +$phone_port +127\.0\.0\.1 +$phone_port *$"; then
+      cat <<EOF
+${warn_color}À faire une fois, dans un PowerShell administrateur, pour ouvrir l'accès au téléphone :${reset}
+  netsh interface portproxy add v4tov4 listenaddress=$ip listenport=$phone_port connectaddress=127.0.0.1 connectport=$phone_port
+  New-NetFirewallRule -DisplayName "AmeSensible dev" -Direction Inbound -Protocol TCP -LocalPort $phone_port -RemoteAddress LocalSubnet -Action Allow
+EOF
+    fi
+  fi
+}
+
 pids=()
 cleanup() {
   trap '' INT TERM HUP
@@ -78,6 +133,7 @@ trap 'exit 130' INT
 trap 'exit 143' TERM HUP
 
 start_infra || exit 1
+if $phone; then prepare_phone || exit 1; fi
 
 # Job control : chaque service a son propre groupe de processus, ce qui permet
 # d'arrêter aussi ses enfants (dotnet run -> API, npm -> ng).
@@ -86,10 +142,15 @@ run "${api_color}[api]${reset} " dotnet run --project src/AmeSensible.Api &
 pids+=($!)
 run "${site_color}[site]${reset}" start_site &
 pids+=($!)
+if $phone; then
+  run "${tel_color}[tel]${reset} " node src/phone-proxy.mjs \
+    "$phone_listen" "$phone_origin" "$phone_cert.key" "$phone_cert.crt" &
+  pids+=($!)
+fi
 set +m
 
-# Si l'un des deux s'arrête, arrêter l'autre.
+# Si l'un des services s'arrête, arrêter les autres.
 wait -n "${pids[@]}"
 status=$?
-echo "${warn_color}Un des deux services s'est arrêté (code $status), arrêt de l'autre.${reset}" >&2
+echo "${warn_color}Un des services s'est arrêté (code $status), arrêt des autres.${reset}" >&2
 exit "$status"
