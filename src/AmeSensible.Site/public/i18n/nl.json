@@ -97,17 +97,17 @@
     "report": {
       "action": "Een mens in nood melden",
       "title": "Een mens in nood melden",
-      "intro": "Geef aan waar de persoon is en wat ze nodig heeft. Het netwerk neemt het over.",
+      "intro": "Geef aan waar de persoon is en wat die nodig heeft. Het netwerk neemt het over.",
       "where": "Waar is de persoon?",
       "where-hint": "Alleen u en de helpers zien de exacte locatie.",
-      "needs": "Wat heeft ze nodig?",
+      "needs": "Wat heeft deze persoon nodig?",
       "need-detail": "Detail voor “{{category}}” (optioneel)",
-      "description": "Hoe herkent u haar? (optioneel)",
+      "description": "Hoe herkent u deze persoon? (optioneel)",
       "description-hint": "Nooit een naam of foto: bijvoorbeeld “man, rode rugzak, voor het station”.",
       "submit": "Melden",
       "done": "Melding naar het netwerk verstuurd.",
       "existing-title": "Hier is al iemand gemeld",
-      "existing-text": "Is het dezelfde persoon? U kunt haar noden aanvullen in plaats van een dubbele melding.",
+      "existing-text": "Is het dezelfde persoon? U kunt de noden aanvullen in plaats van een dubbele melding.",
       "same-person": "Het is deze persoon",
       "another-person": "Het is iemand anders: melden"
     },
@@ -129,7 +129,7 @@
       "absence-reported": "U meldde dat u deze persoon niet vond. Ziet u hem of haar terug, bevestig dan de aanwezigheid.",
       "move": "De persoon is verplaatst",
       "move-where": "Waar bevindt de persoon zich nu?",
-      "move-done": "Positie bijgewerkt."
+      "move-done": "Locatie bijgewerkt."
     },
     "need": {
       "status": {

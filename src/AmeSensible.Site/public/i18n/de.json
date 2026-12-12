@@ -127,9 +127,9 @@
       "absence": "Ich habe die Person nicht gefunden",
       "absence-done": "Danke. Findet sie auch jemand anderes nicht, wird die Meldung geschlossen.",
       "absence-reported": "Sie haben gemeldet, die Person nicht gefunden zu haben. Sehen Sie sie wieder, bestätigen Sie ihre Anwesenheit.",
-      "move": "Die Person ist umgezogen",
+      "move": "Die Person ist jetzt woanders",
       "move-where": "Wo ist die Person jetzt?",
-      "move-done": "Position aktualisiert."
+      "move-done": "Standort aktualisiert."
     },
     "need": {
       "status": {

@@ -1,6 +1,7 @@
 import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { errorInterceptor } from './error.interceptor';
 import { NotificationService } from './notification.service';
 
@@ -11,8 +12,17 @@ describe('errorInterceptor', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(withInterceptors([errorInterceptor])), provideHttpClientTesting()],
+      providers: [
+        provideHttpClient(withInterceptors([errorInterceptor])),
+        provideHttpClientTesting(),
+        provideTranslateService(),
+      ],
     });
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('fr', {
+      errors: { offer: { 'not-available': "Ce don n'est plus disponible." } },
+    });
+    translate.use('fr');
     http = TestBed.inject(HttpClient);
     backend = TestBed.inject(HttpTestingController);
     notifications = TestBed.inject(NotificationService);
@@ -24,7 +34,19 @@ describe('errorInterceptor', () => {
       .expectOne('/api/offers/1/reserve')
       .flush({ code: 'offer.not-available' }, { status: 422, statusText: 'Unprocessable Entity' });
 
-    expect(notifications.notifications()[0]).toMatchObject({ kind: 'error', message: 'errors.offer.not-available' });
+    expect(notifications.notifications()[0]).toMatchObject({
+      kind: 'error',
+      message: 'errors.offer.not-available',
+    });
+  });
+
+  it('never shows the raw key of a code without translation', () => {
+    http.post('/api/offers', {}).subscribe({ error: () => undefined });
+    backend
+      .expectOne('/api/offers')
+      .flush({ code: 'offer.brand-new-rule' }, { status: 422, statusText: 'Unprocessable Entity' });
+
+    expect(notifications.notifications()[0].message).toBe('errors.unexpected');
   });
 
   it('falls back on a message per HTTP status', () => {
