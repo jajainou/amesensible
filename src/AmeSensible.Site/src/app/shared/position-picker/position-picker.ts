@@ -1,6 +1,18 @@
-import { Component, computed, inject, input, model, ChangeDetectionStrategy } from '@angular/core';
+import {
+  Component,
+  computed,
+  inject,
+  input,
+  model,
+  signal,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { GeolocationService, Position } from '../../core/geo/geolocation.service';
+import {
+  GeolocationFailure,
+  GeolocationService,
+  Position,
+} from '../../core/geo/geolocation.service';
 import { MapMarker, MapView } from '../map/map-view';
 
 /** Chooses a position: the user's current position, or a point clicked on the map. */
@@ -22,7 +34,22 @@ export class PositionPicker {
     return position ? [{ id: 'picked', kind: 'pick', label: '', ...position }] : [];
   });
 
+  /** Shown only after the user asked for their position. */
+  protected readonly failure = signal<GeolocationFailure | null>(null);
+
   protected async useMyPosition(): Promise<void> {
-    this.position.set(await this.geolocation.locate());
+    this.failure.set(null);
+    const position = await this.geolocation.locate();
+    const failure = this.geolocation.failure();
+    this.failure.set(failure);
+    // Never pick the fallback position: the person would be reported at the wrong place.
+    if (!failure) {
+      this.position.set(position);
+    }
+  }
+
+  protected pick(position: Position): void {
+    this.failure.set(null);
+    this.position.set(position);
   }
 }

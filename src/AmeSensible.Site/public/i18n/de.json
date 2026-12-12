@@ -44,7 +44,12 @@
     "locating": "Standort wird ermittelt…",
     "selected": "Standort gewählt ✓",
     "pick-hint": "Oder tippen Sie auf die genaue Stelle der Karte.",
-    "map": "Karte zur Standortwahl"
+    "map": "Karte zur Standortwahl",
+    "failed": {
+      "denied": "Der Zugriff auf Ihren Standort wurde verweigert. Erlauben Sie ihn für diese Website in den Einstellungen des Telefons oder Browsers, laden Sie die Seite neu oder tippen Sie auf die Karte.",
+      "unavailable": "Ihr Standort wurde nicht gefunden. Prüfen Sie, ob die Ortung aktiviert ist, oder tippen Sie auf die Karte.",
+      "timeout": "Die Ortung dauert zu lange. Versuchen Sie es erneut oder tippen Sie auf die Karte."
+    }
   },
   "map": {
     "two-fingers": "Karte mit zwei Fingern verschieben"

@@ -44,7 +44,12 @@
     "locating": "Locatie zoeken…",
     "selected": "Locatie gekozen ✓",
     "pick-hint": "Of tik op de kaart op de juiste plek.",
-    "map": "Kaart om een locatie te kiezen"
+    "map": "Kaart om een locatie te kiezen",
+    "failed": {
+      "denied": "De toegang tot uw locatie is geweigerd. Sta die toe voor deze site in de instellingen van uw telefoon of browser, herlaad de pagina, of tik op de kaart.",
+      "unavailable": "Uw locatie is niet gevonden. Controleer of locatie aanstaat, of tik op de kaart.",
+      "timeout": "Het bepalen van uw locatie duurt te lang. Probeer opnieuw, of tik op de kaart."
+    }
   },
   "map": {
     "two-fingers": "Gebruik twee vingers om de kaart te verplaatsen"

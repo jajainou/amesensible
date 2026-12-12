@@ -1,12 +1,27 @@
 <div class="stack-sm">
   <div class="row">
-    <button type="button" class="btn btn-quiet" (click)="useMyPosition()" [disabled]="geolocation.locating()">
+    <button
+      type="button"
+      class="btn btn-quiet"
+      (click)="useMyPosition()"
+      [disabled]="geolocation.locating()"
+    >
       {{ (geolocation.locating() ? 'position.locating' : 'position.use-mine') | translate }}
     </button>
     @if (position(); as p) {
       <span class="muted">{{ 'position.selected' | translate }}</span>
     }
   </div>
+  @if (failure(); as reason) {
+    <p class="error" role="alert">{{ 'position.failed.' + reason | translate }}</p>
+  }
   <p class="muted small">{{ hint() | translate }}</p>
-  <ams-map [center]="center()" [markers]="markers()" [zoom]="16" [draggable]="true" [label]="'position.map' | translate" (picked)="position.set($event)" />
+  <ams-map
+    [center]="center()"
+    [markers]="markers()"
+    [zoom]="16"
+    [draggable]="true"
+    [label]="'position.map' | translate"
+    (picked)="pick($event)"
+  />
 </div>

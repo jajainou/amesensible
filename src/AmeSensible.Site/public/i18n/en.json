@@ -44,7 +44,12 @@
     "locating": "Locating…",
     "selected": "Position selected ✓",
     "pick-hint": "Or tap the map at the exact spot.",
-    "map": "Map to choose a position"
+    "map": "Map to choose a position",
+    "failed": {
+      "denied": "Location access is denied. Allow it for this site in your phone or browser settings, reload the page, or tap the map.",
+      "unavailable": "Your position could not be found. Check that location is turned on, or tap the map.",
+      "timeout": "Locating you is taking too long. Try again, or tap the map."
+    }
   },
   "map": {
     "two-fingers": "Use two fingers to move the map"

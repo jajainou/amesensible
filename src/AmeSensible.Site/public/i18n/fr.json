@@ -44,7 +44,12 @@
     "locating": "Localisation…",
     "selected": "Position choisie ✓",
     "pick-hint": "Ou touchez la carte à l'endroit exact.",
-    "map": "Carte pour choisir une position"
+    "map": "Carte pour choisir une position",
+    "failed": {
+      "denied": "La localisation est refusée. Autorisez-la pour ce site dans les réglages du téléphone ou du navigateur, rechargez la page, ou touchez la carte.",
+      "unavailable": "Votre position est introuvable. Vérifiez que la localisation est activée, ou touchez la carte.",
+      "timeout": "La localisation prend trop de temps. Réessayez, ou touchez la carte."
+    }
   },
   "map": {
     "two-fingers": "Utilisez deux doigts pour déplacer la carte"
