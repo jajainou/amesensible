@@ -99,5 +99,17 @@ services:
       - api
       - keycloak
 
+  # Cloudflare Tunnel: publishes "web" over HTTPS without opening any port on the server.
+  # Enabled by COMPOSE_PROFILES=tunnel in .env (see infra/server.sh tunnel).
+  cloudflared:
+    image: cloudflare/cloudflared:2026.2.0
+    profiles: [tunnel]
+    restart: unless-stopped
+    command: ["tunnel", "--no-autoupdate", "run"]
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}
+    depends_on:
+      - web
+
 volumes:
   postgres-data:

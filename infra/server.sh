@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+# Administration du serveur de production. Les secrets sont demandés au clavier, jamais en argument.
+#   infra/server.sh tunnel   enregistre le jeton du tunnel Cloudflare et le démarre
+#   infra/server.sh smtp     configure l'envoi des e-mails de Keycloak (validation, mot de passe oublié)
+#   infra/server.sh admin    crée un administrateur ÂmeSensible (double authentification obligatoire)
+set -euo pipefail
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+
+compose() { docker compose -f docker-compose.prod.yml "$@"; }
+kcadm() { compose exec -T keycloak /opt/keycloak/bin/kcadm.sh "$@"; }
+kc_login() {
+  # Le mot de passe est lu dans l'environnement du conteneur : il n'apparaît pas sur l'hôte.
+  compose exec -T keycloak sh -c 'KC_CLI_PASSWORD="$KC_BOOTSTRAP_ADMIN_PASSWORD" /opt/keycloak/bin/kcadm.sh config credentials \
+    --server http://localhost:8080/auth --realm master --user "$KC_BOOTSTRAP_ADMIN_USERNAME"' </dev/null 2>/dev/null
+}
+ask() { read -rp "$1 : " "$2"; }
+ask_secret() { read -rsp "$1 (la saisie reste invisible) : " "$2"; echo; }
+
+case "${1:-}" in
+  tunnel)
+    ask_secret 'Jeton du tunnel Cloudflare' token
+    # Accepte aussi la commande complète copiée depuis Cloudflare.
+    token=${token##* }
+    [[ "$token" =~ ^eyJ[A-Za-z0-9+/=_-]+$ ]] || { echo 'Jeton invalide : il commence par « eyJ ».' >&2; exit 1; }
+    umask 077
+    { grep -vE '^(COMPOSE_PROFILES|CLOUDFLARE_TUNNEL_TOKEN)=' .env || true
+      printf 'COMPOSE_PROFILES=tunnel\nCLOUDFLARE_TUNNEL_TOKEN=%s\n' "$token"; } >.env.new
+    mv .env.new .env
+    compose up -d --no-build cloudflared
+    sleep 6
+    if compose logs cloudflared 2>&1 | grep -q 'Registered tunnel connection'; then
+      echo 'Tunnel connecté.'
+    else
+      compose logs --tail 15 cloudflared
+      exit 1
+    fi
+    ;;
+  smtp)
+    ask 'Serveur SMTP' host
+    ask 'Port (587 = STARTTLS, 465 = SSL)' port
+    ask 'Identifiant' user
+    ask_secret 'Mot de passe' password
+    ask "Adresse d'expéditeur" from
+    kc_login
+    H=$host P=$port U=$user W=$password F=$from python3 -I -c '
+import json, os
+e = os.environ
+ssl = e["P"] == "465"
+print(json.dumps({"smtpServer": {"host": e["H"], "port": e["P"], "from": e["F"], "fromDisplayName": "ÂmeSensible",
+    "auth": "true", "user": e["U"], "password": e["W"], "ssl": str(ssl).lower(), "starttls": str(not ssl).lower()}}))' |
+      kcadm update realms/amesensible -f -
+    echo 'E-mails configurés.'
+    ;;
+  admin)
+    ask "Nom d'utilisateur" user
+    ask 'E-mail' email
+    kc_login
+    password=$(openssl rand -hex 12)
+    U=$user E=$email W=$password python3 -I -c '
+import json, os
+e = os.environ
+print(json.dumps({"username": e["U"], "email": e["E"], "emailVerified": True, "enabled": True,
+    "requiredActions": ["UPDATE_PASSWORD", "CONFIGURE_TOTP"],
+    "credentials": [{"type": "password", "value": e["W"], "temporary": True}]}))' |
+      kcadm create users -r amesensible -f -
+    kcadm add-roles -r amesensible --uusername "$user" --rolename admin </dev/null
+    echo "Mot de passe provisoire (à changer à la première connexion) : $password"
+    ;;
+  *)
+    sed -n '2,5s/^# \{0,1\}//p' "$0"
+    exit 2
+    ;;
+esac
