@@ -183,6 +183,11 @@
             </li>
           }
         </ul>
+        <div class="row">
+          <a class="btn btn-quiet" routerLink="/distribution-points/new">{{
+            'points.declare' | translate
+          }}</a>
+        </div>
       } @else if (points.error()) {
         <ams-load-error [resource]="points" />
       } @else if (!points.isLoading()) {

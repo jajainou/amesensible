@@ -87,4 +87,34 @@ describe('MyActivity', () => {
     expect(todo[2]).toContain('offers.hand-over');
     expect(element.querySelector('.thanks')?.textContent).toContain('activity.impact.one');
   });
+
+  it('lets an intermediary who already has help points declare another one', async () => {
+    TestBed.configureTestingModule({
+      imports: [MyActivity],
+      providers: [
+        provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideTranslateService(),
+        {
+          provide: AuthService,
+          useValue: { isIntermediary: signal(true), displayName: signal('asso') },
+        },
+      ],
+    });
+    const fixture = TestBed.createComponent(MyActivity);
+    fixture.detectChanges();
+    const backend = TestBed.inject(HttpTestingController);
+    backend.expectOne('/api/souls-in-need/mine').flush([]);
+    backend.expectOne('/api/offers/mine').flush([]);
+    backend
+      .expectOne('/api/distribution-points/mine')
+      .flush([{ id: 7, name: 'Resto du Sablon', isActive: true }]);
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.textContent).toContain('Resto du Sablon');
+    expect(element.querySelectorAll('a[href="/distribution-points/new"]').length).toBe(1);
+  });
 });

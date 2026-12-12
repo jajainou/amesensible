@@ -3,6 +3,8 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { provideTranslateService } from '@ngx-translate/core';
+import { signal } from '@angular/core';
+import { AuthService } from '../../core/auth/auth.service';
 import { Home } from './home';
 
 describe('Home', () => {
@@ -14,6 +16,7 @@ describe('Home', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideTranslateService(),
+        { provide: AuthService, useValue: { isIntermediary: signal(false) } },
       ],
     });
     const fixture = TestBed.createComponent(Home);
@@ -33,5 +36,26 @@ describe('Home', () => {
     );
     expect(element.querySelector('a[href="tel:112"]')).not.toBeNull();
     expect(element.querySelector('.impact')).not.toBeNull();
+  });
+
+  it.each([
+    [false, 'home.intermediary-link'],
+    [true, 'intermediary.space'],
+  ])('links to the intermediary page (already intermediary: %s)', (isIntermediary, label) => {
+    TestBed.configureTestingModule({
+      imports: [Home],
+      providers: [
+        provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideTranslateService(),
+        { provide: AuthService, useValue: { isIntermediary: signal(isIntermediary) } },
+      ],
+    });
+    const fixture = TestBed.createComponent(Home);
+    fixture.detectChanges();
+
+    const link = (fixture.nativeElement as HTMLElement).querySelector('a[href="/intermediary"]');
+    expect(link?.textContent).toBe(label);
   });
 });

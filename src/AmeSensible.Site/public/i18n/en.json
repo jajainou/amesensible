@@ -327,6 +327,7 @@
   },
   "intermediary": {
     "title": "Become an intermediary",
+    "space": "Intermediary area",
     "intro": "Intermediaries (individuals, companies, charities) collect donations, redistribute them and manage help points. Every application is checked by the team.",
     "you-are": "You are an intermediary. Thank you for your commitment.",
     "collect": "Collect donations",

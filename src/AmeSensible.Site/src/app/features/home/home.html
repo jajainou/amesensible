@@ -41,6 +41,10 @@
 }
 
 <p class="muted">
-  {{ 'home.intermediary' | translate }}
-  <a routerLink="/intermediary">{{ 'home.intermediary-link' | translate }}</a>
+  @if (auth.isIntermediary()) {
+    <a routerLink="/intermediary">{{ 'intermediary.space' | translate }}</a>
+  } @else {
+    {{ 'home.intermediary' | translate }}
+    <a routerLink="/intermediary">{{ 'home.intermediary-link' | translate }}</a>
+  }
 </p>

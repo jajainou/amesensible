@@ -327,6 +327,7 @@
   },
   "intermediary": {
     "title": "Vermittler werden",
+    "space": "Vermittlerbereich",
     "intro": "Vermittler (Privatpersonen, Unternehmen, Vereine) holen Spenden ab, verteilen sie und verwalten Hilfestellen. Jeder Antrag wird vom Team geprüft.",
     "you-are": "Sie sind Vermittler. Danke für Ihr Engagement.",
     "collect": "Spenden abholen",

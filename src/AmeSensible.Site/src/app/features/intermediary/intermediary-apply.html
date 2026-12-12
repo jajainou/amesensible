@@ -1,6 +1,6 @@
 <div class="stack">
   <header class="page-head">
-    <h1>{{ 'intermediary.title' | translate }}</h1>
+    <h1>{{ (auth.isIntermediary() ? 'intermediary.space' : 'intermediary.title') | translate }}</h1>
     <p class="muted">{{ 'intermediary.intro' | translate }}</p>
   </header>
 

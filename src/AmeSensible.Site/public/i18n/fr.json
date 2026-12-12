@@ -327,6 +327,7 @@
   },
   "intermediary": {
     "title": "Devenir intermédiaire",
+    "space": "Espace intermédiaire",
     "intro": "Les intermédiaires (particuliers, entreprises, associations) récupèrent les dons, les redistribuent et gèrent des points d'aide. Chaque demande est vérifiée par l'équipe.",
     "you-are": "Vous êtes intermédiaire. Merci pour votre engagement.",
     "collect": "Récupérer des dons",

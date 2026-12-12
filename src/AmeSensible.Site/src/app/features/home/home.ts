@@ -5,6 +5,7 @@ import { Icon, IconName } from '../../shared/icon/icon';
 import { Emergency } from '../../shared/emergency/emergency';
 import { apiResource } from '../../core/api/api-resource';
 import { StatsApi } from '../../core/api/stats.api';
+import { AuthService } from '../../core/auth/auth.service';
 
 @Component({
   selector: 'ams-home',
@@ -15,6 +16,7 @@ import { StatsApi } from '../../core/api/stats.api';
 })
 export class Home {
   private readonly statsApi = inject(StatsApi);
+  protected readonly auth = inject(AuthService);
 
   /** Those who need help come first: they have the least time to search. */
   protected readonly doors: { key: string; link: string; icon: IconName }[] = [

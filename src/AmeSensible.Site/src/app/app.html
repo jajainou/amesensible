@@ -19,6 +19,11 @@
         'nav.admin' | translate
       }}</a>
     }
+    @if (auth.authenticated() && !auth.isIntermediary()) {
+      <a routerLink="/intermediary" routerLinkActive="active">{{
+        'home.intermediary-link' | translate
+      }}</a>
+    }
   </nav>
 
   <button
@@ -39,6 +44,11 @@
     @if (auth.isAdmin()) {
       <a class="menu-link" routerLink="/admin/applications" routerLinkActive="active">{{
         'nav.admin' | translate
+      }}</a>
+    }
+    @if (auth.authenticated() && !auth.isIntermediary()) {
+      <a class="menu-link" routerLink="/intermediary" routerLinkActive="active">{{
+        'home.intermediary-link' | translate
       }}</a>
     }
     <label class="visually-hidden" for="language">{{ 'nav.language' | translate }}</label>
