@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 import { toParams } from './http-params';
 import { NearbySearch, Offer, OfferLossReason, PublishOffer, SoulInNeed } from './models';
 
-export type OfferAction = 'reserve' | 'cancel-reservation' | 'hand-over' | 'withdraw';
+export type OfferAction = 'reserve' | 'cancel-reservation' | 'withdraw';
 
 @Injectable({ providedIn: 'root' })
 export class OffersApi {
@@ -29,6 +29,11 @@ export class OffersApi {
 
   act(id: number, action: OfferAction): Observable<Offer> {
     return this.http.post<Offer>(`${this.base}/${id}/${action}`, {});
+  }
+
+  /** With the code given by the intermediary. */
+  handOver(id: number, code: string): Observable<Offer> {
+    return this.http.post<Offer>(`${this.base}/${id}/hand-over`, { code });
   }
 
   republish(id: number, latitude: number, longitude: number): Observable<Offer> {

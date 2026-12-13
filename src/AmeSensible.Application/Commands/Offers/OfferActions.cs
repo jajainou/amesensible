@@ -14,8 +14,8 @@ public sealed record ReserveOfferCommand(long OfferId) : IRequest<OfferDto>;
 /// <summary>The INT who reserved the offer, or its holder, cancels the reservation.</summary>
 public sealed record CancelOfferReservationCommand(long OfferId) : IRequest<OfferDto>;
 
-/// <summary>The holder confirms the offer has been handed over to the INT who reserved it.</summary>
-public sealed record HandOverOfferCommand(long OfferId) : IRequest<OfferDto>;
+/// <summary>The holder confirms the handover with the code given by the INT who reserved the offer.</summary>
+public sealed record HandOverOfferCommand(long OfferId, string Code) : IRequest<OfferDto>;
 
 /// <summary>An INT publishes again an offer it holds so that another INT can collect it.</summary>
 public sealed record RepublishOfferCommand(long OfferId, double Latitude, double Longitude) : IRequest<OfferDto>;
@@ -56,7 +56,7 @@ public sealed class OfferActionsHandler(
         Execute(request.OfferId, (o, user, now) => o.CancelReservation(user, now), cancellationToken);
 
     public Task<OfferDto> Handle(HandOverOfferCommand request, CancellationToken cancellationToken) =>
-        Execute(request.OfferId, (o, user, now) => o.HandOver(user, now), cancellationToken);
+        Execute(request.OfferId, (o, user, now) => o.HandOver(user, request.Code, now), cancellationToken);
 
     public Task<OfferDto> Handle(RepublishOfferCommand request, CancellationToken cancellationToken) =>
         Execute(request.OfferId,

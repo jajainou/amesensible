@@ -27,6 +27,16 @@ public sealed class RepublishOfferCommandValidator : AbstractValidator<Republish
     }
 }
 
+public sealed class HandOverOfferCommandValidator : AbstractValidator<HandOverOfferCommand>
+{
+    public HandOverOfferCommandValidator()
+    {
+        RuleFor(c => c.OfferId).IsId();
+        // Longer than the code, to accept spaces.
+        RuleFor(c => c.Code).NotEmpty().MaximumLength(2 * Offer.HandoverCodeLength);
+    }
+}
+
 public sealed class DistributeOfferCommandValidator : AbstractValidator<DistributeOfferCommand>
 {
     public DistributeOfferCommandValidator()

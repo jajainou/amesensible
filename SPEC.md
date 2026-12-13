@@ -186,7 +186,7 @@ sequenceDiagram
     Note over Offer: Status=Available
     INT->>Offer: Reserve()
     Note over Offer: Status=Reserved<br/>INT voit la position exacte
-    AS->>Offer: HandOver()
+    AS->>Offer: HandOver(code donné par l'INT)
     Note over Offer: Status=InStock chez INT<br/>position de retrait effacée
     INT->>HelpDistribution: Distribute(offre, besoin)
     HelpDistribution->>Offer: MarkDistributed()
@@ -217,7 +217,7 @@ sequenceDiagram
     Note over Offer: Status=Available
     INT2->>Offer: Reserve()
     Note over Offer: Status=Reserved
-    INT1->>Offer: HandOver()
+    INT1->>Offer: HandOver(code donné par INT B)
     Note over Offer: Status=InStock chez INT B
     Note over Offer: Handovers=[A→B] (historique complet)
     INT2->>Offer: Distribute(besoin)
@@ -310,6 +310,7 @@ Les contrôles portent sur l'INT ; rien n'est demandé à l'AB.
 | Charte | Acceptée à la candidature, ou avant la première réservation pour les INT plus anciens. Sans elle, pas de réservation. Une épicerie sociale acceptée par un admin peut demander une petite participation sans profit, annoncée dans sa demande et sur son PDD |
 | Médicaments | Ne peuvent être ni donnés, ni réservés, ni republiés. Le besoin reste signalable |
 | Réservation | 72 h, puis le don redevient disponible |
+| Remise | Confirmée par le détenteur avec le code à 6 chiffres que lui donne l'INT. Seul l'INT voit ce code ; 30 essais par heure au plus |
 | Don reçu | Ne peut plus être retiré : distribué (AB ou PDD), republié, ou perdu avec un motif visible du donateur |
 | Signalement d'abus | Sur un don ou un PDD, par tout membre qui le voit. Aucun effet automatique ; auteur connu des seuls admins |
 | Suspension d'un INT | Par un admin, avec motif. Bloque les réservations et libère celles en cours ; l'INT peut toujours écouler son stock |

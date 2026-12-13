@@ -1,3 +1,5 @@
+using System.Globalization;
+using System.Security.Cryptography;
 using AmeSensible.Domain.Entities;
 using AmeSensible.Domain.Exceptions;
 using AmeSensible.Domain.ValueObjects;
@@ -18,6 +20,7 @@ public sealed class Offer : AggregateRoot
     public const int TitleMaxLength = 120;
     public const int DescriptionMaxLength = 1000;
     public const int LossNoteMaxLength = 500;
+    public const int HandoverCodeLength = 6;
 
     /// <summary>A reservation not followed by a handover within this period is released.</summary>
     public static readonly TimeSpan ReservationDuration = TimeSpan.FromHours(72);
@@ -59,6 +62,12 @@ public sealed class Offer : AggregateRoot
     public SensitiveSoul? ReservedBy { get; private set; }
     public DateTimeOffset? ReservedAt { get; private set; }
     public DateTimeOffset? ReservedUntil => ReservedAt + ReservationDuration;
+
+    /// <summary>
+    /// Only shown to the INT who reserved the offer, who gives it to the holder when receiving the offer: both sides
+    /// thus confirm the handover, without asking anything to the Souls In Need.
+    /// </summary>
+    public string? HandoverCode { get; private set; }
 
     /// <summary>When the current holder received the offer. <c>null</c> while the donor holds it.</summary>
     public DateTimeOffset? ReceivedAt { get; private set; }
@@ -111,6 +120,7 @@ public sealed class Offer : AggregateRoot
         Status = OfferStatus.Reserved;
         ReservedBy = intermediary;
         ReservedAt = now;
+        HandoverCode = RandomNumberGenerator.GetInt32(1_000_000).ToString("D6", CultureInfo.InvariantCulture);
         UpdatedAt = now;
     }
 
@@ -141,20 +151,24 @@ public sealed class Offer : AggregateRoot
         Status = OfferStatus.Available;
         ReservedBy = null;
         ReservedAt = null;
+        HandoverCode = null;
         UpdatedAt = now;
     }
 
-    /// <summary>The holder confirms the offer has been handed over to the INT who reserved it.</summary>
-    public void HandOver(SensitiveSoul actor, DateTimeOffset now)
+    /// <summary>The holder confirms the handover with the code given by the INT who reserved the offer.</summary>
+    public void HandOver(SensitiveSoul actor, string code, DateTimeOffset now)
     {
         EnsureStatus(OfferStatus.Reserved, "offer.not-reserved", "This offer is not reserved.");
         EnsureHolder(actor);
+        if (string.Concat((code ?? "").Where(c => !char.IsWhiteSpace(c))) != HandoverCode)
+            throw new DomainException("offer.handover-code-invalid", "The handover code is wrong.");
 
         _handovers.Add(new OfferHandover(Holder, ReservedBy!, now));
         Holder = ReservedBy!;
         ReceivedAt = now;
         ReservedBy = null;
         ReservedAt = null;
+        HandoverCode = null;
         PickupPosition = null;
         PublicPosition = null;
         Status = OfferStatus.InStock;

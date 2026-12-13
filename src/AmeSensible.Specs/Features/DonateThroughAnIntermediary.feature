@@ -34,3 +34,15 @@ Scenario: The offers matching a need are suggested
 	Given "Carol" reported a Soul In Need at latitude 50.851 and longitude 4.352 needing "Food"
 	When "Restos" looks for offers matching the "Food" need within 5000 meters
 	Then the offer "Pasta 5 kg" is suggested
+
+# Handover code
+
+Scenario: Only the intermediary knows the code which confirms the handover
+	When "Restos" reserves the offer "Pasta 5 kg"
+	Then only "Restos" sees the handover code of the offer "Pasta 5 kg", not "Alice"
+
+Scenario: A donor cannot declare a handover which did not happen
+	Given "Restos" reserves the offer "Pasta 5 kg"
+	When "Alice" hands the offer "Pasta 5 kg" over with a wrong code
+	Then the request is rejected by a business rule
+	And the offer "Pasta 5 kg" is still "Reserved"

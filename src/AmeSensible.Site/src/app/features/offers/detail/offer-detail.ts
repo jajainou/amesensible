@@ -184,6 +184,13 @@ export class OfferDetail {
     await this.act('reserve');
   }
 
+  protected async handOver(event: Event, code: string): Promise<void> {
+    event.preventDefault();
+    if (code.trim()) {
+      await this.run(this.api.handOver(Number(this.id()), code.trim()), 'offers.hand-over-done');
+    }
+  }
+
   protected act(action: OfferAction): Promise<void> {
     return this.run(this.api.act(Number(this.id()), action), `offers.${action}-done`);
   }

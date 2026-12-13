@@ -281,7 +281,12 @@
       "lost": "{{name}} received your donation on {{when}} but could not give it out.",
       "overdue": "We have asked the intermediary for news. If something seems wrong to you, report it."
     },
-    "mark-tip": "Against resale: remove the price tag and, if possible, write “Donation, not for sale” on the packaging."
+    "mark-tip": "Against resale: remove the price tag and, if possible, write “Donation, not for sale” on the packaging.",
+    "code": {
+      "label": "Handover code",
+      "ask": "Ask {{name}} for this code before you let the donation go.",
+      "give": "Give it to {{name}} once you have the donation in your hands, not before."
+    }
   },
   "points": {
     "nearby": {
@@ -367,7 +372,8 @@
         "one": "1 intermediary to check",
         "other": "{{count}} intermediaries to check"
       }
-    }
+    },
+    "enter-code": "Enter the handover code"
   },
   "intermediary": {
     "title": "Become an intermediary",
@@ -505,7 +511,8 @@
       "withdraw-received": "You received this donation: tell what became of it instead.",
       "not-received": "This donation is yours: you can simply withdraw it.",
       "loss-note-required": "Explain what happened.",
-      "medicine-refused": "Medicine cannot be donated here. Take it back to a pharmacy."
+      "medicine-refused": "Medicine cannot be donated here. Take it back to a pharmacy.",
+      "handover-code-invalid": "This code is wrong. Ask the intermediary who collects the donation."
     },
     "distribution": {
       "category-mismatch": "This donation does not match this need.",

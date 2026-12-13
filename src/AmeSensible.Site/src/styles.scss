@@ -808,3 +808,9 @@ a.item-title::after {
   height: 2.75rem;
   line-height: 2.75rem;
 }
+
+/* Read aloud or shown to the donor */
+.handover-code {
+  font-size: 1.6rem;
+  letter-spacing: 0.2em;
+}

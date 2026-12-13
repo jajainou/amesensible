@@ -28,14 +28,32 @@ public sealed class OfferSteps(AppDriver driver, ScenarioState state)
     public Task WhenReserves(string actor, string title) => TryAct(actor, title, new ReserveOfferCommand(Offer(title).Id));
 
     [When(@"""(.*)"" hands the offer ""(.*)"" over")]
-    public Task WhenHandsOver(string actor, string title) => TryAct(actor, title, new HandOverOfferCommand(Offer(title).Id));
+    public Task WhenHandsOver(string actor, string title) => 
+        // The code given by the intermediary who reserved the offer.
+        TryAct(actor, title, new HandOverOfferCommand(Offer(title).Id, Offer(title).HandoverCode ?? "000000"));
+
+    [When(@"""(.*)"" hands the offer ""(.*)"" over with a wrong code")]
+    public Task WhenHandsOverWithWrongCode(string actor, string title)
+    {
+        var wrong = Offer(title).HandoverCode == "123456" ? "654321" : "123456";
+        return TryAct(actor, title, new HandOverOfferCommand(Offer(title).Id, wrong));
+    }
+
+    [Then(@"only ""(.*)"" sees the handover code of the offer ""(.*)"", not ""(.*)""")]
+    public async Task ThenOnlySeesCode(string intermediary, string title, string other)
+    {
+        var id = Offer(title).Id;
+        Assert.MatchesRegex(@"^\d{6}$", (await driver.Send(intermediary, new GetOfferQuery(id))).HandoverCode);
+        Assert.IsNull((await driver.Send(other, new GetOfferQuery(id))).HandoverCode);
+        Assert.IsNull((await driver.Send(AppDriver.Moderator, new GetOfferQuery(id))).HandoverCode);
+    }
 
     [Given(@"""(.*)"" collected the offer ""(.*)""")]
     public async Task GivenCollected(string intermediary, string title)
     {
         var holder = Offer(title).HolderName;
         state.Offers[title] = await driver.Send(intermediary, new ReserveOfferCommand(Offer(title).Id));
-        state.Offers[title] = await driver.Send(holder, new HandOverOfferCommand(Offer(title).Id));
+        state.Offers[title] = await driver.Send(holder, new HandOverOfferCommand(Offer(title).Id, Offer(title).HandoverCode!));
     }
 
     [When(@"""(.*)"" republishes the offer ""(.*)"" at latitude " + Number + " and longitude " + Number)]

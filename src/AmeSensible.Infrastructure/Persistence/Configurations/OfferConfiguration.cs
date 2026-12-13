@@ -19,6 +19,7 @@ internal sealed class OfferConfiguration : IEntityTypeConfiguration<Offer>
         builder.Property(o => o.Title).HasMaxLength(Offer.TitleMaxLength).IsRequired();
         builder.Property(o => o.Description).HasMaxLength(Offer.DescriptionMaxLength);
         builder.Property(o => o.LossReason).HasConversion<string>().HasMaxLength(20);
+        builder.Property(o => o.HandoverCode).HasMaxLength(Offer.HandoverCodeLength);
         builder.Property(o => o.LossNote).HasMaxLength(Offer.LossNoteMaxLength);
         builder.HasIndex(o => new { o.Status, o.Category });
 

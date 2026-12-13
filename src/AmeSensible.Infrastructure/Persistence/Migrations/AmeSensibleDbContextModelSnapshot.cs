@@ -458,6 +458,11 @@ namespace AmeSensible.Infrastructure.Persistence.Migrations
                         .HasColumnType("bigint")
                         .HasColumnName("distributed_to_soul_in_need_id");
 
+                    b.Property<string>("HandoverCode")
+                        .HasMaxLength(6)
+                        .HasColumnType("character varying(6)")
+                        .HasColumnName("handover_code");
+
                     b.Property<string>("LossNote")
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)")

@@ -74,6 +74,16 @@
           </p>
         }
 
+        @if (o.handoverCode) {
+          <div class="panel">
+            <p>
+              {{ 'offers.code.label' | translate }} :
+              <strong class="handover-code">{{ o.handoverCode }}</strong>
+            </p>
+            <p class="muted small">{{ 'offers.code.give' | translate: { name: o.holderName } }}</p>
+          </div>
+        }
+
         <div class="row">
           @if (canReserve()) {
             <button type="button" class="btn btn-gold" [disabled]="busy()" (click)="reserve()">
@@ -81,14 +91,25 @@
             </button>
           }
           @if (o.status === 'Reserved' && o.heldByMe) {
-            <button
-              type="button"
-              class="btn btn-moss"
-              [disabled]="busy()"
-              (click)="act('hand-over')"
-            >
-              {{ 'offers.hand-over' | translate }}
-            </button>
+            <form class="panel stack-sm" (submit)="handOver($event, code.value)">
+              <div class="field">
+                <label for="handover-code">{{ 'offers.code.label' | translate }}</label>
+                <input
+                  #code
+                  id="handover-code"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  maxlength="12"
+                  required
+                />
+                <span class="hint">{{
+                  'offers.code.ask' | translate: { name: o.reservedByName }
+                }}</span>
+              </div>
+              <button type="submit" class="btn btn-moss" [disabled]="busy()">
+                {{ 'offers.hand-over' | translate }}
+              </button>
+            </form>
           }
           @if (o.status === 'Reserved' && (o.heldByMe || o.reservedByMe)) {
             <button

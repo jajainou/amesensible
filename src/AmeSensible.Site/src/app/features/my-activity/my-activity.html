@@ -80,9 +80,9 @@
               }}</span>
             </div>
           </div>
-          <button type="button" class="btn btn-gold" [disabled]="busy()" (click)="handOver(o)">
-            {{ 'offers.hand-over' | translate }}
-          </button>
+          <a class="btn btn-gold" [routerLink]="['/offers', o.id]">{{
+            'activity.enter-code' | translate
+          }}</a>
         </li>
       }
       @for (o of toCollect(); track o.id) {

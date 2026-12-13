@@ -126,6 +126,8 @@ export interface Offer {
   reservedUntil: string | null;
   createdAt: string;
   updatedAt: string;
+  /** Only for the intermediary who reserved it, who gives it to the holder when receiving the offer. */
+  handoverCode: string | null;
   /** When its current holder received it (null while the donor holds it). */
   receivedAt: string | null;
   /** When its holder is reminded to tell what became of it. */

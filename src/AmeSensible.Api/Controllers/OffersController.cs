@@ -49,8 +49,9 @@ public sealed class OffersController(ISender sender) : ControllerBase
         sender.Send(new CancelOfferReservationCommand(id), cancellationToken);
 
     [HttpPost("{id:long}/hand-over")]
-    public Task<OfferDto> HandOver(long id, CancellationToken cancellationToken) =>
-        sender.Send(new HandOverOfferCommand(id), cancellationToken);
+    [EnableRateLimiting(RateLimits.HandOver)]
+    public Task<OfferDto> HandOver(long id, [FromBody] HandOverInput input, CancellationToken cancellationToken) =>
+        sender.Send(new HandOverOfferCommand(id, input.Code ?? ""), cancellationToken);
 
     [HttpPost("{id:long}/republish")]
     public Task<OfferDto> Republish(long id, [FromBody] PositionInput position, CancellationToken cancellationToken) =>
@@ -84,6 +85,8 @@ public sealed class OffersController(ISender sender) : ControllerBase
         [FromQuery] int distanceInMeters = SearchLimits.DefaultDistanceInMeters,
         CancellationToken cancellationToken = default) =>
         sender.Send(new GetMatchingNeedsForOfferQuery(id, latitude, longitude, distanceInMeters), cancellationToken);
+
+    public sealed record HandOverInput(string? Code);
 
     public sealed record PositionInput(double Latitude, double Longitude);
 

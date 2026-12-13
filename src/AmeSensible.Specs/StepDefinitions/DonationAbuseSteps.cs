@@ -214,8 +214,8 @@ public sealed class DonationAbuseSteps(AppDriver driver, ScenarioState state)
     private async Task<long> Collect(string intermediary)
     {
         var id = await Publish(Donor);
-        await driver.Send(intermediary, new ReserveOfferCommand(id));
-        await driver.Send(Donor, new HandOverOfferCommand(id));
+        var reserved = await driver.Send(intermediary, new ReserveOfferCommand(id));
+        await driver.Send(Donor, new HandOverOfferCommand(id, reserved.HandoverCode!));
         return id;
     }
 

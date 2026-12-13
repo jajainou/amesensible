@@ -281,7 +281,12 @@
       "lost": "{{name}} hat Ihre Spende am {{when}} erhalten, konnte sie aber nicht verteilen.",
       "overdue": "Wir haben beim Vermittler nachgefragt. Wenn Ihnen etwas ungewöhnlich vorkommt, melden Sie es."
     },
-    "mark-tip": "Gegen Weiterverkauf: Entfernen Sie das Preisschild und schreiben Sie möglichst „Spende, unverkäuflich“ auf die Verpackung."
+    "mark-tip": "Gegen Weiterverkauf: Entfernen Sie das Preisschild und schreiben Sie möglichst „Spende, unverkäuflich“ auf die Verpackung.",
+    "code": {
+      "label": "Übergabecode",
+      "ask": "Fragen Sie {{name}} nach diesem Code, bevor Sie die Spende mitgeben.",
+      "give": "Geben Sie ihn {{name}} erst, wenn Sie die Spende in den Händen halten."
+    }
   },
   "points": {
     "nearby": {
@@ -367,7 +372,8 @@
         "one": "1 Vermittler zu überprüfen",
         "other": "{{count}} Vermittler zu überprüfen"
       }
-    }
+    },
+    "enter-code": "Übergabecode eingeben"
   },
   "intermediary": {
     "title": "Vermittler werden",
@@ -505,7 +511,8 @@
       "withdraw-received": "Sie haben diese Spende erhalten: Teilen Sie stattdessen mit, was daraus wurde.",
       "not-received": "Das ist Ihre eigene Spende: Sie können sie einfach zurückziehen.",
       "loss-note-required": "Erklären Sie, was passiert ist.",
-      "medicine-refused": "Medikamente können hier nicht gespendet werden. Fragen Sie Ihre Apotheke nach der Entsorgung."
+      "medicine-refused": "Medikamente können hier nicht gespendet werden. Fragen Sie Ihre Apotheke nach der Entsorgung.",
+      "handover-code-invalid": "Dieser Code stimmt nicht. Fragen Sie den Vermittler, der die Spende abholt."
     },
     "distribution": {
       "category-mismatch": "Diese Spende passt nicht zu diesem Bedarf.",

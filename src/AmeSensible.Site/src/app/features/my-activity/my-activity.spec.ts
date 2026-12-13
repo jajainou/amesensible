@@ -96,7 +96,7 @@ describe('MyActivity', () => {
     expect(todo.length).toBe(3);
     expect(todo[0]).toContain('soul 2');
     expect(todo[1]).toContain('soul 1');
-    expect(todo[2]).toContain('offers.hand-over');
+    expect(todo[2]).toContain('activity.enter-code');
     expect(element.querySelector('.thanks')?.textContent).toContain('activity.impact.one');
   });
 

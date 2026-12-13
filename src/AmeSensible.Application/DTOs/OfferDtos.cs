@@ -19,6 +19,7 @@ public sealed record OfferDto(
     string? ReservedByName,
     bool ReservedByMe,
     DateTimeOffset? ReservedUntil,
+    string? HandoverCode,
     DateTimeOffset? ReceivedAt,
     DateTimeOffset? NewsExpectedAt,
     DateTimeOffset CreatedAt,
@@ -54,6 +55,8 @@ public sealed record OfferDto(
             offer.ReservedBy?.DisplayName,
             viewerId is not null && (offer.ReservedBy?.Is(viewerId) ?? false),
             offer.ReservedUntil,
+            // Not even for the holder or the administrators: it proves that the intermediary received the offer.
+            viewerId is not null && (offer.ReservedBy?.Is(viewerId) ?? false) ? offer.HandoverCode : null,
             involved ? offer.ReceivedAt : null,
             involved ? offer.NewsExpectedAt : null,
             offer.CreatedAt,

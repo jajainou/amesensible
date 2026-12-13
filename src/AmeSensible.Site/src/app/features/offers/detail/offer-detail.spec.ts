@@ -108,4 +108,16 @@ describe('OfferDetail', () => {
     await fixture.whenStable();
     backend.expectOne('/api/offers/5/reserve');
   });
+
+  it('confirms the handover with the code given by the intermediary', async () => {
+    const { element, backend, button } = await render(
+      offer({ status: 'Reserved', reservedByName: 'Restos', handovers: [] }),
+    );
+
+    element.querySelector<HTMLInputElement>('#handover-code')!.value = '012 345';
+    button('offers.hand-over')!.click();
+
+    const request = backend.expectOne('/api/offers/5/hand-over');
+    expect(request.request.body).toEqual({ code: '012 345' });
+  });
 });

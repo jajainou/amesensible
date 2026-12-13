@@ -7,7 +7,7 @@ import { AbuseReportsApi } from '../../core/api/abuse-reports.api';
 import { apiResource } from '../../core/api/api-resource';
 import { DistributionPointsApi } from '../../core/api/distribution-points.api';
 import { IntermediariesApi } from '../../core/api/intermediaries.api';
-import { IntermediaryAlert, Need, Offer, SoulInNeed } from '../../core/api/models';
+import { IntermediaryAlert, Need, SoulInNeed } from '../../core/api/models';
 import { OffersApi } from '../../core/api/offers.api';
 import { SoulsInNeedApi } from '../../core/api/souls-in-need.api';
 import { AuthService } from '../../core/auth/auth.service';
@@ -151,10 +151,6 @@ export class MyActivity {
       this.soulsApi.needAction(soul.id, need.id, action),
       `souls.need.${message}-done`,
     );
-  }
-
-  protected handOver(offer: Offer): Promise<void> {
-    return this.run(this.offersApi.act(offer.id, 'hand-over'), 'offers.hand-over-done');
   }
 
   private async run(request: Observable<unknown>, successKey: string): Promise<void> {

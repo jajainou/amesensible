@@ -281,7 +281,12 @@
       "lost": "{{name}} a reçu votre don le {{when}} mais n'a pas pu le distribuer.",
       "overdue": "Nous avons demandé des nouvelles à l'intermédiaire. Si quelque chose vous semble anormal, signalez-le."
     },
-    "mark-tip": "Contre la revente : retirez l'étiquette de prix et, si possible, écrivez « Don, ne peut être vendu » sur l'emballage."
+    "mark-tip": "Contre la revente : retirez l'étiquette de prix et, si possible, écrivez « Don, ne peut être vendu » sur l'emballage.",
+    "code": {
+      "label": "Code de remise",
+      "ask": "Demandez ce code à {{name}} avant de laisser partir le don.",
+      "give": "Donnez-le à {{name}} quand vous avez le don en main, pas avant."
+    }
   },
   "points": {
     "nearby": {
@@ -367,7 +372,8 @@
         "one": "1 intermédiaire à vérifier",
         "other": "{{count}} intermédiaires à vérifier"
       }
-    }
+    },
+    "enter-code": "Saisir le code de remise"
   },
   "intermediary": {
     "title": "Devenir intermédiaire",
@@ -505,7 +511,8 @@
       "withdraw-received": "Vous avez reçu ce don : dites plutôt ce qu'il est devenu.",
       "not-received": "Ce don est le vôtre : vous pouvez simplement le retirer.",
       "loss-note-required": "Expliquez ce qui s'est passé.",
-      "medicine-refused": "Les médicaments ne peuvent pas être donnés ici. Rapportez-les en pharmacie."
+      "medicine-refused": "Les médicaments ne peuvent pas être donnés ici. Rapportez-les en pharmacie.",
+      "handover-code-invalid": "Ce code n'est pas le bon. Demandez-le à l'intermédiaire qui vient chercher le don."
     },
     "distribution": {
       "category-mismatch": "Ce don ne correspond pas à ce besoin.",
