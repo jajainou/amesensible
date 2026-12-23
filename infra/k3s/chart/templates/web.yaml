@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: web }
+spec:
+  replicas: {{ .Values.replicas }}
+  selector: { matchLabels: { app: web } }
+  template:
+    metadata: { labels: { app: web } }
+    spec:
+      {{- include "pod.common" . | nindent 6 }}
+      containers:
+        - name: web
+          image: {{ required "images.web" .Values.images.web }}
+          imagePullPolicy: {{ .Values.pullPolicy }}
+          env:
+            - { name: PUBLIC_URL, value: {{ .Values.publicUrl | quote }} }
+            - { name: KEYCLOAK_PUBLIC_URL, value: "{{ .Values.publicUrl }}/auth" }
+            - { name: DEFAULT_LATITUDE, value: {{ .Values.defaultPosition.latitude | quote }} }
+            - { name: DEFAULT_LONGITUDE, value: {{ .Values.defaultPosition.longitude | quote }} }
+          ports: [{ containerPort: 80 }]
+          readinessProbe: { httpGet: { path: /config.json, port: 80 }, periodSeconds: 10 }
+          resources: { requests: { cpu: 25m, memory: 32Mi }, limits: { memory: 256Mi } }
+---
+# Les noms « web:80 » et « keycloak:8080 » sont aussi ceux des adresses du tunnel, réglées chez Cloudflare.
+apiVersion: v1
+kind: Service
+metadata: { name: web }
+spec: { selector: { app: web }, ports: [{ port: 80 }] }
+{{- with .Values.ingressHost }}
+---
+# /auth va droit à Keycloak, console d'administration comprise : réservé au poste de développement. En production,
+# tout passe par le nginx de « web », qui n'ouvre que le realm de l'application.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata: { name: amesensible }
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: {{ . }}
+      http:
+        paths:
+          - { path: /auth, pathType: Prefix, backend: { service: { name: keycloak, port: { number: 8080 } } } }
+          - { path: /, pathType: Prefix, backend: { service: { name: web, port: { number: 80 } } } }
+{{- end }}

@@ -1,7 +1,7 @@
 {
   "realm": "amesensible",
   "displayName": "ÂmeSensible",
-  "displayNameHtml": "<a href=\"http://localhost:4200/\">ÂmeSensible</a>",
+  "displayNameHtml": "<a href=\"http://amesensible.localhost/\">ÂmeSensible</a>",
   "loginTheme": "amesensible",
   "emailTheme": "amesensible",
   "enabled": true,
@@ -76,11 +76,11 @@
       "standardFlowEnabled": true,
       "implicitFlowEnabled": false,
       "directAccessGrantsEnabled": true,
-      "redirectUris": ["http://localhost:4200/*", "http://localhost:8081/*"],
-      "webOrigins": ["http://localhost:4200", "http://localhost:8081"],
+      "redirectUris": ["http://amesensible.localhost/*", "http://amesensible.localhost:4200/*", "http://localhost:4200/*"],
+      "webOrigins": ["http://amesensible.localhost", "http://amesensible.localhost:4200", "http://localhost:4200"],
       "attributes": {
         "pkce.code.challenge.method": "S256",
-        "post.logout.redirect.uris": "http://localhost:4200/*##http://localhost:8081/*"
+        "post.logout.redirect.uris": "http://amesensible.localhost/*##http://amesensible.localhost:4200/*##http://localhost:4200/*"
       },
       "protocolMappers": [
         {

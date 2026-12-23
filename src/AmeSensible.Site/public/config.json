@@ -1,6 +1,6 @@
 {
   "keycloak": {
-    "url": "http://localhost:8080",
+    "url": "http://amesensible.localhost/auth",
     "realm": "amesensible",
     "clientId": "amesensible-spa"
   },

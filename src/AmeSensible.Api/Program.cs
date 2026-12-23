@@ -48,7 +48,7 @@ builder.Services
         var keycloak = builder.Configuration.GetSection("Keycloak");
         options.Authority = keycloak["Authority"];
         options.Audience = keycloak["Audience"];
-        // Inside docker the API reaches Keycloak through the internal network while tokens carry the public issuer.
+        // Inside the cluster the API reaches Keycloak through the internal network while tokens carry the public issuer.
         if (keycloak["MetadataAddress"] is { Length: > 0 } metadataAddress)
             options.MetadataAddress = metadataAddress;
         options.RequireHttpsMetadata = keycloak.GetValue("RequireHttpsMetadata", !builder.Environment.IsDevelopment());
@@ -67,7 +67,7 @@ builder.Services.AddHealthChecks().AddDbContextCheck<AmeSensibleDbContext>("data
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
 {
     options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto | ForwardedHeaders.XForwardedHost;
-    // The API is only reachable through the reverse proxy of the docker network.
+    // The API is only reachable through the reverse proxy of the cluster.
     options.KnownIPNetworks.Clear();
     options.KnownProxies.Clear();
 });

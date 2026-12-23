@@ -16,8 +16,8 @@ RUN chmod +x /docker-entrypoint.d/40-app-config.sh \
     && chown -R nginx:nginx /usr/share/nginx/html
 ENV API_UPSTREAM=http://api:8080 \
     KEYCLOAK_UPSTREAM=http://keycloak:8080 \
-    PUBLIC_URL=http://localhost:8081 \
-    KEYCLOAK_PUBLIC_URL=http://localhost:8081/auth \
+    PUBLIC_URL=http://amesensible.localhost \
+    KEYCLOAK_PUBLIC_URL=http://amesensible.localhost/auth \
     KEYCLOAK_REALM=amesensible \
     KEYCLOAK_CLIENT_ID=amesensible-spa \
     DEFAULT_LATITUDE=50.8466 \

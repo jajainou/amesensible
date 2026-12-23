@@ -1,0 +1,5 @@
+# Production. Les adresses sont dans ~/amesensible/production.yaml, sur le serveur (infra/k3s/README.md).
+postgres:
+  storage: 10Gi
+  retain: true
+tunnel: true

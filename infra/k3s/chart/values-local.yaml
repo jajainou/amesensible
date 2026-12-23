@@ -1,0 +1,3 @@
+# k3s du poste de développement : tout est sur http://amesensible.localhost.
+publicUrl: http://amesensible.localhost
+ingressHost: amesensible.localhost

@@ -1,0 +1,4 @@
+apiVersion: v2
+name: amesensible
+description: ÂmeSensible — PostgreSQL, Keycloak, API, site et tunnel Cloudflare facultatif
+version: 1.0.0

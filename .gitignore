@@ -8,7 +8,6 @@
 # --- Secrets & configuration locale (ne JAMAIS commiter) ----
 .env
 .env.*
-!.env.example
 *.local.json
 secrets.json
 *.pfx
@@ -85,3 +84,6 @@ _ReSharper*/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Adresses de production, sur le serveur seulement (infra/k3s/README.md)
+/production.yaml

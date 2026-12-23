@@ -1,5 +1,5 @@
 # Single public origin: the SPA, the API (/api) and Keycloak (/auth) — no CORS needed.
-# TLS is terminated by the reverse proxy in front of this container (see the README, "Déploiement").
+# TLS is terminated by the reverse proxy in front of this container (see infra/k3s/README.md).
 map $http_x_forwarded_proto $forwarded_proto {
   default $http_x_forwarded_proto;
   ''      $scheme;

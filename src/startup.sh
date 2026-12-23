@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Démarre l'API .NET et le frontend Angular, et affiche leurs deux sorties
 # dans le même terminal, préfixées par [api] et [site]. Ctrl+C arrête les deux.
-# Les conteneurs PostgreSQL et Keycloak sont démarrés au besoin, et laissés actifs.
+# PostgreSQL et Keycloak sont ceux du k3s local (sudo infra/k3s/local.sh).
 # --phone : sert aussi l'app en HTTPS pour un téléphone du même réseau, préfixe [tel]
 #           (PHONE_IP=... pour imposer l'adresse du PC sur ce réseau).
 set -uo pipefail
@@ -46,7 +46,7 @@ wait_for() {
   shift
   until "$@" >/dev/null 2>&1; do
     if ((SECONDS >= limit)); then
-      echo "${warn_color}$name ne répond pas après 120 s (voir docker compose logs).${reset}" >&2
+      echo "${warn_color}$name ne répond pas après 120 s (voir kubectl -n amesensible-local get pods).${reset}" >&2
       return 1
     fi
     sleep 1
@@ -54,18 +54,18 @@ wait_for() {
   echo "$name est prêt."
 }
 
-start_infra() {
-  local running service missing=()
-  running=$(docker compose ps --services --status running) || return 1
-  for service in postgres keycloak; do
-    grep -qx "$service" <<<"$running" || missing+=("$service")
-  done
-  if ((${#missing[@]})); then
-    echo "Démarrage des conteneurs : ${missing[*]}"
-    docker compose up -d "${missing[@]}" || return 1
+check_infra() {
+  export KUBECONFIG=${KUBECONFIG:-/etc/rancher/k3s/k3s.yaml}
+  if ! kubectl -n amesensible-local get deploy/keycloak >/dev/null; then
+    echo "${warn_color}Déployer d'abord le k3s local : sudo infra/k3s/local.sh${reset}" >&2
+    return 1
   fi
-  wait_for PostgreSQL docker compose exec -T postgres pg_isready -h localhost -U amesensible -d amesensible &&
-    wait_for Keycloak curl -fs http://localhost:8080/realms/amesensible
+  # L'adresse d'un service du cluster est joignable depuis le nœud, donc depuis ce poste.
+  local postgres
+  postgres=$(kubectl -n amesensible-local get svc postgres -o jsonpath='{.spec.clusterIP}') || return 1
+  export ConnectionStrings__AmeSensible="Host=$postgres;Port=5432;Database=amesensible;Username=amesensible;Password=amesensible"
+  wait_for PostgreSQL bash -c "</dev/tcp/$postgres/5432" &&
+    wait_for Keycloak curl -fs http://amesensible.localhost/auth/realms/amesensible
 }
 
 phone_port=4443
@@ -132,7 +132,7 @@ trap 'deadline=$((SECONDS + 10)); cleanup' EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM HUP
 
-start_infra || exit 1
+check_infra || exit 1
 if $phone; then prepare_phone || exit 1; fi
 
 # Job control : chaque service a son propre groupe de processus, ce qui permet

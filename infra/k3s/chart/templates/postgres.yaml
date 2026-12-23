@@ -1,0 +1,66 @@
+{{- if .Values.postgres.retain }}
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: amesensible-retain
+  annotations: { helm.sh/resource-policy: keep }
+provisioner: rancher.io/local-path
+reclaimPolicy: Retain
+volumeBindingMode: WaitForFirstConsumer
+---
+{{- end }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postgres-data
+  annotations: { helm.sh/resource-policy: keep }
+spec:
+  {{- if .Values.postgres.retain }}
+  storageClassName: amesensible-retain
+  {{- end }}
+  accessModes: [ReadWriteOnce]
+  resources: { requests: { storage: {{ .Values.postgres.storage }} } }
+---
+# Exécuté au premier démarrage seulement (volume vide).
+apiVersion: v1
+kind: ConfigMap
+metadata: { name: postgres-init }
+data:
+  10-create-keycloak-db.sh: |
+{{ .Files.Get "files/create-keycloak-db.sh" | indent 4 }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: postgres }
+spec:
+  selector: { matchLabels: { app: postgres } }
+  strategy: { type: Recreate }
+  template:
+    metadata: { labels: { app: postgres } }
+    spec:
+      {{- include "pod.common" . | nindent 6 }}
+      terminationGracePeriodSeconds: 120
+      containers:
+        - name: postgres
+          image: {{ .Values.images.postgres }}
+          env:
+            - { name: POSTGRES_DB, value: amesensible }
+            - { name: POSTGRES_USER, value: amesensible }
+            {{- include "db.password" . | nindent 12 }}
+            - name: KEYCLOAK_DB_PASSWORD
+              valueFrom: { secretKeyRef: { name: {{ .Values.secretName }}, key: KEYCLOAK_DB_PASSWORD } }
+          ports: [{ containerPort: 5432 }]
+          # -h : pendant l'initialisation, le serveur n'écoute que sur son socket et n'est pas encore prêt.
+          readinessProbe: { exec: { command: [pg_isready, -h, 127.0.0.1, -U, amesensible] }, periodSeconds: 5 }
+          resources: { requests: { cpu: 50m, memory: 128Mi }, limits: { memory: 1Gi } }
+          volumeMounts:
+            - { name: data, mountPath: /var/lib/postgresql }
+            - { name: init, mountPath: /docker-entrypoint-initdb.d }
+      volumes:
+        - { name: data, persistentVolumeClaim: { claimName: postgres-data } }
+        - { name: init, configMap: { name: postgres-init } }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: postgres }
+spec: { selector: { app: postgres }, ports: [{ port: 5432 }] }

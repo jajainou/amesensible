@@ -1,0 +1,41 @@
+# Valeurs communes. Appliquer ensuite values-local.yaml ou values-production.yaml.
+
+# Adresse publique, sans / final : le site, /api et /auth (Keycloak) partagent la même origine.
+publicUrl: ""
+# Adresse de la console Keycloak si elle a la sienne (…/auth). Elle DOIT être protégée (Cloudflare Access, VPN…).
+keycloakAdminUrl: ""
+
+# Images complètes (dépôt:étiquette), données par local.sh et production.sh.
+images:
+  api: ""
+  migrations: ""
+  web: ""
+  keycloak: ""
+  postgres: postgres:18-alpine
+  cloudflared: cloudflare/cloudflared:latest
+# Never : les images viennent du Docker du nœud. Avec un registre (GHCR), mettre IfNotPresent.
+pullPolicy: Never
+
+# Fichier de realm (--set-file realm=…), importé seulement si le realm n'existe pas encore.
+realm: ""
+
+# Secret créé hors de Helm, avec les clés POSTGRES_PASSWORD, KEYCLOAK_DB_PASSWORD, KEYCLOAK_ADMIN_PASSWORD
+# et KC_BACKEND_CLIENT_SECRET.
+secretName: amesensible-secrets
+
+# Centre de la carte quand le navigateur ne donne pas la position.
+defaultPosition: { latitude: 50.8466, longitude: 4.3528 }
+
+postgres:
+  storage: 2Gi
+  # true : supprimer le volume par erreur n'efface pas les données.
+  retain: false
+
+# 0 pendant une restauration de la base (infra/k3s/README.md).
+replicas: 1
+
+# Accès par le contrôleur d'ingress (Traefik) : nom d'hôte, ou vide.
+ingressHost: ""
+
+# Tunnel Cloudflare : le jeton est dans le secret amesensible-tunnel (infra/server.sh tunnel).
+tunnel: false

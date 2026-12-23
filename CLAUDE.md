@@ -38,9 +38,8 @@ src/                         # Backend .NET (solution AmeSensible.slnx) + fronte
 ├── AmeSensible.Site/        # Frontend Angular 22 (e2e Cucumber + Playwright dans e2e/)
 ├── Directory.Build.props    # net10.0, nullable, implicit usings
 └── Directory.Packages.props # Versions NuGet centralisées — ne pas mettre de Version dans les .csproj
+infra/k3s/                   # Chart Helm et scripts de déploiement (local et production)
 infra/keycloak/              # Realms Keycloak : dev (users de test) et prod (placeholders ${PUBLIC_URL}…)
-docker-compose.yml           # PostgreSQL + Keycloak pour le dev local
-docker-compose.prod.yml      # Stack complète (postgres, keycloak, migrations, api, web nginx)
 ```
 
 MediatR est volontairement figé en **12.5.0** (dernière version Apache-2.0 ; v13+ est sous licence commerciale).
@@ -48,8 +47,10 @@ MediatR est volontairement figé en **12.5.0** (dernière version Apache-2.0 ; v
 ### Commandes
 
 ```bash
-docker compose up -d                                    # PostgreSQL :5432 + Keycloak :8080 (console admin/admin ; users dev/dev, intermediaire/intermediaire, admin/admin)
-docker compose -f docker-compose.prod.yml up -d --build # stack complète sur :8081 (copier .env.example en .env)
+sudo infra/k3s/local.sh                                 # stack complète sur http://amesensible.localhost (console Keycloak /auth/admin, admin/admin ; users dev/dev, intermediaire/intermediaire, admin/admin)
+src/startup.sh                                          # API et site sur le poste, avec PostgreSQL et Keycloak du k3s local
+# Avant « dotnet run » ou « dotnet ef database update » lancés à la main : base du k3s local (src/startup.sh le fait seul)
+export ConnectionStrings__AmeSensible="Host=$(kubectl -n amesensible-local get svc postgres -o jsonpath='{.spec.clusterIP}');Database=amesensible;Username=amesensible;Password=amesensible"
 dotnet tool restore                                     # dotnet-ef (outil local)
 dotnet build src/AmeSensible.slnx
 dotnet test src/AmeSensible.slnx                        # scénarios Reqnroll (SQLite en mémoire, pas besoin de Docker)
@@ -59,24 +60,28 @@ dotnet ef database update -p src/AmeSensible.Infrastructure -s src/AmeSensible.A
 
 cd src/AmeSensible.Site
 npm install                                             # Node >= 24.15 et npm >= 11 (npm 10.8 plante sur ce projet)
-npm start                                               # http://localhost:4200, proxy /api -> :5001
+npm start                                               # http://amesensible.localhost:4200, proxy /api -> :5001 (npm run start:k3s : API du k3s local)
 npm test                                                # unit tests Vitest
 npm run e2e:install && npm run e2e                      # Cucumber + Playwright (app servie sur :4200)
 ```
 
 ### Déploiement
 
-Trois images : `api`, `migrations` (bundle EF Core exécuté avant l'API) et `web` (Angular servi par nginx, qui relaie `/api` vers l'API et `/auth` vers Keycloak : une seule origine publique). `cp .env.example .env` puis renseigner `PUBLIC_URL` et tous les secrets.
+Local et production tournent sur k3s, avec le même chart Helm (`infra/k3s/chart`) ; plus de docker compose. Guide : `infra/k3s/README.md`.
 
-- Un reverse proxy TLS (Caddy, Traefik, load balancer…) se place devant le port `WEB_PORT` ; `PUBLIC_URL` est l'URL HTTPS.
-- Keycloak : seuls `/auth/realms/amesensible/` et `/auth/resources/` sont publics (ni console, ni realm `master`). Administrer avec `docker compose -f docker-compose.prod.yml exec keycloak /opt/keycloak/bin/kcadm.sh … --server http://localhost:8080/auth`.
+Quatre images : `api`, `migrations` (bundle EF Core, exécuté par un init container avant l'API), `web` (Angular servi par nginx, qui relaie `/api` vers l'API et `/auth` vers Keycloak : une seule origine publique) et `keycloak` (Keycloak + thème).
+
+- Local : namespace `amesensible-local`, `sudo infra/k3s/local.sh`, http://amesensible.localhost.
+- Production : namespace `amesensible-production`, `infra/k3s/production.sh` sur le serveur. Les adresses sont dans `production.yaml` (serveur seulement, jamais dans Git), les mots de passe dans le secret `amesensible-secrets`.
+- Les services `web` (80) et `keycloak` (8080) sont les cibles réglées dans le tunnel Cloudflare : ne pas les renommer.
+- Keycloak en production : seuls `/auth/realms/amesensible/` et `/auth/resources/` sont publics (ni console, ni realm `master`). Administrer avec `kubectl -n amesensible-production exec deploy/keycloak -- /opt/keycloak/bin/kcadm.sh … --server http://localhost:8080/auth`.
 - Comptes `admin` : ajouter l'action requise `CONFIGURE_TOTP` pour imposer la double authentification.
 - Le fichier de realm n'est importé qu'à la création : sur un realm existant, appliquer les changements avec `kcadm.sh`.
 - Pages de connexion et e-mails de Keycloak : thème `infra/keycloak/themes/amesensible` (CSS et textes seulement, aucun modèle de page de connexion copié). Mêmes couleurs que `styles.scss` ; augmenter `?v=` dans `login/theme.properties` à chaque modification du CSS. Sur un realm existant : `infra/server.sh theme`.
 - Le nom d'utilisateur est visible dans l'application : le profil utilisateur des deux realms y interdit « @ » (jamais d'adresse e-mail). Sur un realm existant : `infra/server.sh profile`.
 - En-têtes de sécurité (CSP…) dans `docker/default.conf.template` : pas de script inline, et ne pas utiliser `add_header` dans les `location` du site.
 - Référencement : pas de prerender ni de SSR (choix assumé). Chaque route a un `title` (clé de traduction) et, si elle est publique, `data.description` ; `SeoService` en tire titre, description, canonical et hreflang (`?lang=xx`). Toute nouvelle page privée s'ajoute à `$robots_tag` (`noindex`) dans `docker/default.conf.template`, pas à `robots.txt`. `/sitemap.xml` est généré par l'API (points de distribution ouverts, une adresse par langue : garder `SitemapController.Languages` identique à `LANGUAGES` côté site). Google Search Console se pilote avec `python infra/search-console.py` (clé du compte de service hors du dépôt).
-- La CI GitHub Actions construit et teste à chaque PR, et publie les images sur `ghcr.io/<owner>/<repo>/{api,migrations,web}` à chaque push sur `master` (variable `REGISTRY` du `.env`).
+- La CI GitHub Actions construit et teste à chaque PR, et publie les images sur `ghcr.io/<owner>/<repo>/{api,migrations,web,keycloak}` à chaque push sur `master`.
 
 ---
 
@@ -89,7 +94,7 @@ Trois images : `api`, `migrations` (bundle EF Core exécuté avant l'API) et `we
 | Tests | Reqnroll (.NET) / Cucumber + Playwright (Angular) | BDD obligatoire pour scénarios métier |
 | IA | Python (FastAPI) | Modèles TTS/STT/Translation |
 | Auth | Keycloak 26.5 (Docker) | Toute auth passe par l'IDP |
-| Infra | Docker | Images Docker + `docker-compose.yml` (dev) / `docker-compose.prod.yml` (prod), CI GitHub Actions → GHCR |
+| Infra | k3s + Docker | Images Docker, k3s + Helm (dev et prod), CI GitHub Actions → GHCR |
 
 **Langues UI** : FR (défaut), EN, NL, DE — fichiers `src/AmeSensible.Site/public/i18n/*.json` (ngx-translate). Pas de Tarifit ni d'arabe pour l'instant.
 

@@ -47,8 +47,20 @@ jobs:
           npx -y wait-on -t 120000 http://localhost:4200
           npm run e2e
 
+  chart:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Helm chart (local and production)
+        run: |
+          images=$(printf 'images.%s=test/test:test,' api migrations web keycloak)
+          for target in local production; do
+            helm lint --strict infra/k3s/chart -f "infra/k3s/chart/values-$target.yaml" \
+              --set-string "${images}publicUrl=https://example.org" --set-file realm=infra/keycloak/realm-amesensible.prod.json
+          done
+
   images:
-    needs: [backend, frontend]
+    needs: [backend, frontend, chart]
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -88,3 +100,9 @@ jobs:
           context: src/AmeSensible.Site
           push: ${{ env.PUSH == 'true' }}
           tags: ${{ steps.names.outputs.registry }}/web:latest,${{ steps.names.outputs.registry }}/web:${{ github.sha }}
+      - name: Keycloak image
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        with:
+          context: infra/keycloak
+          push: ${{ env.PUSH == 'true' }}
+          tags: ${{ steps.names.outputs.registry }}/keycloak:latest,${{ steps.names.outputs.registry }}/keycloak:${{ github.sha }}

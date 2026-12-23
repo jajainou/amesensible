@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: api }
+spec:
+  replicas: {{ .Values.replicas }}
+  selector: { matchLabels: { app: api } }
+  template:
+    metadata: { labels: { app: api } }
+    spec:
+      {{- include "pod.common" . | nindent 6 }}
+      # Utilisateur « app » des images .NET
+      securityContext: { runAsNonRoot: true, runAsUser: 1654, runAsGroup: 1654 }
+      # Les migrations passent avant l'API ; si elles échouent, l'ancienne version reste en ligne.
+      initContainers:
+        {{- include "db.wait" . | nindent 8 }}
+        - name: migrations
+          image: {{ required "images.migrations" .Values.images.migrations }}
+          imagePullPolicy: {{ .Values.pullPolicy }}
+          securityContext: { allowPrivilegeEscalation: false }
+          env:
+            {{- include "db.connection" . | nindent 12 }}
+      containers:
+        - name: api
+          image: {{ required "images.api" .Values.images.api }}
+          imagePullPolicy: {{ .Values.pullPolicy }}
+          securityContext: { allowPrivilegeEscalation: false }
+          env:
+            {{- include "db.connection" . | nindent 12 }}
+            - { name: ASPNETCORE_ENVIRONMENT, value: Production }
+            - { name: Keycloak__Authority, value: "{{ .Values.publicUrl }}/auth/realms/amesensible" }
+            - { name: Keycloak__MetadataAddress, value: "http://keycloak:8080/auth/realms/amesensible/.well-known/openid-configuration" }
+            - { name: Keycloak__RequireHttpsMetadata, value: "false" }
+            - { name: Keycloak__Admin__BaseUrl, value: "http://keycloak:8080/auth" }
+            - name: Keycloak__Admin__ClientSecret
+              valueFrom: { secretKeyRef: { name: {{ .Values.secretName }}, key: KC_BACKEND_CLIENT_SECRET } }
+            - { name: PublicUrl, value: {{ required "publicUrl" .Values.publicUrl | quote }} }
+            - { name: UseHttpsRedirection, value: "false" }
+          ports: [{ containerPort: 8080 }]
+          readinessProbe: { httpGet: { path: /health, port: 8080 }, periodSeconds: 5, timeoutSeconds: 5 }
+          # Sans la base : une panne de PostgreSQL ne doit pas faire redémarrer l'API.
+          livenessProbe: { tcpSocket: { port: 8080 }, initialDelaySeconds: 30, periodSeconds: 20 }
+          resources: { requests: { cpu: 50m, memory: 128Mi }, limits: { memory: 768Mi } }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: api }
+spec: { selector: { app: api }, ports: [{ port: 8080 }] }

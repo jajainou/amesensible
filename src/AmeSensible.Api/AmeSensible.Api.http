@@ -1,7 +1,7 @@
 @host = https://localhost:5001
 # Dev token (user dev/dev, or intermediaire/intermediaire, admin/admin):
 # curl -s -d "client_id=amesensible-spa" -d "grant_type=password" -d "username=dev" -d "password=dev" \
-#   http://localhost:8080/realms/amesensible/protocol/openid-connect/token
+#   http://amesensible.localhost/auth/realms/amesensible/protocol/openid-connect/token
 @token =
 
 ### AB — report a Soul In Need

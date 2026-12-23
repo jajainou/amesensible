@@ -10,7 +10,7 @@ import https from 'node:https';
 
 const [listenHost, publicOrigin, keyFile, certFile] = process.argv.slice(2);
 const SITE = 'http://localhost:4200';
-const KEYCLOAK = 'http://localhost:8080';
+const KEYCLOAK = 'http://amesensible.localhost';
 
 const replaceOrigin = (text, from, to) =>
   text.replaceAll(from, to).replaceAll(encodeURIComponent(from), encodeURIComponent(to));
@@ -27,7 +27,7 @@ const readAll = async (stream) => {
 async function handle(req, res) {
   const { pathname } = new URL(req.url, publicOrigin);
   // Seul le realm de l'app est exposé : ni la console d'administration, ni le realm master.
-  const isKeycloak = /^\/(realms\/amesensible|resources)\//.test(pathname);
+  const isKeycloak = /^\/auth\/(realms\/amesensible|resources)\//.test(pathname);
   const rewrite = isKeycloak || pathname === '/config.json';
   const target = new URL(isKeycloak ? KEYCLOAK : SITE);
 

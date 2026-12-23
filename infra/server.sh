@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Administration du serveur de production. Les secrets sont demandés au clavier, jamais en argument.
+# Administration de Keycloak et du tunnel, sur le serveur de production (NS=amesensible-local : k3s du poste).
+# Les secrets sont demandés au clavier, jamais en argument.
 #   infra/server.sh tunnel   enregistre le jeton du tunnel Cloudflare et le démarre
 #   infra/server.sh smtp     configure l'envoi des e-mails de Keycloak (validation, mot de passe oublié)
 #   infra/server.sh admin    crée un administrateur ÂmeSensible (double authentification obligatoire)
@@ -8,11 +9,12 @@
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
-compose() { docker compose -f docker-compose.prod.yml "$@"; }
-kcadm() { compose exec -T keycloak /opt/keycloak/bin/kcadm.sh "$@"; }
+export KUBECONFIG=${KUBECONFIG:-/etc/rancher/k3s/k3s.yaml}
+k() { kubectl -n "${NS:-amesensible-production}" "$@"; }
+kcadm() { k exec -i deploy/keycloak -c keycloak -- /opt/keycloak/bin/kcadm.sh "$@"; }
 kc_login() {
-  # Le mot de passe est lu dans l'environnement du conteneur : il n'apparaît pas sur l'hôte.
-  compose exec -T keycloak sh -c 'KC_CLI_PASSWORD="$KC_BOOTSTRAP_ADMIN_PASSWORD" /opt/keycloak/bin/kcadm.sh config credentials \
+  # Le mot de passe est lu dans l'environnement du conteneur : il n'apparaît pas sur le serveur.
+  k exec -i deploy/keycloak -c keycloak -- sh -c 'KC_CLI_PASSWORD="$KC_BOOTSTRAP_ADMIN_PASSWORD" /opt/keycloak/bin/kcadm.sh config credentials \
     --server http://localhost:8080/auth --realm master --user "$KC_BOOTSTRAP_ADMIN_USERNAME"' </dev/null 2>/dev/null
 }
 ask() { read -rp "$1 : " "$2"; }
@@ -24,18 +26,15 @@ case "${1:-}" in
     # Accepte aussi la commande complète copiée depuis Cloudflare.
     token=${token##* }
     [[ "$token" =~ ^eyJ[A-Za-z0-9+/=_-]+$ ]] || { echo 'Jeton invalide : il commence par « eyJ ».' >&2; exit 1; }
-    umask 077
-    { grep -vE '^(COMPOSE_PROFILES|CLOUDFLARE_TUNNEL_TOKEN)=' .env || true
-      printf 'COMPOSE_PROFILES=tunnel\nCLOUDFLARE_TUNNEL_TOKEN=%s\n' "$token"; } >.env.new
-    mv .env.new .env
-    compose up -d --no-build cloudflared
-    sleep 6
-    if compose logs cloudflared 2>&1 | grep -q 'Registered tunnel connection'; then
-      echo 'Tunnel connecté.'
-    else
-      compose logs --tail 15 cloudflared
-      exit 1
-    fi
+    kubectl create namespace "${NS:-amesensible-production}" --dry-run=client -o yaml | kubectl apply -f - >/dev/null
+    k create secret generic amesensible-tunnel --from-env-file=/dev/stdin --dry-run=client -o yaml \
+      <<<"TUNNEL_TOKEN=$token" | k apply -f - >/dev/null
+    echo 'Jeton enregistré.'
+    # Première installation : le tunnel démarrera avec infra/k3s/production.sh.
+    k get deploy/cloudflared >/dev/null 2>&1 || exit 0
+    k rollout restart deploy/cloudflared
+    # Prêt = au moins une connexion établie avec Cloudflare.
+    k rollout status deploy/cloudflared --timeout=90s || { k logs --tail 15 deploy/cloudflared; exit 1; }
     ;;
   smtp)
     ask 'Serveur SMTP' host
@@ -69,11 +68,9 @@ print(json.dumps({"username": e["U"], "email": e["E"], "emailVerified": True, "e
     echo "Mot de passe provisoire (à changer à la première connexion) : $password"
     ;;
   theme)
-    compose up -d --no-build keycloak # monte le dossier du thème
-    echo 'Attente de Keycloak…'
-    for _ in {1..60}; do kc_login && break; sleep 3; done
+    # Les fichiers du thème sont dans l'image de Keycloak ; ceci dit au realm de l'utiliser.
     kc_login || { echo 'Keycloak ne répond pas, ou refuse le compte administrateur.' >&2; exit 1; }
-    public_url=$(compose exec -T keycloak printenv PUBLIC_URL </dev/null)
+    public_url=$(k exec deploy/keycloak -c keycloak -- printenv PUBLIC_URL)
     U=$public_url python3 -I -c '
 import json, os
 print(json.dumps({"displayName": "ÂmeSensible", "displayNameHtml": "<a href=\"" + os.environ["U"] + "/\">ÂmeSensible</a>",
@@ -91,7 +88,7 @@ print(realm["components"]["org.keycloak.userprofile.UserProfileProvider"][0]["co
     echo 'Règles des comptes appliquées.'
     ;;
   *)
-    sed -n '2,7s/^# \{0,1\}//p' "$0"
+    sed -n '2,8s/^# \{0,1\}//p' "$0"
     exit 2
     ;;
 esac
